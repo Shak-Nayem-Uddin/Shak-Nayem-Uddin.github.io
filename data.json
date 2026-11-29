@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-21T18:02:13.081Z",
+ "updated": "2026-11-29T10:30:24.854Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -1574,6 +1574,28 @@
    "metric": "",
    "skills": "Content Development, Research, Presentation Design, Bangla Writing, Awareness Programme Design",
    "tools": "PowerPoint, MS Word, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Project Management",
+   "ach": "Turned participant feedback into an evidence-based report and a detailed action plan, giving the Board clear decisions to approve ahead of the 4th Get-Together.",
+   "action": "Analysed the Google Form responses from the 3rd Get-Together by theme and compared them with the previous year's feedback to identify recurring issues; carried out a root-cause analysis of a guest-service failure; recommended an accountable Lead model, a restructured food and token system and a fully planned women's section; built an action plan with owners, deadlines and completion criteria, a timeline and a risk register; prepared a donor follow-up list; delivered the report in Word and PDF.",
+   "metric": "",
+   "skills": "Data Analysis, Feedback Analysis, Root-Cause Analysis, Event Planning, Risk Management, Report Writing, Bangla Business Writing",
+   "tools": "Google Forms, Google Sheets, MS Word, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Administration",
+   "ach": "Produced a complete and accountable record of the 21st MC Meeting in which every decision is assigned an owner and a timeline, enabling structured follow-up and implementation tracking.",
+   "action": "Documented attendance and the discussions under five agenda items (approval of the previous minutes, implementation review, accounts statement, departmental management and miscellaneous); recorded each decision with its responsible person and deadline; finalised the minutes in Word and PDF for signature by the Secretary and the Chairman.",
+   "metric": "",
+   "skills": "Minute Writing, Governance & Decision Tracking, Bangla Business Writing, Attention to Detail",
+   "tools": "MS Word, Zoom, Google Drive",
    "org": "Imam Bukhari Trust"
   }
  ]
