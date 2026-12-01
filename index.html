@@ -24,7 +24,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300&family=Nunito:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300&family=Nunito:wght@300..800&display=swap" rel="stylesheet">
 <style>
 /* ---------- palette and themes
    Every section carries a tone (dark, light, white). Each tone sets the same small set of
@@ -803,6 +803,41 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .hero2 .scrollhint{left:50%;transform:translateX(-50%)}
 .hero2-in::before{display:none}
 
+/* ---------- opening scene: pinned dusk landscape, the camera rises as you scroll (js/peak.js) */
+.type-hero{padding:0!important;min-height:0!important;display:block!important;overflow:visible!important}
+.type-hero::before,.type-hero::after{display:none!important}
+.type-hero>.w{max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+.peak{position:relative;height:260vh}
+.peak-pin{position:sticky;top:var(--hh,72px);height:calc(100vh - var(--hh,72px));height:calc(100svh - var(--hh,72px));overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(120% 75% at 50% 100%,#7E3A5E 0%,#2A1520 45%,#0E0B0D 82%)}
+.peak-sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.peak-copy,.peak-two{grid-area:1/1;position:relative;z-index:2;text-align:center;max-width:1040px;padding:0 24px;will-change:transform,filter,opacity}
+.peak-copy{align-self:end;margin-bottom:clamp(40px,9vh,110px)}
+.peak .eyebrow{font-size:clamp(12px,1.05vw,14px);letter-spacing:.3em;color:#EAD6E1;margin:0 0 22px;text-shadow:0 1px 12px rgba(14,11,13,.8)}
+.peak h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(46px,7vw,104px);line-height:.98;letter-spacing:-.012em;margin:0 0 24px;color:#FFF;text-shadow:0 2px 30px rgba(14,11,13,.55)}
+.peak h1 strong{font-weight:400;font-style:italic;color:#FFF}
+.peak .sub{font-family:var(--s);font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:38em;margin:0 auto 30px;color:#F1E6EC;text-shadow:0 1px 18px rgba(14,11,13,.9)}
+.peak .acts{justify-content:center}
+.peak-two{opacity:0;pointer-events:none}
+.peak-two .pill{display:inline-block;font-family:var(--s);font-size:13px;font-weight:600;letter-spacing:.02em;color:#FBEFF5;padding:7px 14px;border-radius:999px;background:rgba(14,11,13,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);margin:0 0 26px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.peak-two p{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(38px,5.4vw,78px);line-height:1.04;letter-spacing:-.01em;color:#FFF;margin:0 auto;max-width:13em;text-shadow:0 2px 26px rgba(60,20,40,.45)}
+.peak .scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;color:#E6D3DD;transition:opacity .4s}
+.peak.nogl .peak-sky{display:none}
+.peak .eyebrow{animation:rise .9s cubic-bezier(.2,.7,.2,1) .7s both}
+.peak .sub{animation:rise 1s cubic-bezier(.2,.7,.2,1) 1.35s both}
+.peak .acts{animation:rise 1s cubic-bezier(.2,.7,.2,1) 1.55s both}
+.q .peak .eyebrow,.q .peak .sub,.q .peak .acts{animation:none;opacity:1;transform:none}
+@media (max-width:760px){
+  .peak{height:220vh}
+  .peak-copy{margin-bottom:clamp(28px,7vh,70px)}
+  .peak h1{font-size:clamp(40px,11.5vw,58px);margin-bottom:18px}
+  .peak .sub{font-size:15.5px;margin-bottom:24px}
+  .peak .scrollhint{display:none}
+  .peak-two p{font-size:clamp(34px,9.5vw,46px)}
+  .peak-copy::before{content:"";position:absolute;inset:-12% -10%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(14,11,13,.62),rgba(14,11,13,0))}
+}
+@media (prefers-reduced-motion:reduce){.peak .eyebrow,.peak .sub,.peak .acts{animation:none}}
+
 /* ---------- how I build systems: pinned while the 3D model assembles */
 .type-system{padding-top:40px;padding-bottom:40px}
 .sys{position:relative;height:420vh}
@@ -979,7 +1014,7 @@ function render(feed){
   });
   if (!QUIET) setTimeout(function(){ document.body.classList.add('settled'); }, 1600);
   show(current(), true);
-  loadSystem3d();
+  loadSystem3d(); loadPeak();
 }
 // Web Settings "org_links": one line per organisation, "Name on the site | https://link".
 // On the Experience page and the Education and Research parts of Profile, the first mention of each name in an organisation
@@ -1011,6 +1046,16 @@ function orgLinks(){
 }
 // load the 3D system model only when the page has that section, and only once
 var GL = (function(){ try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+function loadPeak(){
+  var el = document.querySelector('.peak');
+  if (!el) return;
+  if (window.PEAK) return window.PEAK.mount(el);
+  window._peak = el;
+  if (document.getElementById('pk')) return;
+  var sc = document.createElement('script');
+  sc.src = 'js/peak.js?v=1'; sc.id = 'pk';
+  document.body.appendChild(sc);
+}
 function loadSystem3d(){
   var el = document.querySelector('.sys-stage');
   if (!el) return;
@@ -1111,13 +1156,16 @@ function inner(s){
       // body paragraphs are separated by a blank line; a short closing paragraph is shown as a motto
       var ps = String(b || '').split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);
       var lede = ps.map(function(x, i){ return '<p' + (ps.length > 1 && i === ps.length - 1 && x.length < 90 ? ' class="motto"' : '') + '>' + esc(x) + '</p>'; }).join('');
-      // centred opening: positioning line, headline, first paragraph, buttons; the rest of the body lives in the Meet section
-      // centred opening: positioning line, headline, first paragraph, two buttons, nothing moving behind them
+      // opening scene: a pinned dusk landscape (js/peak.js). First screen: positioning line, headline, first paragraph,
+      // buttons. Scrolling moves the camera up; a disc rises with the current role and the short closing line (motto).
       var hb = lines(s.items).map(function(l, i){ var c = cells(l); return link(c[0], c[1], i ? 'outline' : ''); }).join('') + (F.site.cv_url ? cv('outline') : '');
-      return '<div class="hero2"><div class="blueprint" aria-hidden="true"></div>' +
-        '<div class="hero2-in">' + ((F.site.positioning || F.site.role) ? '<p class="eyebrow">' + esc(F.site.positioning || F.site.role) + '</p>' : '') + kin(h) +
+      var motto = ps.length > 1 && ps[ps.length - 1].length < 90 ? ps[ps.length - 1] : '';
+      return '<div class="peak"><div class="peak-pin"><canvas class="peak-sky" aria-hidden="true"></canvas>' +
+        '<div class="peak-copy">' + ((F.site.positioning || F.site.role) ? '<p class="eyebrow">' + esc(F.site.positioning || F.site.role) + '</p>' : '') + kin(h) +
         (ps[0] ? '<p class="sub">' + esc(ps[0]) + '</p>' : '') +
-        (hb ? '<div class="acts">' + hb + '</div>' : '') + '</div><span class="scrollhint" aria-hidden="true">Scroll to explore</span></div>';
+        (hb ? '<div class="acts">' + hb + '</div>' : '') + '</div>' +
+        ((motto || F.site.current) ? '<div class="peak-two">' + (F.site.current ? '<span class="pill">' + esc(F.site.current) + '</span>' : '') + (motto ? '<p>' + esc(motto) + '</p>' : '') + '</div>' : '') +
+        '<span class="scrollhint" aria-hidden="true">Scroll to explore</span></div></div>';
     case 'preview':
       // a short look at sections that live on other pages, so the home page can introduce them without
       // copying their content. Items: line 1 = the section IDs, separated by commas; line 2 = "Button | #page".
