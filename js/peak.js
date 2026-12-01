@@ -51,7 +51,7 @@
     ' float base=hz-.09+ridge(0.,8.3,2.)*.22+.10-cam*.35;',
     ' float head=mix(base,.80,uI)+cam*1.25;',
     ' {float t=clamp((q.y-base)/max(head-base,.001),0.,1.);',
-    '  float m=smoothstep(base-.03,base+.005,q.y)*(1.-smoothstep(head-.12,head,q.y))*uI*(1.-.6*uA*step(asp,1.));',
+    '  float m=smoothstep(base-.03,base+.005,q.y)*(1.-smoothstep(head-.12,head,q.y))*uI*(1.-uA*mix(.72,.82,step(asp,1.))*(1.-smoothstep(.66,.8,q.y)));',
     '  float w=mix(.012,.0022,t);',
     '  col+=mix(cGold,vec3(1.),.4)*exp(-pow(q.x/w,2.))*(.55+.5*(1.-t))*m;',
     '  col+=cRose*.32*exp(-abs(q.x)/(.035+.06*(1.-t)))*(1.-t*.6)*m;}',
