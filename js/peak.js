@@ -29,8 +29,8 @@
     ' vec3 col=mix(cWine*.95,cMid,smoothstep(0.,.32,d));col=mix(col,cTop,smoothstep(.28,.9,d));',
     ' col+=cRose*.42*exp(-max(d,0.)*5.5)+cGold*.30*exp(-max(d,0.)*16.);',
     // clouds: banks to the right and low, sliding outward and down as the camera rises
-    ' float side=sign(q.x+.0001);',
-    ' vec2 cp=vec2(q.x-side*cam*.9,q.y+cam*1.05);',
+    ' float part=cam*.9*q.x/(abs(q.x)+.3);',
+    ' vec2 cp=vec2(q.x-part,q.y+cam*1.05);',
     ' float c=fbm(cp*vec2(1.5,2.4)+vec2(uT*.010,uT*.004));',
     ' float c2=fbm(cp*vec2(3.1,4.6)-vec2(uT*.016,0.));',
     ' float band=smoothstep(.36,.62,cp.y)*(1.-smoothstep(.98,1.28,cp.y));',
@@ -38,6 +38,7 @@
     ' float dens=smoothstep(.40,.72,c+bias+c2*.14);',
     ' float lit=clamp((c-fbm(cp*vec2(1.5,2.4)+vec2(uT*.010,uT*.004)+vec2(.0,-.06)))*6.+.55,0.,1.);',
     ' vec3 cc=mix(cMid*1.7,mix(cRose*1.1,cGold,.3),lit*(.6+.4*exp(-max(cp.y-.35,0.)*2.)));',
+    ' dens*=1.-cam*.85*exp(-pow(q.x/(.12+cam*.25),2.));',
     ' col=mix(col,cc,dens*.95*(1.-cam*.3));',
     // three ridges, nearer ones move faster
     ' for(int i=0;i<3;i++){float fi=float(i);',
@@ -131,7 +132,8 @@
     var p = this.progress(), el = (now - this.t0) / 1000;
     var intro = this.quiet || REDUCE ? 1 : ss(.1, 2.6, el);
     // text: the headline blurs and lifts away, the second line settles into the disc
-    var a = ss(.03, .34, p), b = ss(.62, .86, p);
+    var lt = this.pin.clientWidth < this.pin.clientHeight ? .09 : 0;   // portrait: the disc reaches the centre later
+    var a = ss(.03, .34, p), b = ss(.62 + lt, .86 + lt * .8, p);
     if (p !== this.lastP){
       this.copy.style.opacity = (1 - a).toFixed(3);
       this.copy.style.filter = a > .001 ? 'blur(' + (a * 18).toFixed(1) + 'px)' : '';
