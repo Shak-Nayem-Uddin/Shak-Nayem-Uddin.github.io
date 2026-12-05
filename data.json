@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T10:30:24.854Z",
+ "updated": "2026-12-05T18:18:04.000Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -591,6 +591,29 @@
     "profile"
    ],
    "position": "50% 20%"
+  },
+  {
+   "id": "ph-dawah-poll",
+   "url": "img/dawah-training-poll.jpg",
+   "caption": "Running a live poll on the challenges of dawah work during a training session at Imam Bukhari Trust, December 2026",
+   "tags": [
+    "gallery",
+    "big",
+    "training",
+    "programmes"
+   ],
+   "position": ""
+  },
+  {
+   "id": "ph-dawah-speaking",
+   "url": "img/dawah-training-speaking.jpg",
+   "caption": "Speaking at a dawah training session in the IBT board room, December 2026",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes"
+   ],
+   "position": ""
   },
   {
    "id": "ph-cert",
@@ -1597,6 +1620,50 @@
    "skills": "Minute Writing, Governance & Decision Tracking, Bangla Business Writing, Attention to Detail",
    "tools": "MS Word, Zoom, Google Drive",
    "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Leadership",
+   "ach": "Delivered a structured half-day training program for female da'is, with a complete set of program materials and a live interactive session that engaged participants from the start.",
+   "action": "Designed a time-bound agenda (registration, interactive session, two lecture sessions, IBT documentary, quiz, Q&A); developed a referenced lecture outline and slide deck; wrote and delivered the Mentimeter facilitation script; set up the calendar invitation and online access.",
+   "metric": "",
+   "skills": "Event Management, Training Design, Facilitation, Public Speaking, Content Development, Stakeholder Coordination",
+   "tools": "Mentimeter, Microsoft PowerPoint, Microsoft Word, Google Calendar, Google Forms, Zoom",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Project Management",
+   "ach": "Converted live participant input into an evidence-based needs assessment that shows Imam Bukhari Trust what support female da'is need to become more active.",
+   "action": "Designed the survey questions, collected anonymous responses through Mentimeter during the session, and compiled the results into a one-page summary with counts, percentages and a word-cloud analysis of challenges.",
+   "metric": "",
+   "skills": "Data Analysis, Survey Design, Report Writing, Needs Assessment",
+   "tools": "Mentimeter, Microsoft Word",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Sales and Marketing",
+   "ach": "Produced a finished master plan video that gives supporters and prospective donors a clear visual picture of IBT's long-term development plan.",
+   "action": "Planned the video's structure and message, prepared the Bangla voice-over with Qur'anic and Hadith references, guided the visuals to follow the actual site layout, and refined the video through multiple iterations to the final version.",
+   "metric": "",
+   "skills": "Visual Storytelling, Fundraising Communication, Project Coordination, Content Development",
+   "tools": "ElevenLabs, AI video tools, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Personal Education",
+   "ach": "Earned an MBA in Supply Chain Management from IIUC, completing an empirical dissertation on procurement efficiency and project performance.",
+   "action": "Completed the core business, supply chain and finance courses; designed and ran a structured 5-point Likert survey for the dissertation, collected 300 usable responses and analysed the data in SPSS; passed the comprehensive viva-voce.",
+   "metric": "",
+   "skills": "Supply Chain Management, Procurement, Research Methodology, Quantitative Analysis, Strategic Management, Managerial Finance, Academic Writing",
+   "tools": "SPSS, Microsoft Word, Microsoft Excel, Microsoft PowerPoint",
+   "org": "Personal Development"
   }
  ]
 }
