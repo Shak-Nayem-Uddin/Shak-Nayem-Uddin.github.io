@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T18:35:14.385Z",
+ "updated": "2026-12-06T06:23:15.398Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -92,7 +92,7 @@
    "column": "full",
    "heading": "Management *at a glance*",
    "body": "",
-   "items": "4+ | Years of Professional Experience | three of them running administration and operations at Imam Bukhari Trust\n150 | Programmes and Sessions | held by the Trust since Nov 2023, coordinated within my operations role\n{entries} | Documented Achievements | work, projects, training and certificates, each logged in my journal as it happened\n30+ | Certificates and Courses | completed, from project management and Six Sigma to automation and networking",
+   "items": "4+ | Years of Professional Experience | three of them running administration and operations at Imam Bukhari Trust\n{prog:count|151} | Programmes and Sessions | held by the Trust since Nov 2023, coordinated within my operations role\n{entries} | Documented Achievements | work, projects, training and certificates, each logged in my journal as it happened\n30+ | Certificates and Courses | completed, from project management and Six Sigma to automation and networking",
    "show": true
   },
   {
@@ -319,8 +319,8 @@
    "tone": "dark",
    "column": "full",
    "heading": "Programmes in numbers",
-   "body": "From the Trust's programme records, November 2023 to November 2026.",
-   "items": "150 | Programmes and Sessions | held by Imam Bukhari Trust since Nov 2023\n15,259 | Recorded Attendances | across courses, workshops, special programmes and the weekly halaqa\n5,600+ | In Person | attendances at the Trust and partner venues\n9,500+ | Online | attendances through live streams and online sessions",
+   "body": "From the Trust's programme records, November 2023 to {prog:through|December 2026}.",
+   "items": "{prog:count|151} | Programmes and Sessions | held by Imam Bukhari Trust since Nov 2023\n{prog:attendance|15,259} | Recorded Attendances | across courses, workshops, special programmes and the weekly halaqa\n{prog:inperson|5,600+} | In Person | attendances at the Trust and partner venues\n{prog:online|9,500+} | Online | attendances through live streams and online sessions",
    "show": true
   },
   {
@@ -1665,5 +1665,12 @@
    "tools": "SPSS, Microsoft Word, Microsoft Excel, Microsoft PowerPoint",
    "org": "Personal Development"
   }
- ]
+ ],
+ "programmes": {
+  "count": 151,
+  "attendance": 15259,
+  "inperson": 5613,
+  "online": 9591,
+  "through": "2026-12"
+ }
 }
