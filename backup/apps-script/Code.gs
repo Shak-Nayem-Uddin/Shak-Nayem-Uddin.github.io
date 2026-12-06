@@ -386,7 +386,8 @@ function buildFeed_() {
     photos: cms.photos.filter(function (p) { return p.show; }).map(function (p) {
       return { id: p.id, url: photoUrl_(p.source, 1400), caption: p.caption, tags: p.tags, position: p.position };
     }),
-    items: getAchievements_()
+    items: getAchievements_(),
+    programmes: programTotals_()
   };
 }
 
@@ -596,4 +597,48 @@ function authorize() {
   DriveApp.getFolderById(PHOTO_FOLDER_ID).getName();
   Session.getActiveUser().getEmail();
   return setupCms();
+}
+
+// ---------------------------------------------------------------- programme totals
+// Totals for the site's programme figures, read from the "Program List" tab of the
+// Program Participate Data sheet. Only counts leave this function: no names, phone
+// numbers or other participant details. Cached for an hour to keep the feed fast.
+const PROGRAM_SHEET_ID = '1WHzRmW-uiG6GuuJHEKaDlz0U9HodZ3K8AaOorWnRsAo';
+const PROGRAM_SINCE = new Date(2023, 10, 1); // November 2023
+
+function programTotals_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('programTotals');
+  if (hit) return JSON.parse(hit);
+  try {
+    const v = SpreadsheetApp.openById(PROGRAM_SHEET_ID).getSheetByName('Program List').getDataRange().getValues();
+    const h = v[0].map(function (x) { return String(x).trim(); });
+    const iDate = h.indexOf('Start Date'), iTitle = h.indexOf('Program Title');
+    const iTot = h.indexOf('Total Participants'), iOff = h.indexOf('Offline'), iOn = h.indexOf('Online');
+    if (iDate < 0 || iTitle < 0) return null;
+    const num = function (x) { const n = Number(String(x).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+    let count = 0, attendance = 0, inperson = 0, online = 0, last = null;
+    for (let r = 1; r < v.length; r++) {
+      if (!String(v[r][iTitle]).trim()) continue;
+      const d = v[r][iDate] instanceof Date ? v[r][iDate] : new Date(v[r][iDate]);
+      if (isNaN(d.getTime()) || d < PROGRAM_SINCE) continue;
+      count++;
+      if (iTot >= 0) attendance += num(v[r][iTot]);
+      if (iOff >= 0) inperson += num(v[r][iOff]);
+      if (iOn >= 0) online += num(v[r][iOn]);
+      if (!last || d > last) last = d;
+    }
+    const out = { count: count, attendance: attendance, inperson: inperson, online: online,
+      through: last ? Utilities.formatDate(last, 'Asia/Dhaka', 'yyyy-MM') : '' };
+    cache.put('programTotals', JSON.stringify(out), 3600);
+    return out;
+  } catch (err) {
+    return null;
+  }
+}
+
+// Run once from the editor to check the totals (View > Logs).
+function testProgramTotals() {
+  CacheService.getScriptCache().remove('programTotals');
+  Logger.log(JSON.stringify(programTotals_()));
 }
