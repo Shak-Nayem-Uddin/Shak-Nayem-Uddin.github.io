@@ -18,6 +18,7 @@
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);',
     ' return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),u.x),u.y);}',
     'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}',
+    'float fbm3(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}',
     'float ridge(float x,float s,float f){float v=0.,a=.5;x=x*f+s;for(int i=0;i<4;i++){v+=a*n(vec2(x,s));x*=2.1;a*=.5;}return v;}',
     'void main(){',
     ' vec2 uv=gl_FragCoord.xy/uR;float asp=uR.x/uR.y;',
@@ -32,11 +33,11 @@
     ' float part=cam*.9*q.x/(abs(q.x)+.3);',
     ' vec2 cp=vec2(q.x-part,q.y+cam*1.05);',
     ' float c=fbm(cp*vec2(1.5,2.4)+vec2(uT*.010,uT*.004));',
-    ' float c2=fbm(cp*vec2(3.1,4.6)-vec2(uT*.016,0.));',
+    ' float c2=fbm3(cp*vec2(3.1,4.6)-vec2(uT*.016,0.));',
     ' float band=smoothstep(.36,.62,cp.y)*(1.-smoothstep(.98,1.28,cp.y));',
     ' float bias=smoothstep(-.7,.9,q.x)*.30-.06+(band-1.)*.55;',
     ' float dens=smoothstep(.40,.72,c+bias+c2*.14);',
-    ' float lit=clamp((c-fbm(cp*vec2(1.5,2.4)+vec2(uT*.010,uT*.004)+vec2(.0,-.06)))*6.+.55,0.,1.);',
+    ' float lit=clamp((c-fbm3(cp*vec2(1.5,2.4)+vec2(uT*.010,uT*.004)+vec2(.0,-.06)))*6.+.5,0.,1.);',
     ' vec3 cc=mix(cMid*1.7,mix(cRose*1.1,cGold,.3),lit*(.6+.4*exp(-max(cp.y-.35,0.)*2.)));',
     ' dens*=1.-cam*.85*exp(-pow(q.x/(.12+cam*.25),2.));',
     ' col=mix(col,cc,dens*.95*(1.-cam*.3));',
@@ -114,7 +115,9 @@
   Scene.prototype.size = function(){
     if (!this.gl) return;
     var w = this.pin.clientWidth, h = this.pin.clientHeight, small = w < 760;
-    var k = Math.min(window.devicePixelRatio || 1, 1.5) * (small ? .6 : .72);
+    // close to the screen's own resolution so ridges and the beam stay sharp, with a pixel budget for slower GPUs
+    var k = Math.min(window.devicePixelRatio || 1, 2) * (small ? .85 : 1), cap = small ? 1.6e6 : 4.2e6;
+    if (w * h * k * k > cap) k *= Math.sqrt(cap / (w * h * k * k));
     this.canvas.width = Math.max(2, Math.round(w * k)); this.canvas.height = Math.max(2, Math.round(h * k));
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this.lastP = -1;
@@ -146,7 +149,10 @@
       }
       if (this.hint) this.hint.style.opacity = p > .02 ? '0' : '';
     }
-    if (this.gl){
+    // when nothing moves but the drifting clouds, 30 frames a second is plenty
+    var idle = p === this.lastP && intro >= 1 && now - (this.lastDraw || 0) < 32;
+    if (this.gl && !idle){
+      this.lastDraw = now;
       var g = this.gl;
       g.uniform2f(this.u.R, this.canvas.width, this.canvas.height);
       g.uniform1f(this.u.T, REDUCE ? 0 : el);
