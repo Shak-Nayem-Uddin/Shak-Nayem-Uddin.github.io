@@ -997,8 +997,25 @@ function prep(items){
   return items.filter(function(d){ return d.ach; }).sort(function(a, b){ return b.y - a.y || b.m - a.m; });
 }
 
+// {prog:count|150}, {prog:attendance|15,259}, {prog:inperson|5,600+}, {prog:online|9,500+}, {prog:through|November 2026}
+// are filled from the programme totals the feed reads from the Program Participate Data sheet (F.programmes).
+// The text after | is shown when the feed has no totals, so the page never shows a bare token.
+function progTokens(){
+  var P = F.programmes, MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function fmt(k, dflt){
+    if (!P || P[k] == null) return dflt;
+    if (k === 'through'){ var m = String(P.through).match(/^(\d{4})-(\d{1,2})/); return m ? MON[+m[2] - 1] + ' ' + m[1] : dflt; }
+    var n = +P[k]; if (!isFinite(n) || n <= 0) return dflt;
+    if (k === 'inperson' || k === 'online') return (Math.floor(n / 100) * 100).toLocaleString('en-US') + '+';
+    return n.toLocaleString('en-US');
+  }
+  function rep(v){ return typeof v === 'string' ? v.replace(/\{prog:(count|attendance|inperson|online|through)(?:\|([^}]*))?\}/g, function(_, k, d){ return fmt(k, d || ''); }) : v; }
+  F.sections.forEach(function(s){ ['heading', 'body', 'items'].forEach(function(f){ s[f] = rep(s[f]); }); });
+}
+
 function render(feed){
   F = feed; F.site = F.site || {}; F.sections = F.sections || []; F.photos = F.photos || [];
+  progTokens();
   DATA = prep(F.items || []);
   DATA.forEach(function(d){ d.g = grp(d); });
   cats = ['Highlights'].concat(GROUPS.filter(function(g){ return DATA.some(function(d){ return d.g === g; }); }), ['Everything']);
