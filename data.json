@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T06:24:22.653Z",
+ "updated": "2026-12-07T11:39:56.015Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -1667,10 +1667,10 @@
   }
  ],
  "programmes": {
-  "count": 151,
-  "attendance": 15259,
-  "inperson": 5613,
-  "online": 9591,
+  "count": 153,
+  "attendance": 15817,
+  "inperson": 5789,
+  "online": 9973,
   "through": "2026-12"
  }
 }
