@@ -148,6 +148,8 @@
         this.two.style.transform = b < .999 ? 'translateY(' + ((1 - b) * 40).toFixed(1) + 'px)' : '';
       }
       if (this.hint) this.hint.style.opacity = p > .02 ? '0' : '';
+      // at the end of the scene the bottom of the picture fades into the page, so the next section follows without an edge
+      this.pin.style.setProperty('--fade', (ss(.7, 1, p) * 30).toFixed(1) + '%');
     }
     // when nothing moves but the drifting clouds, 30 frames a second is plenty
     var idle = p === this.lastP && intro >= 1 && now - (this.lastDraw || 0) < 32;
