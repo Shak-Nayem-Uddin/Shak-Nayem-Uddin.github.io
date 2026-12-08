@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T11:39:56.015Z",
+ "updated": "2026-12-08T12:09:43.878Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -60,9 +60,21 @@
    "show": true
   },
   {
-   "id": "home-system",
+   "id": "home-numbers",
    "page": "home",
    "order": 11,
+   "type": "numbers",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Management *at a glance*",
+   "body": "",
+   "items": "4+ | Years of Professional Experience | three of them running administration and operations at Imam Bukhari Trust\n{prog:count|151} | Programmes and Sessions | held by the Trust since Nov 2023, coordinated within my operations role\n{entries} | Documented Achievements | work, projects, training and certificates, each logged in my journal as it happened\n30+ | Certificates and Courses | completed, from project management and Six Sigma to automation and networking",
+   "show": true
+  },
+  {
+   "id": "home-system",
+   "page": "home",
+   "order": 12,
    "type": "system",
    "tone": "dark",
    "column": "full",
@@ -74,25 +86,13 @@
   {
    "id": "home-meet",
    "page": "home",
-   "order": 12,
+   "order": 13,
    "type": "meet",
    "tone": "light",
    "column": "full",
    "heading": "Meet the *person* behind the *systems*",
-   "body": "Assalamu alaikum,\n\nI focus on building structured management systems, improving operational efficiency, strengthening teams, and turning organisational priorities into coordinated action and measurable outcomes.\n\nSince November 2023 I have managed administration and operations at Imam Bukhari Trust, an educational and social-welfare institution in Dhaka. My engineering degree and my MBA in Supply Chain Management give me an analytical, systems-first way of working.\n\nBuilding systems. Strengthening operations. Enabling growth.",
+   "body": "Assalamu alaikum,\n\nI focus on building structured management systems, improving operational efficiency, strengthening teams and turning organisational priorities into coordinated action and measurable outcomes.\n\nSince November 2023 I have managed administration and operations at Imam Bukhari Trust, an educational and social-welfare institution in Dhaka. My engineering degree and my MBA in Supply Chain Management give me an analytical, systems-first way of working.\n\nNamed Best Employee of 2025 at Imam Bukhari Trust.",
    "items": "portrait",
-   "show": true
-  },
-  {
-   "id": "home-numbers",
-   "page": "home",
-   "order": 15,
-   "type": "numbers",
-   "tone": "dark",
-   "column": "full",
-   "heading": "Management *at a glance*",
-   "body": "",
-   "items": "4+ | Years of Professional Experience | three of them running administration and operations at Imam Bukhari Trust\n{prog:count|151} | Programmes and Sessions | held by the Trust since Nov 2023, coordinated within my operations role\n{entries} | Documented Achievements | work, projects, training and certificates, each logged in my journal as it happened\n30+ | Certificates and Courses | completed, from project management and Six Sigma to automation and networking",
    "show": true
   },
   {
@@ -223,8 +223,8 @@
    "tone": "dark",
    "column": "full",
    "heading": "Have something that needs to run well?",
-   "body": "I am open to roles such as Manager – Operations, Manager – Administration and Operations, Manager – Project and Operations, and Manager – Supply Chain and Procurement, and to collaborations with institutions working to strengthen how they run.",
-   "items": "Get in touch | #contact\nLinkedIn profile | https://www.linkedin.com/in/sk-nayem",
+   "body": "I am open to operations leadership roles: Manager – Operations, Manager – Administration and Operations, Manager – Project and Operations, and Manager – Supply Chain and Procurement. I also welcome collaborations with institutions working to strengthen how they run.",
+   "items": "Get in touch | #contact\nDownload CV | https://drive.google.com/file/d/1yuzZHfd40T470ZJbM8s33e0JzlRXkVYk/view\nLinkedIn profile | https://www.linkedin.com/in/sk-nayem",
    "show": true
   },
   {
