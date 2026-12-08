@@ -38,11 +38,15 @@ jobs:
               print("Snapshot updated:", len(new["items"]), "entries,", len(new.get("sections", [])), "sections")
           PY
           rm -f feed.tmp
+      - name: Write the static copy for search engines, llms.txt, sitemap and WebP photos
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow || true
+          python3 scripts/prerender.py
       - name: Commit if changed
         run: |
-          git add data.json
+          git add data.json index.html llms.txt sitemap.xml img/*.webp
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "journal-bot"
           git config user.email "journal-bot@users.noreply.github.com"
-          git commit -m "Refresh site snapshot"
+          git commit -m "Refresh site snapshot and static copy"
           git push
