@@ -575,14 +575,14 @@ class Story {
     const glassGeo = new THREE.ExtrudeGeometry(shp, { depth: H - rb * 2, bevelEnabled: true, bevelThickness: rb, bevelSize: rb, bevelSegments: 3, curveSegments: 1 })
       .rotateX(-Math.PI / 2).translate(0, rb, 0);
     const glassMat = T.glass
-      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: 1, thickness: .3, ior: 1.45, dispersion: .8,
-          attenuationColor: new THREE.Color(0xe8b9cf), attenuationDistance: 3, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .03, iridescence: .15, iridescenceIOR: 1.3, envMapIntensity: .9 })
+      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: 1, thickness: .5, ior: 1.45, dispersion: .8,
+          attenuationColor: new THREE.Color(0xe8b9cf), attenuationDistance: 3, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .03, iridescence: .15, iridescenceIOR: 1.3, envMapIntensity: 1.25 })
       : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .04, transparent: true, opacity: .16, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, depthWrite: false });
     glassMat.clippingPlanes = clips;
     const glass = this.glass = new THREE.Mesh(glassGeo, glassMat);
     glass.position.set(cx, base, 0); glass.renderOrder = 10; S.add(glass);
     // grazing-angle glow on the faces, brighter as the core charges
-    this.fres = { uOn: { value: 0 }, uBoost: U.boost, uH: { value: H }, uK: { value: T.glass ? .45 : 1 } };
+    this.fres = { uOn: { value: 0 }, uBoost: U.boost, uH: { value: H }, uK: { value: T.glass ? .75 : 1 } };
     const fres = new THREE.Mesh(glassGeo, new THREE.ShaderMaterial({ uniforms: this.fres, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, clipping: true,
       vertexShader: `uniform float uH; varying vec3 vN; varying vec3 vV; varying float vY;
         #include <clipping_planes_pars_vertex>
