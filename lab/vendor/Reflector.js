@@ -66,6 +66,9 @@ class Reflector extends Mesh {
 
 		this.onBeforeRender = function ( renderer, scene, camera ) {
 
+			// lab: render the reflection at most once per frame (the transmission pass would otherwise repeat it)
+			if ( scope.skip && scope.skip() ) return;
+
 			reflectorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
 			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
 
@@ -154,7 +157,9 @@ class Reflector extends Mesh {
 			renderer.state.buffers.depth.setMask( true ); // make sure the depth buffer is writable so it can be properly cleared, see #18897
 
 			if ( renderer.autoClear === false ) renderer.clear();
+			if ( scope.onMirrorStart ) scope.onMirrorStart();
 			renderer.render( scene, virtualCamera );
+			if ( scope.onMirrorEnd ) scope.onMirrorEnd();
 
 			renderer.xr.enabled = currentXrEnabled;
 			renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;

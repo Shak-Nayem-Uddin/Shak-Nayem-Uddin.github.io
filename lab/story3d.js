@@ -19,6 +19,7 @@ const Q = new URLSearchParams(location.search);
 { const h = location.hash.slice(1).toLowerCase(), m = h.match(/tier-([abcd])/);
   if (m && !Q.has('tier')) Q.set('tier', m[1]);
   if (h.includes('debug')) Q.set('debug', '');
+  if (h.includes('nowarm')) Q.set('nowarm', '');
   const at = h.match(/at-(\d+)/); if (at && !Q.has('at')) Q.set('at', String(+at[1] / 100)); }
 const DEBUG = Q.has('debug');
 
@@ -307,9 +308,9 @@ void main(){
   float x = vUv.x;
   if (x > uReveal) discard;
   float head = smoothstep(uReveal - .06, uReveal, x) * step(uReveal, .999);
-  float f = fract(x * 2.2 - uTime * .32 + vOff);
-  float pulse = smoothstep(0., .04, f) * (1. - smoothstep(.04, .22, f));
-  float b = (.35 + pulse * 1.6 * uOn + head * 2.5) * (1. - uHalo * .85);
+  float f = fract(x * 6. - uTime * .55 + vOff);
+  float pulse = smoothstep(0., .015, f) * (1. - smoothstep(.015, .07, f)) * smoothstep(.04, .2, x);
+  float b = (.2 + pulse * .95 * uOn + head * 1.6) * (1. - uHalo * .85);
   gl_FragColor = vec4(vec3(.86, .56, .72) * b * uBoost, (uHalo > .5 ? .16 : 1.) * smoothstep(0., .02, x));
 }`;
 
@@ -338,7 +339,9 @@ class Story {
     this.bind();
     this.loop = this.loop.bind(this);
     const start = () => requestAnimationFrame(this.loop);
-    (this.renderer.compileAsync ? this.renderer.compileAsync(this.scene, this.camera).catch(() => {}) : Promise.resolve()).then(start);
+    this.shownFrames = 0;
+    (this.renderer.compileAsync ? this.renderer.compileAsync(this.scene, this.camera).catch(() => {}) : Promise.resolve())
+      .then(() => { if (!Q.has('nowarm')) this.warm(); }).then(start);
   }
 
   build(){
@@ -347,7 +350,8 @@ class Story {
     r.setPixelRatio(Math.min(devicePixelRatio || 1, T.dpr));
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95;
     r.localClippingEnabled = true; r.info.autoReset = false;
-    if (T.shadow){ r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; }
+    if (T.shadow){ r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true; }
+    this.frameNo = 0;
 
     const S = this.scene = new THREE.Scene();
     S.background = new THREE.Color(C.ink);
@@ -378,6 +382,12 @@ class Story {
     this.buildConduits();
     this.buildParticles();
     this.buildDust();
+    if (this.mirror){
+      const m = this.mirror;
+      m.skip = () => { if (m.frame === this.frameNo) return true; m.frame = this.frameNo; return false; };
+      m.onMirrorStart = () => { if (this.glassCheap) this.glass.material = this.glassCheap; this.dust.visible = false; };
+      m.onMirrorEnd = () => { if (this.glassCheap) this.glass.material = this.glassMat; this.dust.visible = true; };
+    }
 
     if (T.bloom){
       this.composer = new EffectComposer(r);
@@ -526,6 +536,7 @@ class Story {
       mesh.customDepthMaterial = dmat; mesh.castShadow = mesh.receiveShadow = !!T.shadow;
       mesh.frustumCulled = false;
       S.add(mesh);
+      (this.paperMeshes || (this.paperMeshes = [])).push({ mesh, gone: Math.max(...list.map(s => s.delay)) + .17 });
     });
 
     // binder clips on three stacks: black steel jaws, rose-gold wire handles; they go when their stack goes
@@ -575,14 +586,15 @@ class Story {
     const glassGeo = new THREE.ExtrudeGeometry(shp, { depth: H - rb * 2, bevelEnabled: true, bevelThickness: rb, bevelSize: rb, bevelSegments: 3, curveSegments: 1 })
       .rotateX(-Math.PI / 2).translate(0, rb, 0);
     const glassMat = T.glass
-      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: 1, thickness: .5, ior: 1.45, dispersion: .8,
-          attenuationColor: new THREE.Color(0xe8b9cf), attenuationDistance: 3, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: .03, iridescence: .15, iridescenceIOR: 1.3, envMapIntensity: 1.25 })
+      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .045, transmission: 1, thickness: .85, ior: 1.5, dispersion: .9,
+          attenuationColor: new THREE.Color(0xd9a2be), attenuationDistance: 2.4, specularIntensity: .6, clearcoat: .6, clearcoatRoughness: .08, iridescence: .12, iridescenceIOR: 1.3, envMapIntensity: .8 })
       : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .04, transparent: true, opacity: .16, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, depthWrite: false });
     glassMat.clippingPlanes = clips;
+    if (T.glass){ this.glassCheap = new THREE.MeshPhysicalMaterial({ color: 0xf2d6e2, roughness: .05, transparent: true, opacity: .22, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false }); this.glassCheap.clippingPlanes = clips; this.glassMat = glassMat; }
     const glass = this.glass = new THREE.Mesh(glassGeo, glassMat);
     glass.position.set(cx, base, 0); glass.renderOrder = 10; S.add(glass);
     // grazing-angle glow on the faces, brighter as the core charges
-    this.fres = { uOn: { value: 0 }, uBoost: U.boost, uH: { value: H }, uK: { value: T.glass ? .75 : 1 } };
+    this.fres = { uOn: { value: 0 }, uBoost: U.boost, uH: { value: H }, uK: { value: T.glass ? .5 : .85 } };
     const fres = new THREE.Mesh(glassGeo, new THREE.ShaderMaterial({ uniforms: this.fres, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, clipping: true,
       vertexShader: `uniform float uH; varying vec3 vN; varying vec3 vV; varying float vY;
         #include <clipping_planes_pars_vertex>
@@ -595,10 +607,10 @@ class Story {
         void main(){
         #include <clipping_planes_fragment>
         float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.4);
-        float a = (f * .6 + .03 + (1. - vY) * .06) * uOn * uK;
+        float a = (f * .5 + .02 + (1. - vY) * .05) * uOn * uK;
         gl_FragColor = vec4(vec3(.9, .6, .76) * uBoost * a, a); }` }));
     fres.material.clippingPlanes = clips;
-    fres.position.copy(glass.position); fres.renderOrder = 11; S.add(fres);
+    fres.position.copy(glass.position); fres.renderOrder = 11; S.add(fres); this.fresMesh = fres;
 
     this.ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(R, R, H, 6, 1).rotateY(Math.PI / 2)), new THREE.LineBasicMaterial({ color: C.pink, transparent: true, opacity: .22, depthWrite: false }));
     this.ghost.position.set(cx, base + H / 2, 0); S.add(this.ghost);
@@ -617,7 +629,7 @@ class Story {
     // inside (opaque, so it shows through the refracting glass): a column of light with bands rising through it,
     // five dashed data rings (one mesh), and a helix of points
     this.colU = { uOn: { value: 0 }, uTime: U.time, uBoost: U.boost };
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, H * .9, 16, 1, true), new THREE.ShaderMaterial({ uniforms: this.colU, side: THREE.DoubleSide, clipping: true,
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, H * .86, 12, 1, true), new THREE.ShaderMaterial({ uniforms: this.colU, side: THREE.DoubleSide, clipping: true,
       vertexShader: `varying vec2 vUv;
         #include <clipping_planes_pars_vertex>
         void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
@@ -627,16 +639,17 @@ class Story {
         #include <clipping_planes_pars_fragment>
         void main(){
         #include <clipping_planes_fragment>
-        float f = fract(vUv.y * 7. - uTime * .35);
-        float band = smoothstep(0., .08, f) * (1. - smoothstep(.08, .5, f));
-        gl_FragColor = vec4(vec3(.92, .55, .76) * (.25 + band * .6) * uOn * uBoost, 1.); }` }));
+        float f = fract(vUv.y * 3.5 - uTime * .22);
+        float band = exp(-pow((f - .5) * 9., 2.));
+        float ends = smoothstep(0., .12, vUv.y) * smoothstep(1., .88, vUv.y);
+        gl_FragColor = vec4(vec3(.86, .5, .7) * (.12 + band * .42) * ends * uOn * uBoost, 1.); }` }));
     col.material.clippingPlanes = clips; col.position.set(cx, base + H / 2, 0); S.add(col);
 
     const rg = [];
     this.ringYs = [];
     for (let k = 0; k < 5; k++){
       const y = base + .42 + k * (H - .84) / 4; this.ringYs.push(y);
-      const t = new THREE.TorusGeometry(.48 + (k % 2) * .13, .011, 6, 180).rotateX(Math.PI / 2).translate(cx, y, 0);
+      const t = new THREE.TorusGeometry(.48 + (k % 2) * .13, .011, 6, 128).rotateX(Math.PI / 2).translate(cx, y, 0);
       t.setAttribute('aRing', new THREE.BufferAttribute(new Float32Array(t.attributes.position.count).fill(k), 1)); rg.push(t);
     }
     this.ringU = { uOn: { value: 0 }, uBoost: U.boost, uSpin: { value: 0 }, uClipY: { value: base } };
@@ -649,8 +662,14 @@ class Story {
           float dash = vR < .5 ? 24. : vR < 1.5 ? 40. : vR < 2.5 ? 16. : vR < 3.5 ? 32. : 20.;
           float sp = (mod(vR, 2.) < .5 ? 1. : -1.) * (.25 + vR * .07);
           if (fract(vUv.x * dash + uSpin * sp) < .35) discard;
-          gl_FragColor = vec4(vec3(.95, .7, .84) * uOn * uBoost * 1.2, 1.); }` }));
+          gl_FragColor = vec4(vec3(.95, .7, .84) * uOn * uBoost * .95, 1.); }` }));
     S.add(rings);
+    const sp = [];
+    this.ringYs.forEach((y, k) => { const r = .48 + (k % 2) * .13;
+      for (let j = 0; j < 6; j++){ const a = j / 6 * Math.PI * 2 + (k % 2) * Math.PI / 6;
+        sp.push(new THREE.BoxGeometry(r - .04, .006, .006).translate((r + .04) / 2, 0, 0).rotateY(a).translate(cx, y, 0)); } });
+    this.spokes = new THREE.Mesh(mergeGeometries(sp), new THREE.MeshBasicMaterial({ color: 0x6e3552 }));
+    this.spokes.material.clippingPlanes = clips; S.add(this.spokes);
 
     const hn = 420, hp = new Float32Array(hn * 3);
     for (let k = 0; k < hn; k++){ const t = k / hn, a = t * Math.PI * 14 + (k % 2) * Math.PI; hp[k * 3] = Math.cos(a) * .3; hp[k * 3 + 1] = t * (H - .5) + .25; hp[k * 3 + 2] = Math.sin(a) * .3; }
@@ -669,13 +688,21 @@ class Story {
     const ledger = new THREE.Vector3(this.ledger.x, .95, this.ledger.z);
     this.curves = [];
     const all = [...starts.slice(0, 7), starts[7]];
+    const order = all.map((p, k) => k).sort((a, b) => all[a].z - all[b].z);   // back to front
+    const rank = []; order.forEach((k, i) => rank[k] = i);
+    this.ports = [];
     all.forEach((p0, k) => {
-      const ang = Math.PI * (.68 + .64 * (k / 7));               // entry points around the side that faces the paper
-      const y3 = this.coreBase + .55 + ((k * 3) % 8) / 7 * (this.coreH - 1.1);
-      const p3 = new THREE.Vector3(c.x + Math.cos(ang) * this.coreR * .98, y3, Math.sin(ang) * this.coreR * .98);
-      const p1 = new THREE.Vector3(p0.x + .7, p0.y + .9 + rnd() * .5, p0.z * .9);
-      const p2 = new THREE.Vector3(p3.x + Math.cos(ang) * 1.6, y3 + .35 + rnd() * .3, p3.z + Math.sin(ang) * 1.6);
+      const i = rank[k], u = i / 7;
+      const ang = Math.PI - (u - .5) * .9;                          // a 50 degree arc on the face toward the paper
+      const y3 = this.coreBase + this.coreH - .5 - u * (this.coreH - 1);   // evenly spaced lanes, back ones highest
+      // land exactly on the glass: distance to the hexagon's face in this direction, and that face's normal
+      let dl = ((ang - Math.PI / 6) % (Math.PI / 3) + Math.PI / 3) % (Math.PI / 3); if (dl > Math.PI / 6) dl -= Math.PI / 3;
+      const rh = this.coreR * Math.cos(Math.PI / 6) / Math.cos(dl) + .012, nrm = ang - dl;
+      const p3 = new THREE.Vector3(c.x + Math.cos(ang) * rh, y3, Math.sin(ang) * rh);
+      const p1 = new THREE.Vector3(p0.x + .25, Math.max(p0.y + 1.1, y3 + .5), p0.z);
+      const p2 = new THREE.Vector3(c.x - this.coreR - 1.9, y3, p3.z * 1.35);
       this.curves.push(new THREE.CubicBezierCurve3(p0, p1, p2, p3));
+      this.ports.push([p3, nrm]);
     });
     // the ledgers join the nearest conduit through their own short lead
     this.ledgerLead = new THREE.CubicBezierCurve3(ledger, ledger.clone().add(new THREE.Vector3(.2, .8, 0)), this.curves[2].v0.clone().add(new THREE.Vector3(-.4, .5, 0)), this.curves[2].v0.clone());
@@ -692,6 +719,9 @@ class Story {
       S.add(new THREE.Mesh(mergeGeometries(geos), new THREE.ShaderMaterial({ uniforms: u, vertexShader: TUBE2_VS, fragmentShader: TUBE_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
       this.tubes.push(u);
     });
+    const port = new THREE.InstancedMesh(new THREE.TorusGeometry(.04, .009, 6, 16), new THREE.MeshBasicMaterial({ color: 0xf2bcd6 }), this.ports.length), pm = new THREE.Matrix4(), pq = new THREE.Quaternion();
+    this.ports.forEach(([p, a], i) => { pq.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); pm.compose(p, pq, new THREE.Vector3(1, 1, 1)); port.setMatrixAt(i, pm); });
+    port.material.clippingPlanes = [this.clip]; this.port = port; S.add(port);
   }
 
   buildParticles(){
@@ -829,12 +859,20 @@ class Story {
     const dt = Math.min(.1, (now - this.last) / 1000); this.last = now;
     if (!this.visible || document.hidden) return;
     this.adapt(dt * 1000);
-    const U = this.U;
     this.renderer.info.reset();
-    U.time.value += dt;
+    this.U.time.value += dt;
     // scroll is smoothed so the camera glides and stops softly
     this.cur += (this.target - this.cur) * (1 - Math.exp(-dt * 5.5));
-    const s = this.cur;
+    this.frameNo++;
+    this.draw(this.cur, dt);
+    if (!this.shown){ this.shown = true; this.root.classList.add('live'); this.firstT = now; }
+    if (now - this.firstT < 4000 && this.shownFrames++ > 1) this.worstMs = Math.max(this.worstMs || 0, dt * 1000);
+    if (DEBUG) this.hud(now, dt);
+  }
+
+  // one frame of the story at scroll position s
+  draw(s, dt){
+    const U = this.U;
 
     const rim = ss(0, .08, s), settle = ss(.015, .14, s), reveal = ss(.33, .5, s);
     const dis = clamp((s - .38) / .44), charge = ss(.12, .95, dis), amb = ss(.8, .92, s);
@@ -854,8 +892,14 @@ class Story {
     this.colU.uOn.value = charge * (1 + this.hovS * .5);
     this.inlay.material.color.set(0xf2bcd6).multiplyScalar(.15 + charge * (this.T.bloom ? 1.6 : 1));
     this.floorGlow.material.opacity = charge * .5 + this.hovS * .15;
+    this.paperMeshes.forEach(p => { p.mesh.visible = dis < p.gone; });
+    this.glass.visible = this.fresMesh.visible = charge > .002; this.port.material.color.set(0xf2bcd6).multiplyScalar(.1 + charge * (this.T.bloom ? 1.2 : .9));
+    if (this.T.shadow){
+      const k = dis.toFixed(4) + settle.toFixed(4) + U.hov.value.toFixed(3) + U.ptr.value.x.toFixed(2) + U.ptr.value.z.toFixed(2);
+      if (k !== this.shadowKey){ this.shadowKey = k; this.renderer.shadowMap.needsUpdate = true; }
+    }
     this.clips.forEach(c => { const k = 1 - ss(c.delay - .01, c.delay + .06, dis); c.g.scale.setScalar(Math.max(k, 1e-4)); c.g.visible = k > .001; }); this.helix.rotation.y += dt * (.3 + this.hovS * 1.2);
-    this.coreLight.intensity = charge * 9 + this.hovS * 3;
+    this.coreLight.intensity = charge * 7 + this.hovS * 2.5;
     this.amb.value = amb;
     this.dust.rotation.y += dt * .01;
 
@@ -889,8 +933,14 @@ class Story {
 
     this.text(s);
     if (this.composer) this.composer.render(); else this.renderer.render(this.scene, cam);
-    if (!this.shown){ this.shown = true; this.root.classList.add('live'); }
-    if (DEBUG) this.hud(now, dt);
+  }
+
+  // before the section is on screen: compile every shader and upload every texture by drawing the key moments once,
+  // so the first real frames do not stall
+  warm(){
+    const keep = this.cur;
+    [.2, .5, .7, .95].forEach(s => { this.frameNo++; this.renderer.shadowMap.needsUpdate = true; this.draw(s, 0); });
+    this.cur = keep; this.shadowKey = null; this.warmed = true;
   }
 
   text(s){
@@ -921,7 +971,7 @@ class Story {
     this.fps.push(dt); if (this.fps.length > 60) this.fps.shift();
     if (now - (this.hudT || 0) < 250) return; this.hudT = now;
     const ms = this.fps.reduce((a, b) => a + b, 0) / this.fps.length * 1000, info = this.renderer.info.render;
-    this.hudEl.textContent = `tier ${this.tierName}${this.downgraded ? ' (' + this.downgraded + ')' : ''}\n${(1000 / ms).toFixed(0)} fps  ${ms.toFixed(1)} ms\ndraw calls ${info.calls}\ntriangles ${(info.triangles / 1000).toFixed(1)}k\npoints ${this.particleCount}\npixel ratio ${this.renderer.getPixelRatio()}\nscroll ${this.cur.toFixed(3)}\n${this.gpu || ''}`;
+    this.hudEl.textContent = `tier ${this.tierName}${this.downgraded ? ' (' + this.downgraded + ')' : ''}\n${(1000 / ms).toFixed(0)} fps  ${ms.toFixed(1)} ms\ndraw calls ${info.calls}\ntriangles ${(info.triangles / 1000).toFixed(1)}k\npoints ${this.particleCount}\npixel ratio ${this.renderer.getPixelRatio()}\nworst early frame ${(this.worstMs || 0).toFixed(0)} ms\nscroll ${this.cur.toFixed(3)}\n${this.gpu || ''}`;
   }
 }
 

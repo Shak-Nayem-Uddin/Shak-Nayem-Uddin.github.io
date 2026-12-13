@@ -99,8 +99,8 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
 .story-step .still-img{display:none}
 .story.still .story-step .still-img{display:block;width:100%;height:auto;border-radius:var(--r-md);order:2}
 @media (max-width:900px){.story.still .story-step{grid-template-columns:1fr}}
-.after{min-height:60vh;display:grid;place-items:center;padding:var(--s8) var(--s5);text-align:center;color:var(--fg-soft)}
-.after p{max-width:34em;line-height:1.65}
+.after{padding:40px var(--s5) 48px;text-align:center;color:var(--fg-soft);border-top:1px solid rgba(214,169,192,.14);background:var(--ink)}
+.after p{max-width:34em;margin:0 auto;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -148,11 +148,10 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
       </div>
     </div>
     <div class="story-tip" role="status"><b>Data core</b><span>Income, expenses, KPIs, inventory, attendance and tasks in one connected system.</span></div>
-    <p class="story-end">The prototype ends here. Stages 03 to 05 follow after your review.</p>
   </div>
 </section>
 
-<section class="after"><p>End of the prototype. On the live site the next section (Meet the person) would follow here.</p></section>
+<section class="after"><p>The prototype ends here. On the live site, Stage 03 and the "Meet the person" section follow directly, with no gap.</p></section>
 
 <script>
   // the opening scene: the live site's own js/peak.js, mounted the same way index.html mounts it
