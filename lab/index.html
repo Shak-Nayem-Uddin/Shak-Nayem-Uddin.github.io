@@ -64,7 +64,13 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
 .story-rail li.on span{display:inline}
 .story-rail li.next{opacity:.45}
 .story-steps{position:relative;display:grid}
-.story-step{grid-area:1/1;padding:var(--s6);border-radius:var(--r-lg);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(var(--glass-blur)) saturate(1.15);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.15);opacity:0;visibility:hidden;will-change:opacity,transform}
+.story-step{grid-area:1/1;padding:var(--s5) 0;opacity:0;visibility:hidden;will-change:opacity,transform}
+.story-step .say,.story-step p{text-shadow:0 1px 2px rgba(14,11,13,.6),0 0 22px rgba(14,11,13,.85)}
+.story-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,13,.8) 0%,rgba(14,11,13,.52) 30%,rgba(14,11,13,0) 56%)}
+.story-pin::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 95% at 55% 45%,rgba(14,11,13,0) 55%,rgba(14,11,13,.55) 100%)}
+.story-grain{position:absolute;inset:-60px;z-index:4;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-22px,14px)}40%{transform:translate(18px,-26px)}60%{transform:translate(-12px,30px)}80%{transform:translate(28px,8px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.story-grain{animation:none}}
 .story-step h2{font:400 15px/1.2 var(--f-display);letter-spacing:.08em;color:var(--pink);margin:0 0 var(--s4)}
 .story-step h2 b{font-weight:700;color:var(--rose-hi);margin-right:10px}
 .story-step .say{font:500 clamp(28px,2.6vw,40px)/1.14 var(--f-voice);letter-spacing:-.01em;color:#FFF;margin:0 0 var(--s5)}
@@ -83,7 +89,8 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
   .story-rail{margin-bottom:var(--s3);overflow:hidden}
   .story-rail li{padding:7px 10px;font-size:12px}
   .story-rail li.next{display:none}
-  .story-step{padding:var(--s5)}
+  .story-step{padding:var(--s4) 0}
+  .story-scrim{background:linear-gradient(0deg,rgba(14,11,13,.9) 0%,rgba(14,11,13,.62) 34%,rgba(14,11,13,0) 58%)}
   .story-step .say{font-size:clamp(24px,6.6vw,30px);margin-bottom:var(--s3)}
   .story-step p{font-size:15px;line-height:1.55}
   .story-step .proof{display:none}
@@ -92,7 +99,8 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
 @media (max-width:900px) and (max-height:760px){.story-step p:not(.say){display:none}}
 /* tier D: no WebGL, reduced motion or Data Saver: two still frames beside the same words */
 .story.still{height:auto}.story.still .story-pin{position:static;height:auto;padding:var(--s8) clamp(20px,5vw,72px);display:grid;gap:var(--s7)}
-.story.still .story-gl,.story.still .story-tip,.story.still .story-end,.story.still .story-rail{display:none}
+.story.still .story-gl,.story.still .story-tip,.story.still .story-end,.story.still .story-rail,.story.still .story-scrim,.story.still .story-grain{display:none}
+.story.still .story-pin::after{display:none}
 .story.still .story-copy{position:static;transform:none;width:auto;pointer-events:auto}
 .story.still .story-steps{gap:var(--s7)}
 .story.still .story-step{grid-area:auto;opacity:1;visibility:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s6);align-items:center}
@@ -121,6 +129,8 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
 <section class="story" id="story" aria-label="How an institution runs">
   <div class="story-pin">
     <canvas class="story-gl" aria-hidden="true"></canvas>
+    <div class="story-scrim" aria-hidden="true"></div>
+    <div class="story-grain" aria-hidden="true"></div>
     <div class="story-copy">
       <ol class="story-rail" aria-label="Steps">
         <li class="on"><b>01</b><span>Information</span></li>
@@ -133,17 +143,18 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
             <h2><b>01</b>Information</h2>
             <p class="say">Every institution runs on information: registers, receipts, files.</p>
             <p>They hold what an institution knows, but only one person at a time can read them, and nothing connects one record to the next.</p>
+            <p class="proof"><span class="hint-mouse">Point at the archive. Click a stack to lift its pages.</span><span class="hint-touch">Tap a stack to lift its pages.</span></p>
           </div>
-          <img class="still-img" src="still-01.webp" alt="Stacks of paper, a box of receipts and ledgers on a dark plum floor" loading="lazy" width="1600" height="900">
+          <img class="still-img" src="still-01.webp" alt="A small city of paper stacks, ledgers and a receipt box on a dark stone floor" loading="lazy" width="1600" height="900">
         </article>
         <article class="story-step">
           <div>
             <h2><b>02</b>Intelligence</h2>
             <p class="say">Scattered records become connected systems.</p>
             <p>I built the Trust's first digital systems for income, expenses, KPIs and inventory, with attendance and a live task dashboard alongside. Manual errors fell and monthly reporting got faster.</p>
-            <p class="proof">Built in Google Sheets. <span class="hint-mouse">Point at the glass core.</span><span class="hint-touch">Tap the glass core.</span></p>
+            <p class="proof">Six systems, built in Google Sheets. <span class="hint-mouse">Point at a ring to see which.</span><span class="hint-touch">Tap a ring to see which.</span></p>
           </div>
-          <img class="still-img" src="still-02.webp" alt="Lines of light carry the records into a glass data core" loading="lazy" width="1600" height="900">
+          <img class="still-img" src="still-02.webp" alt="Six lines of light carry the records into six rings inside a fluted glass column" loading="lazy" width="1600" height="900">
         </article>
       </div>
     </div>
