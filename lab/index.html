@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+<script>
+  // lab: record main-thread long tasks from the very start, so the debug view can report any stall before the story is reached
+  window.__lt = []; try { new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ window.__lt.push({ startTime: e.startTime, duration: e.duration }); }); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+  // and long animation frames, which say where a slow frame's time went: script, style and layout, or paint
+  window.__loaf = []; try { new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ var sc = 0, top = ''; (e.scripts || []).forEach(function(x){ sc += x.duration; if (!top || x.duration > top.d) top = { d: x.duration, n: (x.invoker || '') + ' ' + (x.sourceURL || '').split('/').pop() }; });
+    window.__loaf.push({ t: e.startTime, d: e.duration, block: e.blockingDuration, script: sc, style: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0, render: e.renderStart ? e.startTime + e.duration - e.renderStart : 0, top: top ? top.n + ' ' + top.d.toFixed(0) : '' }); }); }).observe({ type: 'long-animation-frame', buffered: true }); } catch (e) {}
+  // lab: always open at the top, so every test is a first visit scrolling down from the opening
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -55,6 +65,7 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
 .story-pin{background:var(--ink) url(still-01.webp) center/cover no-repeat}
 .story-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .6s var(--ease)}
 .story.live .story-gl{opacity:1}
+.story.gl-ready .story-pin{background-image:none}
 .story-copy{position:absolute;z-index:2;left:clamp(20px,5vw,72px);top:50%;transform:translateY(-50%);width:min(30rem,34vw);pointer-events:none}
 .story-rail{list-style:none;margin:0 0 var(--s6);padding:0;display:flex;gap:var(--s2)}
 .story-rail li{font:400 13px/1 var(--f-display);letter-spacing:.06em;color:var(--fg-mute);padding:9px 12px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);transition:color .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
@@ -168,11 +179,13 @@ html,body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-bod
   // the opening scene: the live site's own js/peak.js, mounted the same way index.html mounts it
   window._peak = document.querySelector('.peak');
   var sc = document.createElement('script'); sc.src = '../js/peak.js'; document.body.appendChild(sc);
-  // the story: loaded only when the reader comes near it, as the site does for its other 3D sections
+  // the story: prepared in the background once the opening has loaded (the engine builds and warms up in small
+  // idle slices, so it never interrupts the opening), or as soon as the reader comes within two screens of it
   (function(){
     var el = document.getElementById('story'), done = false;
     function go(){ if (done) return; done = true; window._story = el; var m = document.createElement('script'); m.type = 'module'; m.src = 'story3d.js'; document.body.appendChild(m); }
-    if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ if (es[0].isIntersecting) go(); }, {rootMargin: '600px 0px'}).observe(el); } else go();
+    if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ if (es[0].isIntersecting) go(); }, {rootMargin: '200% 0px'}).observe(el); } else go();
+    addEventListener('load', function(){ (window.requestIdleCallback || setTimeout)(go, { timeout: 2500 }); });
     if (/tier=d|tier-d/i.test(location.search + location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) go();
   })();
 </script>
