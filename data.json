@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T12:09:43.878Z",
+ "updated": "2026-12-18T16:18:05.978Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -1664,6 +1664,39 @@
    "skills": "Supply Chain Management, Procurement, Research Methodology, Quantitative Analysis, Strategic Management, Managerial Finance, Academic Writing",
    "tools": "SPSS, Microsoft Word, Microsoft Excel, Microsoft PowerPoint",
    "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Administration",
+   "ach": "Produced a single, complete record of the two-part 21st MC Meeting, with every decision documented for follow-up and implementation.",
+   "action": "Prepared the Part 2 meeting agenda; drafted the Part 2 minutes from the meeting proceedings following the established MoM format; merged both parts into one document with attendance, discussions and decisions for each part.",
+   "metric": "",
+   "skills": "Minute Writing, Governance Documentation, Board Coordination, Bangla Business Writing",
+   "tools": "Microsoft Word, Zoom, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Professional Development",
+   "ach": "Delivered a ready-to-run, 3-hour institutional training package that grounds academic management in Islamic principles and modern practice, including AI-assisted management.",
+   "action": "Structured the training around three sessions (concepts and the PDCA framework; planning, delegation and coordination; evaluation, quality control, KPIs and digital tools), added a module on Prophetic management, designed participant activities, and wrote the facilitator notes, preparation, evaluation and follow-up guidance with Qur'an and Sunnah references.",
+   "metric": "",
+   "skills": "Training Design, Academic Management, Content Development, Quality Management, KPI Development, Islamic Studies",
+   "tools": "Microsoft Word, Microsoft PowerPoint, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Professional Development",
+   "ach": "Completed and submitted a full conference paper proposing an Islamic AI governance framework grounded in the Qur'an and Sunnah.",
+   "action": "Contributed as Researcher to a six-stage desk-based methodology, building on a literature review, a Qur'an–Sunnah AI ethics database and related research files; finalised the manuscript in PDF and Word and submitted it to the conference.",
+   "metric": "",
+   "skills": "Academic Research, Academic Writing, Islamic Studies, AI Ethics, Research Collaboration",
+   "tools": "Microsoft Word, Google Drive, Gmail",
+   "org": "AYAH Research & Training Center"
   }
  ],
  "programmes": {
