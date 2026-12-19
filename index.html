@@ -823,6 +823,70 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .hero2 .scrollhint{left:50%;transform:translateX(-50%)}
 .hero2-in::before{display:none}
 
+/* ---------- the operations story ---------- */
+.story{--ink:#0E0B0D;--pink:#D6A9C0;--pink-50:#F4E9EE;--rose-hi:#F2CDB9;--fg:#F4EFF2;--fg-soft:#BFB2B9;--fg-mute:#8E8189;--line:rgba(255,255,255,.08);--glass:rgba(22,14,19,.46);--f-display:"Inria Sans",ui-sans-serif,system-ui,sans-serif;--f-body:"Nunito",ui-sans-serif,system-ui,sans-serif;--f-voice:"Newsreader",Georgia,serif;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--r-md:14px;--r-pill:999px;--ease:cubic-bezier(.2,.7,.2,1);position:relative;height:1300vh;background:var(--ink);color:var(--fg);font-family:var(--f-body)}
+.story-pin{position:sticky;top:var(--hh,72px);height:calc(100vh - var(--hh,72px));height:calc(100svh - var(--hh,72px));overflow:hidden}
+.story-pin{background:var(--ink) url(story/still-01.webp) center/cover no-repeat}
+.story-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .6s var(--ease)}
+.story.live .story-gl{opacity:1}
+.story.gl-ready .story-pin{background-image:none}
+.story-copy{position:absolute;z-index:2;left:clamp(20px,5vw,72px);top:50%;transform:translateY(-50%);width:min(30rem,34vw);pointer-events:none}
+.story-rail{list-style:none;margin:0 0 var(--s6);padding:0;display:flex;gap:var(--s2)}
+.story-rail li{font:400 13px/1 var(--f-display);letter-spacing:.06em;color:var(--fg-mute);padding:9px 12px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);transition:color .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
+.story-rail li b{font-weight:700;margin-right:6px}
+.story-rail li span{display:none}
+.story-rail li.on{color:var(--fg);background:rgba(126,58,94,.28);box-shadow:inset 0 0 0 1px rgba(214,169,192,.45)}
+.story-rail li.on span{display:inline}
+.story-rail li.next{opacity:.45}
+.story-steps{position:relative;display:grid}
+.story-step{grid-area:1/1;padding:var(--s5) 0;opacity:0;visibility:hidden;will-change:opacity,transform}
+.story-step .say,.story-step p{text-shadow:0 1px 2px rgba(14,11,13,.6),0 0 22px rgba(14,11,13,.85)}
+.story-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,13,.8) 0%,rgba(14,11,13,.52) 30%,rgba(14,11,13,0) 56%)}
+.story-pin::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 95% at 55% 45%,rgba(14,11,13,0) 55%,rgba(14,11,13,.55) 100%)}
+.story-grain{position:absolute;inset:-60px;z-index:4;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-22px,14px)}40%{transform:translate(18px,-26px)}60%{transform:translate(-12px,30px)}80%{transform:translate(28px,8px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.story-grain{animation:none}}
+.story-step .h2{font:400 15px/1.2 var(--f-display);letter-spacing:.08em;color:var(--pink);margin:0 0 var(--s4)}
+.story-step .h2 b{font-weight:700;color:var(--rose-hi);margin-right:10px}
+.story-step .say{font:500 clamp(28px,2.6vw,40px)/1.14 var(--f-voice);letter-spacing:-.01em;color:#FFF;margin:0 0 var(--s5)}
+.story-step p{font-size:16.5px;line-height:1.65;color:var(--fg-soft);margin:0}
+.story-step .proof{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line);font-size:14px;color:var(--pink-50)}
+.story-tip{position:absolute;z-index:3;transform:translate(calc(-100% - 12px),-50%);padding:var(--s4) var(--s5);border-radius:var(--r-md);background:var(--glass);box-shadow:inset 0 0 0 1px rgba(214,169,192,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:17rem;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.story-tip.on{opacity:1}
+.story-tip b{display:block;font:400 15px/1.2 var(--f-display);letter-spacing:.06em;color:var(--rose-hi);margin-bottom:6px}
+.story-tip span{font-size:14px;line-height:1.5;color:var(--fg)}
+.story-end{position:absolute;z-index:2;left:50%;bottom:28px;transform:translateX(-50%);font-size:14px;color:var(--fg-soft);opacity:0;text-align:center;width:90%}
+.story-hud{position:absolute;z-index:5;right:12px;bottom:12px;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.6);color:#E8D8E0;font:12px/1.45 ui-monospace,Menlo,monospace;pointer-events:none}
+.hint-touch{display:none}
+@media (pointer:coarse){.hint-mouse{display:none}.hint-touch{display:inline}}
+@media (max-width:900px){
+  .story-copy{left:16px;right:16px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:none;width:auto}
+  .story-rail{margin-bottom:var(--s3);overflow:hidden}
+  .story-rail li{padding:7px 10px;font-size:12px}
+  .story-rail li.next{display:none}
+  .story-step{padding:var(--s4) 0}
+  .story-scrim{background:linear-gradient(0deg,rgba(14,11,13,.9) 0%,rgba(14,11,13,.62) 34%,rgba(14,11,13,0) 58%)}
+  .story-step .say{font-size:clamp(24px,6.6vw,30px);margin-bottom:var(--s3)}
+  .story-step p{font-size:15px;line-height:1.55}
+  .story-step .proof{display:none}
+  .story-end{top:56px;bottom:auto}
+}
+@media (max-width:900px) and (max-height:760px){.story-step p:not(.say){display:none}}
+/* tier D: no WebGL, reduced motion or Data Saver: still frames beside the same words */
+.story.still{height:auto}.story.still .story-pin{position:static;height:auto;padding:var(--s8) clamp(20px,5vw,72px);display:grid;gap:var(--s7)}
+.story.still .story-gl,.story.still .story-tip,.story.still .story-end,.story.still .story-rail,.story.still .story-scrim,.story.still .story-grain{display:none}
+.story.still .story-pin::after{display:none}
+.story.still .story-copy{position:static;transform:none;width:auto;pointer-events:auto}
+.story.still .story-steps{gap:var(--s7)}
+.story.still .story-step{grid-area:auto;opacity:1;visibility:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s6);align-items:center}
+.story-step .still-img{display:none}
+.story.still .story-step .still-img{display:block;width:100%;height:auto;border-radius:var(--r-md);order:2}
+@media (max-width:900px){.story.still .story-step{grid-template-columns:1fr}}
+/* the story fills the width of the page, edge to edge */
+.type-system{padding:0}
+.type-system>.w{max-width:none;padding:0}
+.story .story-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* ---------- opening scene: pinned dusk landscape, the camera rises as you scroll (js/peak.js) */
 .type-hero{padding:0!important;min-height:0!important;display:block!important;overflow:visible!important}
 .type-hero::before,.type-hero::after{display:none!important}
@@ -1095,9 +1159,12 @@ function render(feed){
   var rec = F.sections.filter(function(s){ return s.type === 'record'; })[0];
   RECPAGE = rec ? rec.page : null;
   chrome();
+  var keepStory = document.querySelector('#app .story.live');
   $('app').innerHTML = PAGES.map(function(p){
     return '<div class="view" id="v-' + esc(p.id) + '" hidden>' + sections(F.sections.filter(function(s){ return s.page === p.id; })) + '</div>';
   }).join('').replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async" ');
+  if (keepStory){ var fresh = document.querySelector('#app .story');
+    if (fresh){ [].forEach.call(fresh.querySelectorAll('[data-prog]'), function(x){ var o = keepStory.querySelector('[data-prog="' + x.getAttribute('data-prog') + '"]'); if (o) o.textContent = x.textContent; }); fresh.parentNode.replaceChild(keepStory, fresh); } }
   orgLinks(); drawYears(); drawLatest(); drawStats(); rotation(); numbers(); slideshows(); tilts(); reveals(); motion(); onScroll();
   all('.js-jump').forEach(function(nav){
     var hs = [].slice.call(nav.closest('.view').querySelectorAll('section[data-h]'));
@@ -1148,16 +1215,17 @@ function loadPeak(){
   sc.src = 'js/peak.js?v=6'; sc.id = 'pk';
   document.body.appendChild(sc);
 }
+// the operations story (story/story3d.js): its own module, loaded once. Without WebGL, the still frames show instead.
 function loadSystem3d(){
-  var el = document.querySelector('.sys-stage');
+  var el = document.querySelector('.story');
   if (!el) return;
-  if (!GL){ el.closest('.sys').classList.add('nogl'); return; }
-  if (window.SYS3D) return window.SYS3D.mount(el);
-  window._sys3d = el;
-  if (document.getElementById('s3d')) return;
+  if (!GL){ el.classList.add('still'); return; }
+  if (window.STORY3D) return window.STORY3D.mount(el);
+  window._story = el;
+  if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'js/system3d.js?v=8'; sc.id = 's3d';
-  sc.onerror = function(){ var x = document.querySelector('.sys'); if (x) x.classList.add('nogl'); };
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=1'; sc.id = 'st3d';
+  sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
 
@@ -1241,6 +1309,37 @@ function link(label, target, cls){
   }
   return '<a class="btn ' + cls + '" href="' + esc(target) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
 }
+// The operations story's markup. Five stages; each states what was done, with the facts from the experience page.
+function storyHTML(h){
+  var P = F.programmes || {}, MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function n(k, d){ var v = +P[k]; return isFinite(v) && v > 0 ? v.toLocaleString('en-US') : d; }
+  var th = String(P.through || '').match(/^(\d{4})-(\d{1,2})/), thru = th ? MON[+th[2] - 1] + ' ' + th[1] : 'today';
+  function step(no, name, say, body, proof, img, alt){
+    return '<article class="story-step"><div><h3 class="h2"><b>' + no + '</b>' + name + '</h3><p class="say">' + say + '</p><p>' + body + '</p>' +
+      (proof ? '<p class="proof">' + proof + '</p>' : '') + '</div><img class="still-img" src="story/still-' + no + '.webp" alt="' + alt + '" loading="lazy" width="1600" height="900"></article>';
+  }
+  function hint(m, t){ return '<span class="hint-mouse">' + m + '</span><span class="hint-touch">' + t + '</span>'; }
+  return '<div class="story" id="story" aria-label="How an institution runs" data-src="data.json"><div class="story-pin">' +
+    '<canvas class="story-gl" aria-hidden="true"></canvas><div class="story-scrim" aria-hidden="true"></div><div class="story-grain" aria-hidden="true"></div>' +
+    '<div class="story-copy">' + (h ? '<h2 class="story-h">' + esc(plain(h)) + '</h2>' : '') +
+    '<ol class="story-rail" aria-label="Steps"><li class="on"><b>01</b><span>Information</span></li><li><b>02</b><span>Intelligence</span></li><li><b>03</b><span>People</span></li><li><b>04</b><span>Execution</span></li><li><b>05</b><span>Impact</span></li></ol><div class="story-steps">' +
+    step('01', 'Information', 'Every institution runs on information: registers, receipts, files.',
+      'They hold what an institution knows, but only one person at a time can read them, and nothing connects one record to the next.',
+      hint('Point at the archive. Click a stack to lift its pages.', 'Tap a stack to lift its pages.'), 'A small city of paper stacks, ledgers and a receipt box on a dark stone floor') +
+    step('02', 'Intelligence', 'Scattered records become connected systems.',
+      'I built the Trust\'s first digital systems for income, expenses, KPIs and inventory, with attendance and a live task dashboard alongside. Manual errors fell and monthly reporting got faster.',
+      'Six systems, built in Google Sheets. ' + hint('Point at a ring to see which.', 'Tap a ring to see which.'), 'Six lines of light carry the records into six rings inside a fluted glass column') +
+    step('03', 'People', 'Systems only work when people run them together.',
+      'I lead a team of 8 to 10 staff and report to the Management Committee, coordinating programme managers, scholars, accounts, media and volunteers inside the Trust, and contractors, suppliers, partner institutions and donors outside it.',
+      'One role at the centre, ten connections. ' + hint('Point at a hub to see who it links.', 'Tap a hub to see who it links.'), 'A plaza of slender bronze and glass columns, with hubs of light joined by bridges of light') +
+    step('04', 'Execution', 'Decisions turn into work that moves, step by step.',
+      'I wrote the Trust\'s procurement SOP, from RFQ and comparative statement to purchase order and delivery. I coordinate the operations side of a seven-storey mosque and an eleven-storey academic building, and managed sales for its 90-unit residential project.',
+      'Four streams of work. ' + hint('Point at a lane to see what moves on it.', 'Tap a lane to see what moves on it.'), 'Four raised lanes carry small blocks of light past gates, floor plates and rows of lit units') +
+    step('05', 'Impact', 'Together they keep an institution serving its community.',
+      'Since November 2023 Imam Bukhari Trust has held <span data-prog="count">' + n('count', '150+') + '</span> programmes and sessions, with <span data-prog="attendance">' + n('attendance', 'thousands of') + '</span> recorded attendances: <span data-prog="inperson">' + n('inperson', 'many') + '</span> in person and <span data-prog="online">' + n('online', 'more') + '</span> online. I coordinate them within my operations role.',
+      'The Trust\'s programme records, Nov 2023 to <span data-prog="through">' + thru + '</span>. One lantern for each programme. ' + hint('Point at the pavilion for the totals.', 'Tap the pavilion for the totals.'), 'Stepped terraces and slender columns around an open pavilion in a pool, with a line of light rising into the night') +
+    '</div></div><div class="story-tip" role="status"><b>Data core</b><span>Income, expenses, KPIs, inventory, attendance and tasks in one connected system.</span></div></div></div>';
+}
 function inner(s){
   var h = s.heading || '', b = s.body || '';
   switch (s.type){
@@ -1275,11 +1374,10 @@ function inner(s){
       return (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + pbody +
         (pbt && pbt[0] ? '<div class="feat-all">' + link(pbt[0], pbt[1], 'outline') + '</div>' : '');
     case 'system':
-      // a scroll-driven 3D model drawn by js/system3d.js. Items: "Layer | what it covers", top layer first, up to six
-      // Items: "Pillar | what it covers | one line on what the 3D picture shows (optional)"
-      var sl = lines(s.items).slice(0, 6).map(function(l){ var c = cells(l); return '<li' + (c[2] ? ' data-cap="' + esc(c[2]) + '"' : '') + '><b>' + esc(c[0]) + '</b>' + (c[1] ? '<span>' + esc(c[1]) + '</span>' : '') + '</li>'; }).join('');
-      return '<div class="sys"><div class="sys-pin"><div class="sys-head">' + (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + '</div>' +
-        '<div class="sys-body"><div class="sys-stage"><p class="sys-cap" aria-live="polite"></p></div><ol class="sys-list">' + sl + '</ol></div><p class="sys-hint" aria-hidden="true">Keep scrolling to see the next part</p></div></div>';
+      // the operations story: five scroll stages in one continuous 3D world, drawn by story/story3d.js.
+      // The row's heading names the section (for "On this page" and search engines); the stages' words are below.
+      // Programme totals come from the Trust's programme records in the data (F.programmes).
+      return storyHTML(h);
     case 'meet':
       // photo on one side, a short personal introduction on the other
       var mp = String(b || '').split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);

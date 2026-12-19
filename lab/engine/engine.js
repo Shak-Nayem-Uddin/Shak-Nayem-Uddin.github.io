@@ -3,6 +3,9 @@
 // updates them from the scroll position, answers the pointer while it is on screen, owns its text window
 // and names the moments that must be warmed before the reader gets there.
 import { THREE, Q, DEBUG, C, TIERS, pickTier, gpuName, clamp, ss } from './util.js';
+
+// the share of the scroll that stages 01 and 02 take; stages 03 to 05 follow in the rest
+export const SPLIT = .4;
 import { studioEnv } from './textures.js';
 import { EffectComposer } from '../vendor/EffectComposer.js';
 import { RenderPass } from '../vendor/RenderPass.js';
@@ -48,10 +51,17 @@ export class Engine {
     this.bind();
     const heap = () => (window.gc && gc(), performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0);
     this.heapLog = [];
-    for (const step of this.plan){
+    for (const [part, step] of this.plan){
       await idle();
+      const n0 = this.scene.children.length;
       const h0 = Q.has('heaplog') ? heap() : 0, raw0 = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0;
-      const t = performance.now(); step(this); this.buildLog.push(performance.now() - t);
+      const t = performance.now(), r = step(this); if (r && r.then) await r; this.buildLog.push(performance.now() - t);
+      if (part && part.range){   // a stage that is only on screen for part of the story gets its own group
+        const added = this.scene.children.slice(n0);
+        if (!part.group){ part.group = new THREE.Group(); part.group.name = part.id; }
+        added.forEach(o => part.group.add(o));
+        if (!part.group.parent) this.scene.add(part.group);
+      }
       if (Q.has('heaplog')){ const raw1 = performance.memory.usedJSHeapSize / 1048576, h1 = heap(); this.heapLog.push([raw1 - raw0, h1 - h0]); }
     }
     this.finish();
@@ -117,14 +127,27 @@ export class Engine {
     }
   }
 
+  // a soft round glow texture for pools of light on the floor
+  glowTex(){
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+
   // soft contact shadows, so every object sits on the floor even without a shadow map (one instanced mesh)
   contact(x, z, w, d){ (this.contacts || (this.contacts = [])).push([x, z, w, d]); }
   flushContacts(){
-    const list = this.contacts, g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+    const list = this.contacts || []; this.contacts = [];
+    if (!list.length) return;
+    const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
     const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: this.blob, transparent: true, depthWrite: false, opacity: .58 }), list.length), m4 = new THREE.Matrix4();
     list.forEach((c, i) => { m4.makeScale(c[2], 1, c[3]).setPosition(c[0], .004, c[1]); m.setMatrixAt(i, m4); });
     m.frustumCulled = false; this.scene.add(m);
+    return m;
   }
+  // the later stages' contact shadows: a second instanced mesh, culled when the camera is elsewhere
+  flushContacts2(){ const m = this.flushContacts(); if (m){ m.frustumCulled = true; m.computeBoundingSphere(); } }
+
 
   // camera: one continuous path. Low and close to the paper, rising to show the conduits, then around the core.
   path(){
@@ -134,7 +157,25 @@ export class Engine {
     this.camPos = new THREE.CatmullRomCurve3([P(-1.5, 6.5, 11), P(-8.1, 1.15, 4.4), P(-6.3, 1.45, 5.4), P(-1.2, 4.4, 12.6), P(3.4, 3.0, 10.2), P(8.2, 3.4, 7.6)], false, 'centripetal');
     this.camLook = new THREE.CatmullRomCurve3([P(-2.5, 0, 0), P(-4.9, .3, .1), P(-4.4, .35, 0), P(-.5, 1.0, 0), P(1.6, 1.5, 0), P(2.5, 1.75, 0)], false, 'centripetal');
   }
-  camAt(s){
+  // after stage 02: along the light lines to the plaza (03), up over the path network (04), down to the terraces (05)
+  path2(){
+    const P = (x, y, z) => new THREE.Vector3(x, y, z);
+    this.camKeys2 = [SPLIT, .46, .52, .60, .66, .74, .82, .88, .94, 1];
+    this.fovKeys2 = [31, 36, 38, 37, 40, 40, 40, 38, 40, 42];
+    this.camPos2 = new THREE.CatmullRomCurve3([P(8.2, 3.4, 7.6), P(12.6, 5.4, 12.6), P(11.6, 6.6, 12.6), P(18.8, 6.2, 12.4), P(25.6, 7.6, 13.4), P(29.4, 7.9, 13.2), P(35.0, 7.4, 12.6), P(41.0, 4.0, 14.6), P(46.2, 3.0, 15.6), P(46.2, 2.7, 17.4)], false, 'centripetal');
+    this.camLook2 = new THREE.CatmullRomCurve3([P(2.5, 1.75, 0), P(14.0, 1.0, 0), P(15.2, .6, 0), P(16.0, .6, 0), P(29.4, .7, 0), P(31.0, .7, 0), P(33.8, .7, 0), P(45.4, 1.4, 0), P(46.2, 2.0, 0), P(46.2, 3.4, 0)], false, 'centripetal');
+  }
+  camAt(S){
+    if (S > SPLIT){
+      if (!this.camPos2) this.path2();
+      const k = this.camKeys2;
+      let i = 0; while (i < k.length - 2 && S > k[i + 1]) i++;
+      const f = ss(0, 1, (S - k[i]) / (k[i + 1] - k[i]));
+      const u = (i + f) / (k.length - 1);
+      this.fovNow = this.fovKeys2[i] + (this.fovKeys2[i + 1] - this.fovKeys2[i]) * f;
+      return [this.camPos2.getPoint(u), this.camLook2.getPoint(u)];
+    }
+    const s = S / SPLIT;
     const k = this.camKeys;
     let i = 0; while (i < k.length - 2 && s > k[i + 1]) i++;
     const f = ss(0, 1, (s - k[i]) / (k[i + 1] - k[i]));
@@ -164,17 +205,32 @@ export class Engine {
     this.canvas.addEventListener('pointerdown', (e) => { move(e); this.tapT = performance.now(); this.wantPick = true; });
     if ('IntersectionObserver' in window){
       // drawing starts half a screen before the section appears, so its first frames are never the first ones seen
-      new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible) this.last = performance.now(); }, { rootMargin: '50% 0px' }).observe(this.root);
-      new IntersectionObserver(es => { this.onScreen = es[0].isIntersecting; if (this.onScreen && !this.visibleT) this.visibleT = performance.now();
+      (this.io1 = new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible){ this.last = performance.now(); this.fitSize(); } }, { rootMargin: '50% 0px' })).observe(this.root);
+      (this.io2 = new IntersectionObserver(es => { this.onScreen = es[0].isIntersecting; if (this.onScreen && !this.visibleT) this.visibleT = performance.now();
         // lab (#reentry): measure every entry, not only the first
-        if (this.onScreen && Q.has('reentry') && this.firstT){ this.firstT = 0; this.early = []; this.worstMs = 0; this.entries = (this.entries || 0) + 1; } }).observe(this.root);
+        if (this.onScreen && Q.has('reentry') && this.firstT){ this.firstT = 0; this.early = []; this.worstMs = 0; this.entries = (this.entries || 0) + 1; } })).observe(this.root);
     } else this.visible = this.onScreen = true;
     this.onScroll();
     this.cur = this.target;
   }
 
+  // the section can be mounted while its page is hidden (a single-page site); fix the size when it shows
+  fitSize(){
+    if (!this.warmed || !this.renderer) return;
+    const w = this.pin.clientWidth, h = this.pin.clientHeight;
+    if (w && h && (w !== this.sizeW || h !== this.sizeH)) this.resize();
+  }
+  // stop and free everything (the site replaced this section)
+  destroy(){
+    this.dead = true;
+    removeEventListener('scroll', this.onScroll); removeEventListener('resize', this.onResize);
+    if (this.io1) this.io1.disconnect(); if (this.io2) this.io2.disconnect();
+    if (this.renderer){ this.renderer.dispose(); this.renderer.forceContextLoss(); }
+  }
+
   resize(){
     const w = this.pin.clientWidth, h = this.pin.clientHeight;
+    this.sizeW = w; this.sizeH = h;
     this.renderer.setSize(w, h, false);
     const cam = this.camera;
     cam.aspect = w / h;
@@ -203,6 +259,7 @@ export class Engine {
   }
 
   loop(now){
+    if (this.dead) return;
     requestAnimationFrame(this.loop);
     if (this.frozen) return;
     const dt = Math.min(.1, (now - this.last) / 1000); this.last = now;
@@ -237,20 +294,28 @@ export class Engine {
   render(){ if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera); }
 
   // everything a frame needs before drawing: stage updates, pointer, camera and text
-  prepare(s, dt){
-    const U = this.U;
-    const k = { s, rim: ss(0, .08, s), settle: ss(.015, .14, s), reveal: ss(.33, .5, s) };
+  // S is the whole story, 0 to 1. Stages 01 and 02 keep their own timeline s inside its first part (0 to SPLIT).
+  prepare(S, dt){
+    const U = this.U, s = clamp(S / SPLIT);
+    const k = { S, s, rim: ss(0, .08, s), settle: ss(.015, .14, s), reveal: ss(.33, .5, s) };
     k.dis = clamp((s - .38) / .44); k.charge = ss(.12, .95, k.dis); k.amb = ss(.8, .92, s);
     U.settle.value = k.settle; U.dis.value = k.dis;
-    for (const p of this.parts) p.update && p.update(this, k, dt);
+    for (const p of this.parts){
+      if (p.group) p.group.visible = S >= p.range[0] && S <= p.range[1];
+      if (p.update && (!p.group || p.group.visible)) p.update(this, k, dt);
+    }
+    // the key light and its shadow follow the stage the camera is on
+    const cx = 15 * ss(.43, .5, S) + 15 * ss(.62, .67, S) + 16 * ss(.83, .89, S);
+    if (cx !== this.keyX){ this.keyX = cx; this.key.position.set(-4 + cx, 10, 6); this.key.target.position.set(-1 + cx, 0, 0); this.key.target.updateMatrixWorld(); }
     if (this.T.shadow){
-      const key = k.dis.toFixed(4) + k.settle.toFixed(4) + U.hov.value.toFixed(3) + U.ptr.value.x.toFixed(2) + U.ptr.value.z.toFixed(2) + U.pick.value.toFixed(3);
+      const key = cx.toFixed(2) + k.dis.toFixed(4) + k.settle.toFixed(4) + U.hov.value.toFixed(3) + U.ptr.value.x.toFixed(2) + U.ptr.value.z.toFixed(2) + U.pick.value.toFixed(3);
       if (key !== this.shadowKey){ this.shadowKey = key; this.renderer.shadowMap.needsUpdate = true; }
     }
 
     // pointer: each stage answers it while it is on screen (the archive lifts and fans sheets, the core names rings)
     this.mouseS.lerp(this.mouse, 1 - Math.exp(-dt * 4));
-    const live = this.stages.map(st => !!(st.active && st.active(s)));
+    const live = this.stages.map(st => !!(st.active && (!st.group || st.group.visible) && st.active(k)));
+    this.tipReq = null;
     const hits = this.stages.map(() => null);
     if (this.ndc.x < 5){
       this.ray.setFromCamera(this.ndc, this.camera);
@@ -259,14 +324,15 @@ export class Engine {
     let pointer = false;
     this.stages.forEach((st, i) => { if (st.respond && st.respond(this, live[i], hits[i], dt)) pointer = true; });
     this.canvas.style.cursor = pointer ? 'pointer' : '';
+    this.showTip(this.tipReq);
 
     // camera on its path, with a small turn toward the pointer (at most about 1.5 degrees)
-    const [pos, look] = this.camAt(s);
+    const [pos, look] = this.camAt(S);
     const cam = this.camera;
     const fv = this.fovNow + (this.portrait ? 12 : 0);
     if (Math.abs(cam.fov - fv) > .01){ cam.fov = fv; cam.updateProjectionMatrix(); }
     cam.position.copy(pos);
-    if (this.portrait){ look.x += 1.4 * ss(.4, .75, s); cam.position.x += 1.4 * ss(.4, .75, s); cam.position.sub(look).multiplyScalar(1.3).add(look); }
+    if (this.portrait){ const px = 1.4 * ss(.4, .75, s) * (1 - ss(SPLIT, .46, S)) + 1.2 * ss(.43, .5, S) * (1 - ss(.6, .66, S)); look.x += px; cam.position.x += px; cam.position.sub(look).multiplyScalar(1.3).add(look); }
     if (this.shiftX || this.shiftY){
       const fwd = this.v1 || (this.v1 = new THREE.Vector3()), right = this.v2 || (this.v2 = new THREE.Vector3()), up = this.v3 || (this.v3 = new THREE.Vector3());
       fwd.subVectors(look, cam.position); const dist = fwd.length(); fwd.normalize();
@@ -278,7 +344,24 @@ export class Engine {
     cam.rotateY(-this.mouseS.x * .026); cam.rotateX(this.mouseS.y * .016);
     this.sky.position.copy(cam.position);
 
-    this.text(s);
+    this.text(k);
+  }
+
+  // the floating label: stages ask for it while they are pointed at; the engine shows one, beside a point in the scene
+  wantTip(title, text, at){ this.tipReq = { title, text, at }; }
+  showTip(req){
+    const tip = this.tip; if (!tip) return;
+    const on = !!req;
+    if (on){
+      if (!this.tipB){ this.tipB = tip.querySelector('b'); this.tipS = tip.querySelector('span'); }
+      const key = req.title + '|' + req.text;
+      if (key !== this.tipKey){ this.tipKey = key; this.tipB.textContent = req.title; this.tipS.textContent = req.text; }
+      const w = this.pin.clientWidth, h = this.pin.clientHeight, tw = tip.offsetWidth || 260, th = tip.offsetHeight || 90;
+      const p = (this.v4 || (this.v4 = new THREE.Vector3())).copy(req.at).project(this.camera);
+      const x = clamp((p.x * .5 + .5) * w, tw + 16, w - 16), y = clamp((-p.y * .5 + .5) * h, th / 2 + 16, h - th / 2 - 16);
+      tip.style.left = x.toFixed(0) + 'px'; tip.style.top = y.toFixed(0) + 'px';
+    }
+    if (on !== this.tipOn){ tip.classList.toggle('on', on); this.tipOn = on; }
   }
 
   // Warm-up, spread out so no single frame carries it:
@@ -303,7 +386,7 @@ export class Engine {
     // 3. each key moment: first its not-yet-seen objects a few at a time (so each frame compiles only a few
     //    programs, in every pass they appear in: main, shadow, mirror, refraction), then the whole frame once
     const keep = this.cur, at = [...new Set(this.parts.flatMap(p => p.warmAt || []))].sort((a, b) => a - b);
-    const frames = [], seen = new Set(), CH = 3, all = [];
+    const frames = [], seen = new Set(), CH = 2, all = [];
     this.scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o !== this.mirror && o !== this.sky) all.push(o); });
     const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const step = async (only) => {
@@ -333,7 +416,7 @@ export class Engine {
     const st = this.pin.style, before = st.cssText;
     st.cssText = before + ';position:fixed;left:0;right:0;top:0;opacity:.002;pointer-events:none;z-index:2147483000';
     // each stage's text, rail and canvas state at least once (stage 01 at its start, stage 02 at its end)
-    for (const s of [at[0], at[at.length - 1]]){
+    for (const s of [0, .38, .55, .74, 1]){   // each stage's text, rail and scene state at least once
       this.prepare(s, 0);
       for (let i = 0; i < 2; i++){ await nextFrame(); const t = performance.now(); this.frameNo++; this.render(); frames.push('p' + (performance.now() - t).toFixed(0)); }
     }
@@ -345,17 +428,18 @@ export class Engine {
     this.cur = keep; this.shadowKey = null;
   }
 
-  text(s){
+  text(k){
+    const S = k.S;
     this.stages.forEach((st, i) => {
       const el = this.steps[i]; if (!el || !st.text) return;
-      const a = st.text(s);
+      const a = st.text(k);
       el.style.opacity = a.toFixed(3);
       el.style.transform = `translateY(${((1 - a) * 18).toFixed(1)}px)`;
       el.style.visibility = a < .01 ? 'hidden' : 'visible';
     });
-    let on = 0; this.stages.forEach((st, i) => { if (s >= st.railFrom) on = i; });
+    let on = 0; this.stages.forEach((st, i) => { if (S >= st.railFrom) on = i; });
     this.rail.forEach((li, i) => li.classList.toggle('on', i === on));
-    if (this.end) this.end.style.opacity = ss(.95, 1, s).toFixed(3);
+    if (this.end) this.end.style.opacity = ss(.97, 1, S).toFixed(3);
   }
 
   // lab test hook: freeze the loop and draw one exact frame (scroll s, clock t) for pixel comparisons

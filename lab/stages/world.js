@@ -58,9 +58,9 @@ export const world = {
     const col = (h) => new THREE.Color(h);
     E.sky = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { uFog: { value: col(C.fog) }, uInk: { value: col(C.ink) }, uGlow: { value: col(C.plum) }, uRidge: { value: col(C.ridge) } },
+      uniforms: { uFog: { value: col(C.fog) }, uInk: { value: col(C.ink) }, uGlow: { value: col(C.plum) }, uRidge: { value: col(C.ridge) }, uNight: { value: 0 } },
       vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-      fragmentShader: `uniform vec3 uFog, uInk, uGlow, uRidge; varying vec3 vP;` + NOISE + `
+      fragmentShader: `uniform vec3 uFog, uInk, uGlow, uRidge; uniform float uNight; varying vec3 vP;` + NOISE + `
         void main(){
           float e = vP.y; vec2 d = normalize(vP.xz + 1e-5);
           vec3 col = mix(uFog, uInk, smoothstep(0., .3, e));
@@ -69,6 +69,10 @@ export const world = {
           float ridge = 1. - smoothstep(h - .003, h + .003, e);
           col = mix(col, uRidge, ridge);
           col += uGlow * .06 * smoothstep(.008, 0., abs(e - h)) * step(-.02, e);
+          // the last stage: evening turns to night and a few stars come out above the ridges
+          col = mix(col, col * vec3(.55, .5, .62), uNight * smoothstep(.0, .25, e));
+          vec3 sp = floor(vP * 260.); float st = fract(sin(dot(sp, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+          col += vec3(1., .9, .95) * step(.9975, st) * smoothstep(.06, .3, e) * uNight * .7;
           gl_FragColor = vec4(col, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -113,7 +117,8 @@ export const world = {
     E.rimU.uReveal.value = k.rim;
     E.disc.position.set(-2.2, 4.2 - k.rim * 4.1, 0); E.disc.material.opacity = (1 - k.rim) * .95; E.disc.visible = k.rim < .999;
     E.disc.scale.setScalar(1.4 + k.rim * 7);
-    E.dust.rotation.y = 0;
+    E.dust.rotation.y = 0; E.dust.visible = k.S < .5;
+    E.sky.material.uniforms.uNight.value = ss(.84, 1, k.S);
     if (E.shaftU) E.shaftU.uK.value = .075 * (1 - ss(.3, .44, k.s)) * ss(.02, .1, k.s);
   },
 

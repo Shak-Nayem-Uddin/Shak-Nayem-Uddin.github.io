@@ -174,7 +174,7 @@ export const core = {
     if (E.causU) E.causU.uOn.value = charge * (.7 + E.hovS * .5);
   },
 
-  active: (s) => s > .86,
+  active: (k) => k.s > .86 && k.S < .42,
   // the ray from the pointer: is it on the glass, and at which ring's height
   probe(E){
     const hs = E.ray.intersectObject(E.glass, false), on = hs.length > 0;
@@ -186,30 +186,20 @@ export const core = {
     const tier = on && hit ? hit.tier : -1, hov = on && hit ? hit.on : false;
     E.hiTier.value = tier; E.tier = tier;
     E.hovS += ((hov ? 1 : 0) - E.hovS) * (1 - Math.exp(-dt * 6));
-    core.showTip(E, on && E.hovS > .5);
+    if (on && E.hovS > .5) core.tip(E);
     return on && hov;
   },
-  showTip(E, on){
-    if (!E.tip) return;
-    if (on){
-      if (!E.tipB){ E.tipB = E.tip.querySelector('b'); E.tipS = E.tip.querySelector('span'); E.tipDef = [E.tipB.textContent, E.tipS.textContent]; }
-      const t = E.tier, key = String(t);
-      if (key !== E.tipKey){ E.tipKey = key;
-        E.tipB.textContent = t >= 0 ? SYSTEMS[t] : E.tipDef[0];
-        E.tipS.textContent = t >= 0 ? 'One of the six connected systems, built in Google Sheets.' : E.tipDef[1]; }
-      // beside the core (at the ring's height when one is named), and always inside the frame
-      const w = E.pin.clientWidth, h = E.pin.clientHeight, tw = E.tip.offsetWidth || 260, th = E.tip.offsetHeight || 90;
-      const p = new THREE.Vector3(E.coreC.x - E.coreR * 1.25, t >= 0 ? E.ringYs[t] : E.coreC.y + .2, 0).project(E.camera);
-      const x = clamp((p.x * .5 + .5) * w, tw + 16, w - 16), y = clamp((-p.y * .5 + .5) * h, th / 2 + 16, h - th / 2 - 16);
-      E.tip.style.left = x.toFixed(0) + 'px';
-      E.tip.style.top = y.toFixed(0) + 'px';
-    }
-    if (on !== E.tipOn){ E.tip.classList.toggle('on', on); E.tipOn = on; }
+  // the label beside the core: a ring's system when one is pointed at, the whole core otherwise
+  tip(E){
+    const t = E.tier;
+    E.wantTip(t >= 0 ? SYSTEMS[t] : 'Data core', t >= 0 ? 'One of the six connected systems, built in Google Sheets.' : 'Income, expenses, KPIs, inventory, attendance and tasks in one connected system.',
+      (E.tipAt || (E.tipAt = new THREE.Vector3())).set(E.coreC.x - E.coreR * 1.25, t >= 0 ? E.ringYs[t] : E.coreC.y + .2, 0));
   },
   // lab: put the clock-driven parts at an exact time
   setClock(E, t){ E.ringU.uSpin.value = t * .06; E.helix.rotation.y = t * .3; E.hovS = 0; },
 
-  text: (s) => ss(.62, .72, s),
-  railFrom: .5,
-  warmAt: [.75, .95]
+  text: (k) => ss(.62, .72, k.s) * (1 - ss(.405, .435, k.S)),
+  railFrom: .2,
+  range: [.15, .72],
+  warmAt: [.3, .38]
 };

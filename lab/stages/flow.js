@@ -99,5 +99,6 @@ export const flow = {
     E.amb.value = k.amb;
   },
 
-  warmAt: [.48, .6]
+  range: [0, .62],
+  warmAt: [.192, .24]
 };

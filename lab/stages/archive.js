@@ -149,7 +149,7 @@ export const archive = {
   },
 
   // pointer interaction is live while the archive is on screen
-  active: (s) => s > .06 && s < .36,
+  active: (k) => k.s > .06 && k.s < .36,
   // the ray from the pointer: move the lift centre along the floor, return the stack under the pointer (if any)
   probe(E, dt){
     const U = E.U, hit = E.hit || (E.hit = new THREE.Vector3());
@@ -168,7 +168,8 @@ export const archive = {
     return on && !!near;
   },
 
-  text: (s) => ss(.03, .09, s) * (1 - ss(.34, .4, s)),
+  text: (k) => ss(.03, .09, k.s) * (1 - ss(.34, .4, k.s)),
   railFrom: 0,
-  warmAt: [.2]
+  range: [0, .5],
+  warmAt: [.08]   // the whole story's scroll (stage 01 is its first 16 %)
 };
