@@ -878,24 +878,15 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story.still{height:auto}.story.still .story-pin{position:static;height:auto;padding:var(--s8) clamp(20px,5vw,72px);display:grid;gap:var(--s7)}
 .story.still .story-gl,.story.still .story-tip,.story.still .story-end,.story.still .story-rail,.story.still .story-scrim,.story.still .story-grain{display:none}
 .story.still .story-pin::after{display:none}
-/* world pages: text on the left, the page's 3D world in a sticky stage on the right (on phones, a band on top) */
-.view.world{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);background:#170c13}
-.view.world .wtext{min-width:0}
-.view.world .sec{background:transparent}
-.view.world .sec>.w{max-width:640px;margin:0 0 0 auto;padding:0 44px 0 32px}
-.view.world .type-title h1{font-size:clamp(36px,4.2vw,60px)}
-.view.world .wstage{position:relative;min-width:0}
-.view.world .wpin{position:sticky;top:var(--hh,68px);height:calc(100vh - var(--hh,68px));height:calc(100svh - var(--hh,68px));overflow:hidden;background:#1d0f17}
-.view.world .wpin::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 28px 0 40px -20px #170c13}
-.view.world .wgl{display:block;width:100%;height:100%;opacity:0;transition:opacity .8s}
-.view.world.wready .wgl{opacity:1}
-@media (max-width:900px){
-  .view.world{grid-template-columns:1fr}
-  .view.world .wstage{order:-1;position:sticky;top:var(--hh,68px);z-index:3;height:40vh;height:40svh}
-  .view.world .wpin{position:relative;top:0;height:100%}
-  .view.world .wpin::after{box-shadow:inset 0 -30px 30px -14px #170c13}
-  .view.world .sec>.w{max-width:none;margin:0 auto;padding:0 20px}
-}
+/* light that builds (world/light.js): a fixed canvas between the section backgrounds and their content */
+#lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
+.lite-on .sec>.w{position:relative;z-index:2}
+.lite{display:none}
+.lite-on .lite{display:block;height:310px;margin:-20px auto 14px;width:min(760px,100%)}
+.lite-on .type-title .lite{height:320px;margin:26px auto 0}
+.lite-on .lite.role{height:270px;margin:34px 0 18px;width:100%;grid-column:1/-1}
+@media (max-width:700px){.lite-on .lite{height:220px}.lite-on .type-title .lite{height:240px}.lite-on .lite.role{height:190px}}
+
 
 
 .story.still .story-pin{background-image:none}
@@ -1189,10 +1180,7 @@ function render(feed){
   chrome();
   var keepStory = document.querySelector('#app .story.live');
   $('app').innerHTML = PAGES.map(function(p){
-    var body = sections(F.sections.filter(function(s){ return s.page === p.id; }));
-    // a world page: the text on one side, its continuous 3D world in a sticky stage on the other (world/world.js)
-    if (GL && WORLDS.indexOf(p.id) > -1) return '<div class="view world" id="v-' + esc(p.id) + '" hidden><div class="wtext">' + body.replace(/ tone-(light|white)/g, ' tone-dark') + '</div><div class="wstage" aria-hidden="true"><div class="wpin"></div></div></div>';
-    return '<div class="view" id="v-' + esc(p.id) + '" hidden>' + body + '</div>';
+    return '<div class="view" id="v-' + esc(p.id) + '" hidden>' + sections(F.sections.filter(function(s){ return s.page === p.id; })) + '</div>';
   }).join('').replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async" ');
   if (keepStory){ var fresh = document.querySelector('#app .story');
     if (fresh){ [].forEach.call(fresh.querySelectorAll('[data-prog]'), function(x){ var o = keepStory.querySelector('[data-prog="' + x.getAttribute('data-prog') + '"]'); if (o) o.textContent = x.textContent; }); fresh.parentNode.replaceChild(keepStory, fresh); } }
@@ -1203,6 +1191,7 @@ function render(feed){
     if (hs.length < 2) nav.remove();
   });
   if (!QUIET) setTimeout(function(){ document.body.classList.add('settled'); }, 1600);
+  liteBands();
   show(current(), true);
   loadSystem3d(); loadPeak();
 }
@@ -1260,14 +1249,37 @@ function loadSystem3d(){
   document.body.appendChild(sc);
 }
 
-// page worlds (world/world.js): one continuous 3D scene per page, beside the text. Loaded when such a page is shown.
-var WORLDS = ['experience'];
-function loadWorld(v){
-  if (!GL || WORLDS.indexOf(v) < 0) return;
-  if (window.WORLD) return window.WORLD.mount(v);
-  if (document.getElementById('wld')) return;
+// light that builds (world/light.js): bands where the stream of light points gathers into a figure of what
+// the section is about. Each band says which figure, and the word it writes comes from the page's own data.
+var LIGHT_PAGES = ['experience'];
+function liteBands(){
+  if (!GL) return;
+  var mk = function(fig, arg, cls){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); return d; };
+  var before = function(id, fig, arg){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg), h); };
+  var items = function(id){ var s = F.sections.filter(function(x){ return x.id === id; })[0]; return String((s && s.items) || '').split('\n').map(function(l){ return l.split('|').map(function(c){ return c.trim(); }); }).filter(function(c){ return c[0]; }); };
+  var t = $('s-exp-title'), lead = t && (t.querySelector('.lead') || t.querySelector('h1'));
+  if (lead && !t.querySelector('.lite')) lead.parentNode.insertBefore(mk('path'), lead.nextSibling);
+  before('exp-career', 'timeline');
+  [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
+    if (r.previousElementSibling && r.previousElementSibling.classList.contains('lite')) return;
+    var org = ((r.querySelector('.org') || {}).textContent || '').trim(), o = org.toLowerCase(), b;
+    if (/bukhari/.test(o)) b = mk('towers', org.split(',')[0], 'role');
+    else if (/tectesla/.test(o)) b = mk('panel', 'Automation', 'role');
+    else if (/youthbees/.test(o)) b = mk('network', 'IT support', 'role');
+    else b = mk('receipt', 'POS · MIS', 'role');
+    r.parentNode.insertBefore(b, r);
+  });
+  var team = items('exp-scope')[0];
+  before('exp-scope', 'team', team ? team[1] : '');
+  before('exp-side', 'rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|'));
+}
+function loadLight(v){
+  if (!GL) return;
+  if (LIGHT_PAGES.indexOf(v) < 0){ if (window.LIGHT) window.LIGHT.mount(v); return; }
+  if (window.LIGHT) return window.LIGHT.mount(v);
+  if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/world.js?v=1'; sc.id = 'wld';
+  sc.type = 'module'; sc.src = 'world/light.js?v=1'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 function chrome(){
@@ -1851,7 +1863,7 @@ function show(v, keepScroll){
   if (v === RECPAGE) drawRecord();
   all('.js-bars').forEach(function(el){ if (el.offsetParent && el.clientWidth !== el._w) paintYears(el); });
   if (!keepScroll) window.scrollTo(0, 0);
-  loadWorld(v);
+  loadLight(v);
 }
 function go(v){
   if (v === HOME){ if (location.hash) history.pushState(null, '', location.pathname); show(v); }
