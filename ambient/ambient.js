@@ -140,17 +140,17 @@ const KIND = {
       const col = role(box(.045, .26, .045, E.M.bronze), 'bronze'); col.position.y = .195; g.add(col);
       const cap = role(box(.075, .012, .075, E.M.bronzeDim), 'bronzeDim'); cap.position.y = .332; g.add(cap);
       const line = role(box(.9, .004, .004, E.M.bronzeDim), 'bronzeDim'); line.position.set(0, .006, .11); g.add(line);
-      g.userData.cap = cap; g.userData.lit = 1.1 + i * .45;
+      g.userData.cap = cap; g.userData.lit = .7 + i * .3;
       const label = E.el.closest('.sec').querySelectorAll('.nums > div strong')[i];
       hoverable(col, label ? label.textContent : '');
-      piece(E, g, { from: new THREE.Vector3(0, -.45, 0), at: .1 + i * .12, dur: .8 });
+      piece(E, g, { from: new THREE.Vector3(0, -.45, 0), at: .05 + i * .08, dur: .55 });
     }
     E.view = { w: n * 1.0, h: .5, dir: [0, .2, 1], y: .2, fov: 5, fitW: true };
     E.update = (E, t) => E.pieces.forEach((g) => {
       const on = t > g.userData.lit; const want = on ? 'glow' : 'bronzeDim';
       if (g.userData.cap.userData.role !== want){ g.userData.cap.userData.role = want; g.userData.cap.material = E.M[want]; }
     });
-    E.busyFor = 1.1 + n * .45 + .2;
+    E.busyFor = .7 + n * .3 + .2;
   },
 
   // Core capabilities, one emblem per column: layered plates locking together (systems), a tangled thread
@@ -158,37 +158,48 @@ const KIND = {
   caps(E){
     const k = +E.el.dataset.i || 0;
     if (k === 0){
+      // four thin plates held apart by slender bronze posts: separate procedures becoming one system
+      const P = 1.5, D = 1.05;
       for (let i = 0; i < 4; i++){
-        const p = role(box(1, .07, 1, i === 3 ? E.M.bronze : E.M.plum), i === 3 ? 'bronze' : 'plum');
-        p.position.y = i * .17; piece(E, p, { from: new THREE.Vector3((i % 2 ? .7 : -.7), .3, 0), rot: new THREE.Euler(0, .9 * (i % 2 ? 1 : -1), 0), at: .1 + i * .18, dur: .9 });
+        const top = i === 3, p = role(box(P, .028, D, top ? E.M.bronze : E.M.stone), top ? 'bronze' : 'stone');
+        p.position.y = .06 + i * .2; piece(E, p, { from: new THREE.Vector3((i % 2 ? .9 : -.9), 0, 0), rot: new THREE.Euler(0, .7 * (i % 2 ? 1 : -1), 0), at: .05 + i * .1, dur: .6 });
       }
-      shadowUnder(E, 1.9, 1.9, -.04);
-      E.view = { w: 1.8, h: 1, dir: [.9, .75, 1], y: .25, fov: 26 };
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((c, i) => { const post = role(box(.03, .62, .03, E.M.bronze), 'bronze'); post.position.set(c[0] * (P / 2 - .08), .37, c[1] * (D / 2 - .08)); piece(E, post, { grow: 'y', from: new THREE.Vector3(), at: .45 + i * .04, dur: .4 }); });
+      const edge = role(box(P, .006, .02, E.M.glow), 'glow'); edge.position.set(0, .676, D / 2); piece(E, edge, { from: new THREE.Vector3(0, 0, 0), at: .75, dur: .3 });
+      shadowUnder(E, 2.4, 1.8, 0);
+      E.view = { w: 2, h: 1.05, dir: [.95, .7, 1], y: .36, fov: 24 };
     } else if (k === 1){
+      // before and after: a faint tangled path stays behind; the working path draws itself straight
       const N = 90, pts = [];
       for (let i = 0; i <= N; i++) pts.push(new THREE.Vector3(-1.1 + 2.2 * i / N, 0, 0));
-      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, .045, 10, false);
-      const mat = E.M.glow.clone(); mat.userData.shared = false;
+      const tangle = (x) => [Math.sin(x * 3.3 + .6) * .32 + Math.sin(x * 8.1) * .12, Math.cos(x * 2.7) * .3];
+      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, .04, 10, false);
+      const ghostPts = pts.map((p) => { const t = tangle(p.x); return new THREE.Vector3(p.x, t[0], t[1]); });
+      const ghost = role(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ghostPts), N, .014, 6, false), E.M.bronzeDim), 'bronzeDim'); E.root.add(ghost);
+      const mat = E.M.glow.clone();
       const u = { uK: { value: 0 } };
-      mat.onBeforeCompile = (s) => { s.uniforms.uK = u.uK; s.vertexShader = 'uniform float uK;\n' + s.vertexShader.replace('#include <begin_vertex>',
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uK = u.uK; sh.vertexShader = 'uniform float uK;\n' + sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nfloat q=(1.-uK); transformed.y += q*(sin(position.x*3.3+.6)*.32+sin(position.x*8.1)*.12); transformed.z += q*(cos(position.x*2.7)*.3);'); };
       const m = new THREE.Mesh(tube, mat); m.userData.role = 'thread'; E.root.add(m);
-      E.beads = [-.75, 0, .75].map((x, i) => { const b = role(new THREE.Mesh(new THREE.SphereGeometry(.07, 20, 12), E.M.bronze), 'bronze'); b.position.x = x; b.scale.setScalar(1.5); return piece(E, b, { from: new THREE.Vector3(0, .4, 0), at: .1 + i * .15, dur: .6 }); });
+      E.beads = [-1.1, 0, 1.1].map((x, i) => { const b = role(cyl(.075, .075, .05, E.M.bronze, 28), 'bronze'); b.rotation.z = Math.PI / 2; b.position.x = x; return piece(E, b, { from: new THREE.Vector3(0, .3, 0), at: .05 + i * .08, dur: .5 }); });
       E.update = (E, t) => {
-        const kk = ease((t - .5) / 1.6); u.uK.value = kk;
-        E.beads.forEach((b) => { const x = b.userData.to.p.x, q = 1 - kk; b.userData.to.p.y = q * (Math.sin(x * 3.3 + .6) * .32 + Math.sin(x * 8.1) * .12); b.userData.to.p.z = q * Math.cos(x * 2.7) * .3; });
+        const kk = ease((t - .35) / .9); u.uK.value = kk;
+        E.beads.forEach((b) => { const x = b.userData.to.p.x, q = 1 - kk, tt = tangle(x); b.userData.to.p.y = q * tt[0]; b.userData.to.p.z = q * tt[1]; });
       };
-      E.busyFor = 2.3;
-      E.view = { w: 2.5, h: .9, dir: [0, .3, 1], y: 0, fov: 24 };
+      E.busyFor = 1.4;
+      E.view = { w: 2.6, h: .95, dir: [0, .42, 1], y: 0, fov: 24 };
     } else {
-      const cols = [[-.42, -.32], [.42, -.32], [-.42, .32], [.42, .32]];
-      cols.forEach((c, i) => { const p = role(box(.06, 1.25, .06, E.M.bronze), 'bronze'); p.position.set(c[0], .62, c[1]); piece(E, p, { grow: 'y', from: new THREE.Vector3(), at: .05 + i * .06, dur: .6 }); });
-      for (let f = 0; f < 5; f++){
-        const s = role(box(1.02, .045, .78, f === 4 ? E.M.bronze : E.M.stone), f === 4 ? 'bronze' : 'stone');
-        s.position.y = .05 + f * .28; piece(E, s, { from: new THREE.Vector3(0, -.35, 0), at: .45 + f * .16, dur: .55 });
+      // a structural frame: four columns, perimeter beams and floor plates, built up in turn
+      const X = .5, Z = .38, FL = 4, FH = .3;
+      [[-X, -Z], [X, -Z], [-X, Z], [X, Z]].forEach((c, i) => { const p = role(box(.07, FL * FH + .05, .07, E.M.bronze), 'bronze'); p.position.set(c[0], (FL * FH + .05) / 2, c[1]); piece(E, p, { grow: 'y', from: new THREE.Vector3(), at: .03 * i, dur: .45 }); });
+      for (let f = 0; f < FL; f++){
+        const y = .04 + f * FH;
+        const s = role(box(2 * X + .14, .05, 2 * Z + .14, f === FL - 1 ? E.M.bronze : E.M.stone), f === FL - 1 ? 'bronze' : 'stone'); s.position.y = y;
+        piece(E, s, { from: new THREE.Vector3(0, -.25, 0), at: .2 + f * .1, dur: .45 });
+        if (f){ [[0, -Z - .07, 2 * X + .14, .03], [0, Z + .07, 2 * X + .14, .03]].forEach((b) => { const bm = role(box(b[2], .04, b[3], E.M.bronzeDim), 'bronzeDim'); bm.position.set(b[0], y - .045, b[1]); piece(E, bm, { from: new THREE.Vector3(0, -.2, 0), at: .25 + f * .1, dur: .4 }); }); }
       }
-      shadowUnder(E, 1.8, 1.5, 0);
-      E.view = { w: 1.5, h: 1.45, dir: [.8, .55, 1], y: .65, fov: 26 };
+      shadowUnder(E, 2, 1.7, 0);
+      E.view = { w: 1.6, h: 1.35, dir: [.85, .5, 1], y: .58, fov: 24 };
     }
   },
 
@@ -196,24 +207,26 @@ const KIND = {
   // the current role is the bronze block at the end, and a light runs along the rail to the present.
   rail(E){
     const C = careers(); if (!C.length) return;
-    const a0 = Math.floor(C[0].a), a1 = Math.max(...C.map((c) => c.b)) + .15, L = E.big ? 7 : 5.6, X = (y) => -L / 2 + (y - a0) / (a1 - a0) * L;
-    const base = role(box(L + .3, .08, .5, E.M.stone), 'stone'); base.position.y = -.04; piece(E, base, { from: new THREE.Vector3(-1.2, 0, 0), at: 0, dur: .8 });
+    const a0 = Math.floor(C[0].a), a1 = Math.max(...C.map((c) => c.b)) + .1, L = E.big ? 7 : 5.8, X = (y) => -L / 2 + (y - a0) / (a1 - a0) * L;
+    const rod = role(cyl(.018, .018, L + .25, E.M.bronzeDim, 16), 'bronzeDim'); rod.rotation.z = Math.PI / 2; rod.position.y = .16; piece(E, rod, { from: new THREE.Vector3(-1, 0, 0), at: 0, dur: .5 });
+    const bed = role(box(L + .4, .03, .42, E.M.stone), 'stone'); bed.position.y = -.015; piece(E, bed, { from: new THREE.Vector3(0, -.2, 0), at: 0, dur: .5 });
     for (let y = a0; y <= Math.floor(a1); y++){
-      const tk = role(box(.016, .06, .52, E.M.bronzeDim), 'bronzeDim'); tk.position.set(X(y), .01, 0); hoverable(tk, String(y));
-      piece(E, tk, { from: new THREE.Vector3(0, .2, 0), at: .25 + (y - a0) * .03, dur: .4 });
+      const tk = role(box(.012, .012, .42, E.M.bronzeDim), 'bronzeDim'); tk.position.set(X(y), .006, 0); hoverable(tk, String(y)); piece(E, tk, { from: new THREE.Vector3(0, .1, 0), at: .1, dur: .3 });
     }
     C.forEach((c, i) => {
-      const w = Math.max(.09, X(c.b) - X(c.a)), h = c.cur ? .5 : .26;
-      const b = role(box(w, h, .32, c.cur ? E.M.bronze : E.M.plum), c.cur ? 'bronze' : 'plum');
-      b.position.set(X(c.a) + w / 2, h / 2, 0); hoverable(b, c.title + ' · ' + c.org + ' · ' + c.when);
-      piece(E, b, { grow: 'y', from: new THREE.Vector3(), at: .55 + i * .22, dur: .7 });
-      if (c.cur){ const top = role(box(w, .014, .33, E.M.glow), 'glow'); top.position.set(b.position.x, h + .006, 0); piece(E, top, { from: new THREE.Vector3(0, .3, 0), at: .55 + i * .22 + .5, dur: .5 }); }
+      const w = Math.max(.1, X(c.b) - X(c.a)), x = X(c.a) + w / 2;
+      const g = new THREE.Group(); g.position.set(x, .16, 0);
+      const body = role(box(Math.max(.02, w - .07), .2, .2, c.cur ? E.M.plum : E.M.graphite), c.cur ? 'plum' : 'graphite'); g.add(body);
+      [-1, 1].forEach((s) => { const cap = role(box(.035, .26, .26, E.M.bronze), 'bronze'); cap.position.x = s * (w / 2 - .017); g.add(cap); });
+      if (c.cur){ const top = role(box(Math.max(.02, w - .07), .008, .2, E.M.glow), 'glow'); top.position.y = .104; g.add(top); }
+      g.children.forEach((m) => hoverable(m, c.title + ' · ' + c.org + ' · ' + c.when));
+      piece(E, g, { from: new THREE.Vector3(0, .35, 0), at: .2 + i * .1, dur: .5 });
     });
-    const spark = role(new THREE.Mesh(new THREE.SphereGeometry(.045, 16, 10), E.M.glow), 'glow'); spark.position.set(-L / 2, .06, .27); E.root.add(spark);
-    E.update = (E, t) => { const k = ease((t - .4) / 2.2); spark.position.x = -L / 2 + k * (X(a1 - .15) + L / 2); spark.visible = k > .001 && k < .999; };
-    E.busyFor = 2.8;
-    shadowUnder(E, L + 1.2, 1.2, -.06);
-    E.view = { w: L + .4, h: .75, dir: [-.18, .38, 1], y: .16, fov: E.big ? 18 : 16 };
+    const spark = role(new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 10), E.M.glow), 'glow'); spark.position.set(-L / 2, .16, .14); E.root.add(spark);
+    E.update = (E, t) => { const k = ease((t - .3) / 1.1); spark.position.x = -L / 2 + k * (X(a1 - .1) + L / 2); spark.visible = k > .001 && k < .999; };
+    E.busyFor = 1.5;
+    shadowUnder(E, L + 1.2, 1.1, -.03);
+    E.view = { w: L + .4, h: .6, dir: [-.12, .42, 1], y: .14, fov: E.big ? 16 : 15 };
   },
 
   // Projects: a dossier. One sheet for each written case study, fanned in a folder; each sheet carries a
@@ -234,7 +247,7 @@ const KIND = {
       const title = P[i] ? P[i].title : '';
       g.children.forEach((c) => hoverable(c, title, P[i] ? { el: P[i].el } : null));
       g.userData.lift = 0; g.userData.sheet = true;
-      piece(E, g, { from: new THREE.Vector3(0, .9, -.3), rot: new THREE.Euler(-.35, 0, 0), at: .35 + i * .16, dur: .7 });
+      piece(E, g, { from: new THREE.Vector3(0, .9, -.3), rot: new THREE.Euler(-.35, 0, 0), at: .2 + i * .09, dur: .55 });
     }
     const clip = role(box(.08, .05, .5, E.M.bronze), 'bronze'); clip.position.set(.9, .05 + n * .035 + .02, -.7); piece(E, clip, { from: new THREE.Vector3(0, .4, 0), at: .45 + n * .16, dur: .5 });
     E.view = { w: 3.4, h: 1.4, dir: [0, 1.35, 1], y: 0, fov: 24 };
@@ -244,29 +257,26 @@ const KIND = {
   // counts), each year standing on a bronze marker. Pointing at a column gives the year and its count.
   archive(E){
     const Y = byYear(); if (!Y.length) return;
-    const n = Y.length, gap = Math.min(.5, 5.4 / n), maxN = Math.max(...Y.map((y) => y.n)), h = .028, s = Math.min(1, 1.9 / (maxN * (h + .008)));
-    const base = role(box(n * gap + .3, .05, .55, E.M.stone), 'stone'); base.position.y = -.025; piece(E, base, { from: new THREE.Vector3(0, -.2, 0), at: 0, dur: .6 });
-    shadowUnder(E, n * gap + 1, 1.3, -.05);
-    const total = Y.reduce((a, y) => a + y.n, 0);
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(gap * .62, h * s, .3), E.M.paper, total); im.userData.role = 'paper';
-    im.count = total; E.root.add(im); E.inst = { im, list: [] };
-    let k = 0;
+    const total = Y.reduce((a, y) => a + y.n, 0), cw = .028, yg = .16, L = total * cw + (Y.length - 1) * yg;
+    const tray = role(box(L + .4, .05, .62, E.M.stone), 'stone'); tray.position.y = -.025; piece(E, tray, { from: new THREE.Vector3(0, -.2, 0), at: 0, dur: .5 });
+    [-1, 1].forEach((s) => { const side = role(box(L + .4, .12, .025, E.M.bronzeDim), 'bronzeDim'); side.position.set(0, .04, s * .3); piece(E, side, { from: new THREE.Vector3(0, -.15, 0), at: .05, dur: .4 }); });
+    shadowUnder(E, L + 1.2, 1.3, -.05);
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(cw * .72, .42, .5), E.M.paper, total); im.userData.role = 'paper'; im.count = total; E.root.add(im);
+    const list = []; let x = -L / 2;
     Y.forEach((y, i) => {
-      const x = (i - (n - 1) / 2) * gap;
-      const mk = role(box(gap * .7, .03, .36, E.M.bronze), 'bronze'); mk.position.set(x, .015, 0);
-      hoverable(mk, y.y + ' · ' + y.n + (y.n === 1 ? ' entry' : ' entries'));
-      piece(E, mk, { from: new THREE.Vector3(0, .25, 0), at: .1 + i * .05, dur: .5 });
-      for (let j = 0; j < y.n; j++, k++) E.inst.list.push({ x, y: .03 + (j + .5) * (h + .008) * s, at: .45 + i * .08 + j * .025, yr: y.y, n: y.n });
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(gap * .7, y.n * (h + .008) * s + .05, .32), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.position.set(x, (y.n * (h + .008) * s) / 2 + .03, 0); hoverable(hit, y.y + ' · ' + y.n + (y.n === 1 ? ' entry' : ' entries')); E.root.add(hit);
+      const x0 = x;
+      const div = role(box(.012, .52, .54, E.M.bronze), 'bronze'); div.position.set(x0 - yg / 2 + .02, .26, 0);
+      if (i) piece(E, div, { from: new THREE.Vector3(0, .3, 0), at: .1 + i * .03, dur: .35 });
+      const tab = role(box(.11, .07, .012, E.M.bronze), 'bronze'); tab.position.set(x0 + .04, .52, .26); hoverable(tab, y.y + ' · ' + y.n + (y.n === 1 ? ' entry' : ' entries')); piece(E, tab, { from: new THREE.Vector3(0, .2, 0), at: .15 + i * .03, dur: .35 });
+      for (let j = 0; j < y.n; j++){ list.push({ x: x + cw / 2, at: .2 + list.length * .008 }); x += cw; }
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(y.n * cw + .06, .5, .52), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(x0 + (y.n * cw) / 2, .23, 0); hoverable(hit, y.y + ' · ' + y.n + (y.n === 1 ? ' entry' : ' entries')); E.root.add(hit);
+      x += yg;
     });
     const tm = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
-    E.update = (E, t) => {
-      E.inst.list.forEach((d, i) => { const a = ease((t - d.at) / .45); p.set(d.x, d.y + (1 - a) * .5, 0); sc.setScalar(Math.max(.001, a)); tm.compose(p, q, sc); im.setMatrixAt(i, tm); });
-      im.instanceMatrix.needsUpdate = true;
-    };
-    E.busyFor = .45 + n * .08 + maxN * .025 + .5;
-    E.view = { w: n * gap + .4, h: 2.1, dir: [-.25, .55, 1], y: .9, fov: 22 };
+    E.update = (E, t) => { list.forEach((d, i) => { const a = ease((t - d.at) / .35); p.set(d.x, .23 + (1 - a) * .35, 0); sc.setScalar(Math.max(.001, a)); tm.compose(p, q, sc); im.setMatrixAt(i, tm); }); im.instanceMatrix.needsUpdate = true; };
+    E.busyFor = .2 + total * .008 + .5;
+    E.view = { w: L + .5, h: 1, dir: [-.3, .75, 1], y: .2, fov: 20 };
   },
 
   // Profile and Meet: an architectural frame around the real portrait (the photograph stays in the page,
@@ -278,7 +288,7 @@ const KIND = {
     const lin = role(box(pw + .5, .05, .05, E.M.bronze), 'bronze'); lin.position.set(0, ph / 2 + .25, -.1); piece(E, lin, { from: new THREE.Vector3(0, .6, 0), at: .5, dur: .7 });
     const gl = role(new THREE.Mesh(new THREE.PlaneGeometry(pw + .2, ph + .2), E.M.glass), 'glass'); gl.position.set(.22, -.18, -.45); piece(E, gl, { from: new THREE.Vector3(.8, 0, 0), at: .7, dur: .9 });
     const sill = role(box(pw + .6, .04, .3, E.M.stone), 'stone'); sill.position.set(0, -ph / 2 - .25, 0); piece(E, sill, { from: new THREE.Vector3(0, -.3, 0), at: .25, dur: .6 });
-    const lg = role(new THREE.Mesh(new THREE.PlaneGeometry(pw + .4, .5), E.M.glowSoft), 'glowSoft'); lg.position.set(0, -ph / 2 - .05, -.3); piece(E, lg, { from: new THREE.Vector3(0, -.2, 0), at: .9, dur: 1 });
+    const lg = role(new THREE.Mesh(new THREE.PlaneGeometry(pw + .4, .5), E.M.glowSoft), 'glowSoft'); lg.position.set(0, -ph / 2 - .5, -.3); piece(E, lg, { from: new THREE.Vector3(0, -.2, 0), at: .9, dur: 1 });
     E.view = { w: wid, h: hgt, dir: [0, 0, 1], y: 0, fov: 22, flat: true };
     E.parallax = .35;
   },
@@ -286,19 +296,18 @@ const KIND = {
   // CTA and Contact: the light beacon, a quiet echo of the opening rocket and the Stage 05 pavilion.
   beacon(E){
     const h = E.behind ? 3.4 : 2.1;
-    const pl = role(cyl(.62, .7, .1, E.M.stone, 48), 'stone'); pl.position.y = .05; piece(E, pl, { from: new THREE.Vector3(0, -.3, 0), at: 0, dur: .6 });
-    shadowUnder(E, 2.4, 2.4, 0);
-    [.5, .38, .26].forEach((r, i) => { const ring = role(new THREE.Mesh(new THREE.TorusGeometry(r, .018, 10, 64), E.M.bronze), 'bronze'); ring.rotation.x = Math.PI / 2; ring.position.y = .12 + i * .05; piece(E, ring, { from: new THREE.Vector3(0, .5, 0), at: .2 + i * .14, dur: .6 }); });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.05, .09, h, 24, 1, true), new THREE.ShaderMaterial({
-      uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color(E.light ? 0xa2416f : 0xffd2e2) }, uL: { value: E.light ? 1 : 0 } },
+    if (!E.behind){ const pl = role(cyl(.62, .7, .1, E.M.stone, 48), 'stone'); pl.position.y = .05; piece(E, pl, { from: new THREE.Vector3(0, -.3, 0), at: 0, dur: .5 }); shadowUnder(E, 2.4, 2.4, 0); }
+    if (!E.behind) [.5, .38, .26].forEach((r, i) => { const ring = role(new THREE.Mesh(new THREE.TorusGeometry(r, .018, 10, 64), E.M.bronze), 'bronze'); ring.rotation.x = Math.PI / 2; ring.position.y = .12 + i * .05; piece(E, ring, { from: new THREE.Vector3(0, .5, 0), at: .2 + i * .14, dur: .6 }); });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(E.behind ? .1 : .05, E.behind ? .16 : .09, h, 24, 1, true), new THREE.ShaderMaterial({
+      uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color(E.light ? 0xa2416f : 0xffd2e2) }, uL: { value: E.light ? 1 : 0 }, uB: { value: E.behind ? .45 : 0 } },
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'uniform float uK,uL; uniform vec3 uC; varying vec2 vU; void main(){ float v=vU.y; float a=smoothstep(uK,uK-.25,v)*(1.-v*.85); if(a<.003) discard; gl_FragColor=uL>.5? vec4(uC*a*.8, a*.8) : vec4(uC*a*1.6, a); }',
+      fragmentShader: 'uniform float uK,uL,uB; uniform vec3 uC; varying vec2 vU; void main(){ float v=vU.y; float a=smoothstep(uK,uK-.25,v)*(1.-v*.85)*smoothstep(0.,uB+.001,v); if(a<.003) discard; gl_FragColor=uL>.5? vec4(uC*a*.8, a*.8) : vec4(uC*a*1.6, a); }',
       transparent: true, depthWrite: false, blending: E.light ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide
     }));
     beam.position.y = .15 + h / 2; E.root.add(beam);
-    const core = role(new THREE.Mesh(new THREE.SphereGeometry(.07, 20, 12), E.M.glow), 'glow'); core.position.y = .2; piece(E, core, { from: new THREE.Vector3(0, 0, 0), at: .6, dur: .5 });
-    E.update = (E, t) => { beam.material.uniforms.uK.value = 1.25 * ease((t - .7) / 1.6); };
-    E.busyFor = 2.4;
+    if (!E.behind){ const core = role(new THREE.Mesh(new THREE.SphereGeometry(.07, 20, 12), E.M.glow), 'glow'); core.position.y = .2; piece(E, core, { from: new THREE.Vector3(0, 0, 0), at: .6, dur: .5 }); }
+    E.update = (E, t) => { beam.material.uniforms.uK.value = 1.25 * ease((t - .35) / 1.1); };
+    E.busyFor = 1.5;
     E.view = E.behind ? { w: 2.2, h: h + .6, dir: [0, .32, 1], y: h / 2, fov: 24, flat: true } : { w: 3.2, h: h + .4, dir: [0, .42, 1], y: h / 2 - .1, fov: 22 };
   },
 
@@ -315,10 +324,10 @@ const KIND = {
     for (let i = 0; i < n; i++){
       const pv = new THREE.Group(); pv.position.set(0, .07 + i * .006, 0);
       const pg = role(box(1.15, .008, 1.5, E.M.paper), 'paper'); pg.position.x = .58; pv.add(pg); pv.rotation.z = -.08;
-      E.root.add(pv); E.turn.push({ pv, at: .8 + i * .3 });
+      E.root.add(pv); E.turn.push({ pv, at: .45 + i * .16 });
     }
-    E.update = (E, t) => E.turn.forEach((p, i) => { const k = ease((t - p.at) / .7); p.pv.rotation.z = -.08 + k * (Math.PI - .16 - (n - i) * .012); p.pv.visible = t > .3; });
-    E.busyFor = .8 + n * .3 + .8;
+    E.update = (E, t) => E.turn.forEach((p, i) => { const k = ease((t - p.at) / .5); p.pv.rotation.z = -.08 + k * (Math.PI - .16 - (n - i) * .012); p.pv.visible = t > .3; });
+    E.busyFor = .45 + n * .16 + .6;
     E.view = { w: 3, h: 1.4, dir: [0, 1.2, 1], y: 0, fov: 24 };
   },
 
@@ -331,34 +340,35 @@ const KIND = {
     const line = role(box(L + .4, .035, .3, E.M.stone), 'stone'); line.position.y = -.02; piece(E, line, { from: new THREE.Vector3(-.8, 0, 0), at: 0, dur: .7 });
     shadowUnder(E, L + 1.2, 1.1, -.04);
     B.forEach((b, i) => {
-      const g = new THREE.Group(); g.position.set((i - (n - 1) / 2) * gap, .42, 0);
-      const pane = role(box(gap * .74, .72, .025, E.M.glass), 'glass'); g.add(pane);
-      const fr = [[0, .37, gap * .76, .02], [0, -.37, gap * .76, .02], [-gap * .37, 0, .02, .76], [gap * .37, 0, .02, .76]];
-      fr.forEach((f) => { const e = role(box(f[2], f[3], .035, E.M.bronze), 'bronze'); e.position.set(f[0], f[1], 0); g.add(e); });
-      const seal = role(new THREE.Mesh(new THREE.CircleGeometry(.07, 24), E.M.glow), 'glow'); seal.position.set(0, -.2, .02); g.add(seal);
+      const g = new THREE.Group(); g.position.set((i - (n - 1) / 2) * gap, .34, 0); g.rotation.x = -.06;
+      const pane = role(box(gap * .76, .56, .008, E.M.glass), 'glass'); g.add(pane);
+      const top = role(box(gap * .76, .008, .012, E.M.bronze), 'bronze'); top.position.y = .28; g.add(top);
+      const foot = role(box(gap * .76, .008, .012, E.M.bronze), 'bronze'); foot.position.y = -.28; g.add(foot);
+      for (let r = 0; r < 3; r++){ const ln = role(box(gap * (.5 - r * .1), .01, .004, E.M.bronzeDim), 'bronzeDim'); ln.position.set(0, .12 - r * .07, .006); g.add(ln); }
+      const seal = role(new THREE.Mesh(new THREE.CircleGeometry(.045, 24), E.M.glow), 'glow'); seal.position.set(0, -.15, .006); g.add(seal);
       g.children.forEach((c) => hoverable(c, b.t + (b.y ? ' · ' + b.y : '')));
-      piece(E, g, { from: new THREE.Vector3(0, .5, 0), rot: new THREE.Euler(0, -.6, 0), at: .3 + i * .14, dur: .7 });
+      piece(E, g, { from: new THREE.Vector3(0, .25, 0), at: .1 + i * .06, dur: .5 });
     });
-    E.view = { w: L + .3, h: 1, dir: [-.3, .32, 1], y: .4, fov: 20 };
+    E.view = { w: L + .3, h: .8, dir: [-.15, .28, 1], y: .32, fov: 18 };
   },
 
   // Awards: engraved recognition plates on a ledge, one for each award listed; a light passes once.
   plates(E){
     const B = badgesOf(E.el).slice(0, 6); if (!B.length) return;
     const n = B.length, gap = 1.15;
-    const ledge = role(box(n * gap + .3, .06, .35, E.M.stone), 'stone'); piece(E, ledge, { from: new THREE.Vector3(0, -.3, 0), at: 0, dur: .6 });
+    const ledge = role(box(n * gap + .3, .025, .22, E.M.stone), 'stone'); piece(E, ledge, { from: new THREE.Vector3(0, -.3, 0), at: 0, dur: .6 });
     shadowUnder(E, n * gap + 1, 1, -.03);
     B.forEach((b, i) => {
-      const g = new THREE.Group(); g.position.set((i - (n - 1) / 2) * gap, .38, -.05); g.rotation.x = -.12;
-      const pl = role(box(.95, .62, .04, E.M.bronze), 'bronze'); g.add(pl);
-      const inset = role(box(.78, .46, .01, E.M.graphite), 'graphite'); inset.position.z = .022; g.add(inset);
-      for (let r = 0; r < 3; r++){ const ln = role(box(.5 - r * .12, .018, .004, E.M.bronzeDim), 'bronzeDim'); ln.position.set(0, .1 - r * .09, .029); g.add(ln); }
+      const g = new THREE.Group(); g.position.set((i - (n - 1) / 2) * gap, .36, -.05); g.rotation.x = -.1;
+      const pl = role(box(.95, .6, .014, E.M.bronze), 'bronze'); g.add(pl);
+      const inset = role(box(.84, .49, .004, E.M.graphite), 'graphite'); inset.position.z = .009; g.add(inset);
+      for (let r = 0; r < 3; r++){ const ln = role(box(.5 - r * .12, .014, .003, E.M.bronzeDim), 'bronzeDim'); ln.position.set(0, .1 - r * .085, .012); g.add(ln); }
       g.children.forEach((c) => hoverable(c, b.t + (b.y ? ' · ' + b.y : '')));
-      piece(E, g, { from: new THREE.Vector3(0, .5, .2), at: .25 + i * .18, dur: .7 });
+      piece(E, g, { from: new THREE.Vector3(0, .3, .1), at: .1 + i * .08, dur: .55 });
     });
     const sweep = role(new THREE.Mesh(new THREE.PlaneGeometry(.12, .8), E.M.glowSoft), 'glowSoft'); sweep.position.set(-9, .38, .03); E.root.add(sweep);
-    E.update = (E, t) => { const k = (t - 1.2) / 1.6; sweep.visible = k > 0 && k < 1; sweep.position.x = -(n * gap) / 2 + k * n * gap; };
-    E.busyFor = 3;
+    E.update = (E, t) => { const k = (t - .6) / 1.1; sweep.visible = k > 0 && k < 1; sweep.position.x = -(n * gap) / 2 + k * n * gap; };
+    E.busyFor = 1.8;
     E.view = { w: n * gap + .2, h: .95, dir: [0, .25, 1], y: .36, fov: 20 };
   }
 };
@@ -426,7 +436,7 @@ function buildSpine(){
   const mat = new THREE.ShaderMaterial({ ...TH, transparent: true, depthTest: false, depthWrite: false,
     uniforms: { uX: { value: 0 }, uTop: { value: 0 }, uBot: { value: 0 }, uLit: { value: -1 }, uPulse: { value: -999 }, uPA: { value: 0 }, uBand: { value: bands }, uN: { value: 0 } } });
   const line = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); line.frustumCulled = false; scene.add(line);
-  SP = { scene, cam, line, mat, bands, nodes: [], pulse: null, ring: new THREE.TorusGeometry(7, 1.5, 12, 40), dot: new THREE.SphereGeometry(2.6, 16, 10) };
+  SP = { scene, cam, line, mat, bands, nodes: [], pulse: null, ring: new THREE.TorusGeometry(7.5, 1.6, 12, 44), dot: new THREE.SphereGeometry(3, 16, 10) };
 }
 function threadX(){
   const w = document.querySelector('#app .view:not([hidden]) .sec:not(.type-hero):not(.type-system) > .w');
@@ -532,7 +542,7 @@ function frame(){
   const tk = theme(); if (tk !== themeKey){ const first = !themeKey; themeKey = tk; if (!first) setTimeout(() => { retheme(); dirty = true; }, 450); }
   if (!dirty) return;
   dirty = false;
-  R.setScissorTest(false); R.setViewport(0, 0, W, H); R.clear();
+  R.info.reset(); R.setScissorTest(false); R.setViewport(0, 0, W, H); R.clear();
   if (storyCovers()) return;
   const t = now();
   if (drawSpine(t)) dirty = true;
@@ -608,7 +618,7 @@ function mount(){
     try {
       R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     } catch (e) { canvas.remove(); return; }
-    R.setPixelRatio(DPR); R.setClearColor(0x000000, 0); R.autoClear = false;
+    R.setPixelRatio(DPR); R.setClearColor(0x000000, 0); R.autoClear = false; R.info.autoReset = false;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
     env = studioEnv(R);
     tip = document.createElement('div'); tip.className = 'amb-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
@@ -630,5 +640,5 @@ function rescan(){
   els.forEach((el) => { if (!slots.some((s) => s.el === el) && KIND[el.dataset.amb]) slots.push({ el, kind: el.dataset.amb }); });
   syncNodes(); dirty = true;
 }
-window.AMBIENT = { mount, rescan };
+window.AMBIENT = { mount, rescan, info: () => ({ calls: R && R.info.render.calls, tris: R && R.info.render.triangles, slots: slots.filter((s) => s.E).length, tier: TIER }) };
 mount();
