@@ -81,7 +81,7 @@ export const people = {
         spots.push([X, Z, h * (.97 + rnd() * .06), ri]);
       }
     });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .55, envMapIntensity: 1.9, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .61, envMapIntensity: 1.9, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
     const glassM = new THREE.MeshPhysicalMaterial({ color: 0x3e2432, metalness: .2, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, emissive: 0x1e0a16 });
     const stone = new THREE.MeshStandardMaterial({ color: 0x7a6470, metalness: .06, roughness: .95, bumpScale: 1.2, envMapIntensity: 1.4, map: rep(MT.stone.map, 1.5), bumpMap: rep(MT.stone.bump, 1.5), roughnessMap: rep(MT.stone.rough, 1.5) });
     const colG = new THREE.LatheGeometry(columnProfile(1, .055), 14);

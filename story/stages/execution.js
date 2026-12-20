@@ -42,8 +42,8 @@ export const execution = {
     E.lanes = LANES;
     const MT = materialTextures(lite);
     const deckMat = new THREE.MeshStandardMaterial({ color: 0x5e3a4b, metalness: .6, roughness: .75, envMapIntensity: 1.6, map: rep(MT.metal.map, 6, 1), roughnessMap: rep(MT.metal.rough, 1, 8) });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .55, envMapIntensity: 1.8, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
-    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .62, envMapIntensity: 1.6, roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .61, envMapIntensity: 1.8, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .68, envMapIntensity: 1.6, roughnessMap: rep(MT.metal.rough, 1, 1) });
     const concrete = new THREE.MeshStandardMaterial({ color: 0xb4a6a8, metalness: .02, roughness: .92, bumpScale: 1.6, envMapIntensity: 1, map: rep(MT.concrete.map, 1), bumpMap: rep(MT.concrete.bump, 1) });
     const decks = [], metal = [], posts = [], footings = [];
     LANES.forEach(l => {

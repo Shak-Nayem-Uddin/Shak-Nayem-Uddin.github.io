@@ -64,8 +64,8 @@ export const impact = {
     const stone = new THREE.MeshStandardMaterial({ color: 0x6a5560, metalness: .06, roughness: .95, bumpScale: 1.4, envMapIntensity: 1.5, ...stoneSet(.35) });
     const stoneLight = new THREE.MeshStandardMaterial({ color: 0x8c737b, metalness: .05, roughness: .9, bumpScale: 1.2, envMapIntensity: 1.4, ...stoneSet(1.6) });
     const brushed = (k) => ({ map: rep(MT.metal.map, 1, k), roughnessMap: rep(MT.metal.rough, 1, 1) });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .92, roughness: .55, envMapIntensity: 1.9, ...brushed(2) });
-    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .62, envMapIntensity: 1.6, ...brushed(1) });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .92, roughness: .61, envMapIntensity: 1.9, ...brushed(2) });
+    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .68, envMapIntensity: 1.6, ...brushed(1) });
 
     // terraces: annular sectors stepping up and back, with bronze nosings; a paved approach from the front
     const ter = [], nos = [], pave = [];
