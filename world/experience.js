@@ -375,7 +375,7 @@ export async function build(w, ctx){
   quad(sign, 4.2, 1.5, face(label({ w: 2048, h: 732, bg: PAL.plum, fg: '#fbeee8', accent: PAL.roseHi, kicker: 'Sk Nayem Uddin', title: 'Career Journey', body: [firstYear + ' to today · ' + (C.length || roles.length) + ' roles'], size: 200, pad: 110 }), { emissive: .25 }), 0, 2.7, .01);
   add(sign, B(4.3, .04, .04), M.rose, 0, 1.93, .02); add(sign, B(4.3, .04, .04), M.rose, 0, 3.47, .02);
   spot(S, X, 1.4, new T.Vector3(X, 2.6, -3.2));
-  beats.push({ el: view.querySelector('#s-exp-title'), cam: [X - 5.5, 2.3, 6.5], look: [X + 6, 1.4, -2], fov: 48 });
+  beats.push({ el: view.querySelector('#s-exp-title'), cam: [X + 2.4, 2.3, 4.6], look: [X + .3, 2.3, -3.2], fov: 50, wide: 4.8 });
   X += GAP;
 
   // timeline wall
