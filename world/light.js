@@ -15,7 +15,7 @@ const LOW = Q.get('tier') === 'C' || (COARSE && Math.min(screen.width, screen.he
 const N = LOW ? 8000 : 20000;
 const DPR = Math.min(devicePixelRatio || 1, LOW ? 1.5 : 2);
 
-let R, canvas, scene, cam, pts, glow, geo, mat, matGlow, W = 0, H = 0, D = 1;
+let R, canvas, scene, cam, pts, glow, mid, geo, mat, matGlow, matMid, W = 0, H = 0, D = 1;
 let page = null, bands = [], targets = [], seg = -1, lightMode = -1, raf = 0;
 const mouse = { x: -9999, y: -9999 };
 const t0 = performance.now() / 1000;
@@ -79,73 +79,111 @@ function short(name){
 }
 
 // ---------------------------------------------------------------- figures, one per kind of section
+// Every figure has layers, as the creative director asked: a bright structure in front, secondary links,
+// a ground of light, and faint traces behind. Point kinds: 0 structure, 1 written word, 2 ground, 3 trace.
+function traces(S, n, w = 3.2, h = 1.6){ for (let i = 0; i < n; i++) put(S, (rnd() - .5) * w, (rnd() - .4) * h, -.55 - rnd() * .5, 3); }
+function arc(S, a, b, lift, n, k = 0){ for (let i = 0; i < n; i++){ const t = rnd(), m = 4 * t * (1 - t); put(S, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + lift * m, a[2] + (b[2] - a[2]) * t + (rnd() - .5) * .01, k); } }
 const FIG = {
-  // the career path: one step up for every role, placed by its real start date, and the years written below
+  // the career path: a pathway that climbs and comes forward, one glowing node for every role at its real start
   path(S){
     const C = careers(); if (!C.length) return FIG.mark(S, 'Career');
-    const a0 = Math.floor(C[0].a), a1 = Math.max(...C.map((c) => c.b)), X = (y) => -1.6 + (y - a0) / (a1 - a0) * 3.2;
-    const pts = [[-1.7, -.7, 0]];
-    C.forEach((c, i) => { const y = -.7 + (i + 1) * (1.3 / C.length); pts.push([X(c.a), pts[pts.length - 1][1], 0], [X(c.a), y, 0]); });
-    pts.push([1.7, pts[pts.length - 1][1], 0]);
-    poly(S, pts, N * .42, .016, 0);
-    C.forEach((c, i) => ball(S, [X(c.a), -.7 + (i + 1) * (1.3 / C.length), 0], .06, N * .04, 0));
-    text(S, a0 + '  —  today', 0, -1.05, 1.9, N * .3, true);
+    const a0 = Math.floor(C[0].a), a1 = Math.max(...C.map((c) => c.b)), X = (y) => -1.55 + (y - a0) / (a1 - a0) * 3.1;
+    const step = 1.25 / C.length, P0 = [];
+    let y = -.62, z = -.45;
+    P0.push([-1.7, y, z]);
+    C.forEach((c) => { P0.push([X(c.a), y, z]); y += step; z += .9 / C.length; P0.push([X(c.a), y, z]); });
+    P0.push([1.72, y, z]);
+    poly(S, P0, N * .3, .012, 0);
+    P0.forEach((p, i) => { if (i && i % 2 === 0 && i < P0.length - 1){ ball(S, p, .055, N * .03, 1); ring(S, p, .12, .12, N * .012, 'xz', 0); line(S, p, [p[0], -.88, p[2]], N * .012, .006, 3); } });
+    text(S, a0 + ' — today', 0, -1.08, 1.75, N * .22, true);
+    traces(S, N * .06);
   },
-  // career at a glance: the time axis with every role as a bar of its real length
+  // career at a glance: a long plinth of light with every role raised on it at its real length
   timeline(S){
     const C = careers(); if (!C.length) return FIG.mark(S, 'Career');
-    const a0 = Math.floor(C[0].a), last = Math.max(...C.map((c) => c.b)), a1 = Math.floor(last), X = (y) => -1.65 + (y - a0) / (last - a0) * 3.3;
-    line(S, [-1.7, -.35, 0], [1.7, -.35, 0], N * .14);
-    for (let y = a0; y <= a1; y++) line(S, [X(y), -.43, 0], [X(y), -.27, 0], N * .006);
-    C.forEach((c, i) => { const w = Math.max(.04, X(c.b) - X(c.a)); boxEdges(S, [X(c.a) + w / 2, -.12 + (i % 2) * .0, 0], w, .26, .26, N * (.05 + w * .06)); rectFill(S, [X(c.a) + w / 2, -.12, 0], w, .26, N * w * .05, 0, .26); });
-    text(S, String(a0), -1.5, -.72, .42, N * .08); text(S, String(a1), 1.5, -.72, .42, N * .08);
+    const a0 = Math.floor(C[0].a), last = Math.max(...C.map((c) => c.b)), a1 = Math.floor(last), X = (y) => -1.6 + (y - a0) / (last - a0) * 3.2;
+    boxEdges(S, [0, -.5, 0], 3.4, .08, .7, N * .12);
+    for (let y = a0; y <= a1; y++){ ball(S, [X(y), -.44, .36], .018, N * .004, 0); }
+    C.forEach((c, i) => {
+      const w = Math.max(.05, X(c.b) - X(c.a)), h = c.cur ? .55 : .26, cx = X(c.a) + w / 2;
+      boxEdges(S, [cx, -.46 + h / 2, 0], w, h, .42, N * (.035 + w * .05));
+      rectFill(S, [cx, -.46 + h, 0], w, .01, N * (.01 + w * .03), 0, .42);
+      if (c.cur) line(S, [cx - w / 2, -.46 + h + .02, 0], [cx + w / 2, -.46 + h + .02, 0], N * .03, .006, 1);
+    });
+    line(S, [-1.7, -.53, .36], [1.7, -.53, .36], N * .05, .006, 1);
+    text(S, String(a0), -1.45, -.82, .38, N * .06, true); text(S, String(a1), 1.45, -.82, .38, N * .06, true);
+    traces(S, N * .05);
   },
-  // Imam Bukhari Trust: the two buildings, seven and eleven storeys, floor by floor
+  // Imam Bukhari Trust: the two buildings, seven and eleven storeys, on one shared podium, with their floors,
+  // columns and lit windows
   towers(S, word){
-    const t = (cx, n, w, d, k) => { const h = .13; for (let i = 0; i <= n; i++) boxEdges(S, [cx, -.85 + i * h, 0], w, .012, d, N * .022 * k); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((q) => line(S, [cx + q[0] * w / 2, -.85, q[1] * d / 2], [cx + q[0] * w / 2, -.85 + n * h, q[1] * d / 2], N * .012 * k)); };
-    t(-.55, 7, .7, .5, 1); t(.45, 11, .55, .45, .8);
-    line(S, [-1.4, -.86, .35], [1.3, -.86, .35], N * .03);
-    if (word) text(S, word, 0, -1.12, 2.4, N * .26);
+    boxEdges(S, [-.05, -.86, 0], 2.2, .1, 1, N * .07);
+    const t = (cx, n, w, d, k) => {
+      const h = .12, y0 = -.81;
+      for (let i = 0; i <= n; i++) boxEdges(S, [cx, y0 + i * h, 0], w, .012, d, N * .016 * k);
+      [-1, -.33, .33, 1].forEach((qx) => [-1, 1].forEach((qz) => line(S, [cx + qx * w / 2, y0, qz * d / 2], [cx + qx * w / 2, y0 + n * h, qz * d / 2], N * .006 * k, .006)));
+      for (let i = 0; i < n; i++) for (let c = 0; c < 5; c++) if (rnd() > .35) rectFill(S, [cx - w * .4 + c * w * .2, y0 + i * h + h * .55, d / 2 + .005], w * .12, h * .35, N * .0016 * k, 1, 0);
+    };
+    t(-.6, 7, .72, .55, 1); t(.48, 11, .58, .48, .85);
+    if (word) text(S, word, 0, -1.12, 2.1, N * .2, true);
+    traces(S, N * .05);
   },
-  // TecTesla: an automation control panel, its DIN rails, PLC modules and status lights
+  // TecTesla: a layered control structure, lit rows of modules, control points and a central system pathway
   panel(S, word){
-    boxEdges(S, [0, .05, 0], 1.25, 1.55, .35, N * .2);
-    [.55, .1, -.35].forEach((y, r) => { line(S, [-.5, y, -.1], [.5, y, -.1], N * .03); for (let i = 0; i < (r ? 7 : 6); i++) boxEdges(S, [-.42 + i * .14, y + .09, -.05], .1, .18, .1, N * .012); });
-    for (let i = 0; i < 18; i++) ball(S, [-.42 + (i % 6) * .14, .7 - Math.floor(i / 6) * .03, .01], .012, N * .003, 1);
-    if (word) text(S, word, 0, -1.02, 2.2, N * .24);
+    boxEdges(S, [0, .02, -.1], 1.3, 1.6, .4, N * .12);
+    boxEdges(S, [-.85, .02, .28], .04, 1.6, .9, N * .03);
+    [.55, .15, -.25, -.6].forEach((y, r) => {
+      line(S, [-.55, y, .05], [.55, y, .05], N * .03, .006);
+      for (let i = 0; i < 8; i++){ boxEdges(S, [-.48 + i * .137, y + .1, .08], .1, .17, .08, N * .007); ball(S, [-.48 + i * .137, y + .16, .13], .012, N * .0018, 1); }
+    });
+    line(S, [0, -.78, .16], [0, .78, .16], N * .05, .008, 1);
+    ball(S, [0, .78, .16], .05, N * .02, 1);
+    if (word) text(S, word, 0, -1.1, 2, N * .2, true);
+    traces(S, N * .05);
   },
-  // YouthBees: a network, devices joined by links, around a switch
+  // YouthBees: a network in depth, a coordinating hub and devices on two layers, joined by curved links
   network(S, word){
-    const nodes = [[0, .05, 0], [-1.1, .5, -.2], [-1.2, -.3, .2], [-.5, .75, .3], [.6, .7, -.2], [1.2, .2, .2], [1, -.5, -.2], [-.3, -.6, .3]];
-    nodes.forEach((n, i) => { ball(S, n, i ? .07 : .13, N * (i ? .03 : .06), i ? 0 : 1); if (i) line(S, nodes[0], n, N * .035); });
-    line(S, nodes[1], nodes[3], N * .02); line(S, nodes[4], nodes[5], N * .02); line(S, nodes[6], nodes[7], N * .02);
-    boxEdges(S, [0, .05, 0], .5, .08, .25, N * .04);
-    if (word) text(S, word, 0, -1.02, 1.6, N * .22);
+    const hub = [0, .05, 0], nodes = [[-1.15, .55, -.5], [-1.25, -.35, .45], [-.55, .82, .5], [.55, .78, -.45], [1.2, .25, .5], [1.05, -.5, -.45], [-.25, -.62, .55], [.35, -.2, .7]];
+    ball(S, hub, .12, N * .06, 1); ring(S, hub, .24, .24, N * .03, 'xz', 0); ring(S, hub, .34, .1, N * .02, 'xz', 0);
+    nodes.forEach((n, i) => { ball(S, n, .055, N * .022, 0); arc(S, hub, n, .18 * (i % 2 ? 1 : -1), N * .03); });
+    arc(S, nodes[0], nodes[2], .12, N * .015); arc(S, nodes[3], nodes[4], .12, N * .015); arc(S, nodes[5], nodes[6], -.1, N * .015); arc(S, nodes[1], nodes[6], -.1, N * .015);
+    if (word) text(S, word, 0, -1.08, 1.6, N * .2, true);
+    traces(S, N * .05);
   },
-  // early career: a printed receipt from the point of sale, beside an MIS report chart
+  // early career: one information structure, the receipt from the point of sale feeding the MIS report
   receipt(S, word){
-    const zz = []; for (let i = 0; i <= 10; i++) zz.push([-1.35 + i * .07, -.6 + (i % 2) * .05, 0]);
-    poly(S, [[-1.35, .8, 0], [-.65, .8, 0], [-.65, -.6, 0]], N * .08); poly(S, zz, N * .05); line(S, [-1.35, .8, 0], [-1.35, -.6, 0], N * .04);
-    for (let r = 0; r < 8; r++) line(S, [-1.25, .65 - r * .14, 0], [-.85 - (r % 3) * .05, .65 - r * .14, 0], N * .012);
-    [.35, .6, .45, .8, .65].forEach((h, i) => { boxEdges(S, [.05 + i * .28, -.6 + h * .6, 0], .17, h * 1.2, .17, N * .045); });
-    line(S, [-.15, -.62, 0], [1.4, -.62, 0], N * .04);
-    if (word) text(S, word, 0, -1.02, 1.9, N * .2);
+    const zz = []; for (let i = 0; i <= 10; i++) zz.push([-1.4 + i * .07, -.62 + (i % 2) * .05, .1]);
+    poly(S, [[-1.4, .8, .1], [-.7, .8, .1], [-.7, -.62, .1]], N * .06); poly(S, zz, N * .04); line(S, [-1.4, .8, .1], [-1.4, -.62, .1], N * .03);
+    for (let r = 0; r < 9; r++) line(S, [-1.3, .66 - r * .13, .1], [-.9 - (r % 3) * .05, .66 - r * .13, .1], N * .008);
+    for (let i = 0; i < 3; i++) arc(S, [-.68, .4 - i * .3, .1], [.05 + i * .35, -.1 + i * .1, 0], .25, N * .02, 3);
+    [.35, .6, .45, .8, .65].forEach((h, i) => { boxEdges(S, [.1 + i * .28, -.62 + h * .6, 0], .17, h * 1.2, .3, N * .035); rectFill(S, [.1 + i * .28, -.62 + h * 1.2, 0], .17, .01, N * .01, 1, .3); });
+    boxEdges(S, [.65, -.66, 0], 1.6, .04, .5, N * .04);
+    if (word) text(S, word, 0, -1.08, 1.7, N * .2, true);
+    traces(S, N * .05);
   },
-  // management scope: the team around one table, and the team size written beneath
+  // management scope: an oval of 10 places joined to a central coordination ring, the team size written below
   team(S, word){
-    ring(S, [0, -.15, 0], 1.05, .5, N * .18);
-    rectFill(S, [0, -.15, 0], 1.6, .01, N * .05, 0, .6);
-    for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2; boxEdges(S, [Math.cos(a) * 1.4, -.1, Math.sin(a) * .78], .18, .26, .18, N * .02); }
-    ball(S, [0, .1, 0], .08, N * .04, 1);
-    if (word) text(S, word, 0, -1.0, 1.9, N * .22);
+    ring(S, [0, -.2, 0], 1.15, .62, N * .12);
+    ring(S, [0, -.2, 0], .4, .22, N * .05, 'xz', 1);
+    ball(S, [0, -.05, 0], .07, N * .03, 1); line(S, [0, -.2, 0], [0, .1, 0], N * .01, .005, 1);
+    for (let i = 0; i < 10; i++){
+      const a = i / 10 * Math.PI * 2, p = [Math.cos(a) * 1.4, -.2, Math.sin(a) * .78];
+      ball(S, [p[0], -.02, p[2]], .045, N * .012, 0); line(S, p, [p[0], -.02, p[2]], N * .006, .005);
+      line(S, [Math.cos(a) * .4, -.2, Math.sin(a) * .22], p, N * .009, .004, 3);
+    }
+    if (word) text(S, word, 0, -1.02, 1.75, N * .2, true);
+    traces(S, N * .05);
   },
-  // affiliations: one ring for each organisation, its short name written inside
+  // affiliations: three rings at different depths, joined by fine filaments and one stream running through
   rings(S, names){
-    const n = Math.max(1, names.length), sp = 3.2 / n;
-    names.forEach((nm, i) => { const x = (i - (n - 1) / 2) * sp; ring(S, [x, 0, 0], Math.min(.62, sp * .44), Math.min(.62, sp * .44), N * .12 / n * 3, 'xy'); text(S, nm, x, 0, Math.min(.75, sp * .55), N * .14 / n * 3); });
+    const n = Math.max(1, names.length), sp = 3 / n, C = names.map((nm, i) => [(i - (n - 1) / 2) * sp, .05 + (i % 2 ? .12 : -.05), (i - (n - 1) / 2) * -.35]);
+    names.forEach((nm, i) => { const r = Math.min(.58, sp * .42); ring(S, C[i], r, r, N * .1 / n * 3, 'xy'); ring(S, C[i], r * 1.12, r * 1.12, N * .03 / n * 3, 'xy', 3); text(S, nm, C[i][0], C[i][1], Math.min(.72, sp * .52), N * .11 / n * 3); });
+    for (let i = 1; i < n; i++) arc(S, C[i - 1], C[i], .22, N * .03, 0);
+    const pts = [[-1.8, -.5, .4], ...C.map((c) => [c[0], c[1] - .02, c[2]]), [1.8, .5, -.4]]; poly(S, pts, N * .06, .02, 1);
+    traces(S, N * .05);
   },
   // a short word alone, when nothing more specific fits
-  mark(S, word){ text(S, word, 0, 0, 2.6, N * .6, true); ring(S, [0, 0, 0], 1.6, .3, N * .2); }
+  mark(S, word){ text(S, word, 0, 0, 2.4, N * .5, true); ring(S, [0, 0, 0], 1.6, .3, N * .2); traces(S, N * .06); }
 };
 function fill(S, ground = true){
   if (ground && S.k.length){ ring(S, [0, -.98, 0], 1.75, .32, N * .05, 'xz', 2); ring(S, [0, -.98, 0], 1.1, .2, N * .025, 'xz', 2); }
@@ -198,34 +236,22 @@ void main(){
   gl_PointSize = uSize * (.55 + h(aSeed * 13.) * .9) * (uD / -mv.z) * (.8 + vZ * .5) * (1. + m * .2);
   vA = (.4 + .6 * h(aSeed * 7.)) * (1. - m * .3) * (.78 + .22 * sin(uT * 2.6 + aSeed * 50.) * uCalm);
   vK = mix(aKf, aKt, k); vM = m; vSeed = aSeed;
+  vA *= mix(1., .32, clamp(vK - 2., 0., 1.));
 }`;
 const FS = `
 uniform vec3 uCol, uColB, uColT, uColG; uniform float uLight, uGlow;
 varying float vA, vK, vM, vZ, vSeed;
 void main(){
   float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d);
-  a = uGlow > .5 ? a * a * .17 : pow(a, 1.7) * 1.25;
+  a = uGlow > 1.5 ? a * a * .07 : (uGlow > .5 ? a * a * .3 : pow(a, 1.9) * 1.3);
   // rose and pink on the figure, warm white for written words, a deeper rose for the ground ring
   vec3 c = mix(mix(uCol, uColB, fract(vSeed * 7.31)), uColT, clamp(vK, 0., 1.));
   c = mix(c, uColG, clamp(vK - 1., 0., 1.));
+  c = mix(c, uCol * .7, clamp(vK - 2., 0., 1.));
   c *= .7 + vZ * .55;
   if (uLight > .5) gl_FragColor = vec4(c, a * vA);
   else gl_FragColor = vec4(c * a * vA, a * vA);
 }`;
-// faint dust that hangs in the air behind everything, drifting slowly and moving a little with the scroll
-const DVS = `
-attribute float aSeed; uniform float uT, uY, uSize, uW, uH; varying float vA;
-float h(float n){ return fract(sin(n) * 43758.5453); }
-void main(){
-  float y = fract(position.y + uY * (.08 + h(aSeed) * .2) + uT * .004 * (h(aSeed * 3.) - .5));
-  vec4 mv = modelViewMatrix * vec4(position.x * uW, -y * uH, position.z, 1.);
-  gl_Position = projectionMatrix * mv; gl_PointSize = uSize * (.4 + h(aSeed * 9.) * 1.1);
-  vA = (.08 + .16 * h(aSeed * 5.)) * (.55 + .45 * sin(uT * .8 + aSeed * 30.));
-}`;
-const DFS = `
-uniform vec3 uCol; uniform float uLight; varying float vA;
-void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); a *= a * vA; gl_FragColor = uLight > .5 ? vec4(uCol, a * .6) : vec4(uCol * a, a); }`;
-let dust, dustMat;
 function setup(){
   canvas = document.createElement('canvas'); canvas.id = 'lite'; canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
@@ -246,16 +272,12 @@ function setup(){
     uLight: { value: 0 }, uGlow: { value: 0 }, uSwing: { value: 0 } });
   mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   matGlow = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
-  matGlow.uniforms.uGlow.value = 1;
-  pts = new THREE.Points(geo, mat); glow = new THREE.Points(geo, matGlow);
-  pts.frustumCulled = glow.frustumCulled = false;
-  const dg = new THREE.BufferGeometry(), DN = LOW ? 260 : 650, dp = new Float32Array(DN * 3), ds = new Float32Array(DN);
-  for (let i = 0; i < DN; i++){ dp[i * 3] = rnd(); dp[i * 3 + 1] = rnd(); dp[i * 3 + 2] = (rnd() - .5) * 300; ds[i] = rnd(); }
-  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aSeed', new THREE.BufferAttribute(ds, 1));
-  dustMat = new THREE.ShaderMaterial({ vertexShader: DVS, fragmentShader: DFS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    uniforms: { uT: { value: 0 }, uY: { value: 0 }, uSize: { value: 3 }, uW: { value: 1 }, uH: { value: 1 }, uCol: { value: new THREE.Color(0xf6c6d8) }, uLight: { value: 0 } } });
-  dust = new THREE.Points(dg, dustMat); dust.frustumCulled = false;
-  scene.add(dust, glow, pts);
+  matGlow.uniforms.uGlow.value = 2;
+  matMid = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+  matMid.uniforms.uGlow.value = 1;
+  pts = new THREE.Points(geo, mat); glow = new THREE.Points(geo, matGlow); mid = new THREE.Points(geo, matMid);
+  pts.frustumCulled = glow.frustumCulled = mid.frustumCulled = false;
+  scene.add(glow, mid, pts);
   addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
   document.body.classList.add('lite-on');
@@ -295,22 +317,20 @@ function frame(){
   const lightNow = isLight(f < .5 ? bands[i] : bands[Math.min(i + 1, bands.length - 1)]) ? 1 : 0;
   if (lightNow !== lightMode){
     lightMode = lightNow;
-    [mat, matGlow].forEach((m) => { const u = m.uniforms; m.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; u.uLight.value = lightNow; u.uCol.value.set(lightNow ? 0x7e3a5e : 0xf2b9cf); u.uColB.value.set(lightNow ? 0x9a4a70 : 0xffcfb5); u.uColT.value.set(lightNow ? 0x3f1b2e : 0xfff3ea); u.uColG.value.set(lightNow ? 0xb98aa0 : 0xb44f7c); m.needsUpdate = true; });
-    dustMat.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; dustMat.uniforms.uLight.value = lightNow; dustMat.uniforms.uCol.value.set(lightNow ? 0x9a6a82 : 0xf6c6d8); dustMat.needsUpdate = true;
-    glow.visible = !lightNow;
+    [mat, matMid, matGlow].forEach((m) => { const u = m.uniforms; m.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; u.uLight.value = lightNow; u.uCol.value.set(lightNow ? 0x7e3a5e : 0xf2b9cf); u.uColB.value.set(lightNow ? 0x9a4a70 : 0xffcfb5); u.uColT.value.set(lightNow ? 0x3f1b2e : 0xfff3ea); u.uColG.value.set(lightNow ? 0xb98aa0 : 0xb44f7c); m.needsUpdate = true; });
+    glow.visible = mid.visible = !lightNow;
   }
   const sway = REDUCE ? 0 : Math.sin(t * .25) * .35;
   const mx = mouse.x > -9000 ? (mouse.x / W - .5) * .7 : 0;
-  [mat, matGlow].forEach((m) => {
+  [mat, matMid, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
     // each figure also turns a little as it passes through the screen, so its depth shows
     u.uR0.value = sway + mx + (A.c.y / H + .5) * .5; u.uR1.value = sway + mx + (B.c.y / H + .5) * .5; u.uD.value = D;
     u.uSwing.value = (seg % 2 ? 1 : -1) * Math.min(W * .16, 240);
-    u.uSize.value = (m === matGlow ? 16 : 2.6) * DPR * (LOW ? 1.3 : 1);
+    u.uSize.value = (m === matGlow ? 22 : m === matMid ? 7 : 2.4) * DPR * (LOW ? 1.3 : 1);
     u.uMouse.value.set(mouse.x, -mouse.y);
   });
-  const du = dustMat.uniforms; du.uT.value = t; du.uY.value = scrollY / H; du.uW.value = W; du.uH.value = H; du.uSize.value = 3.2 * DPR;
   R.render(scene, cam);
 }
 function mount(v){

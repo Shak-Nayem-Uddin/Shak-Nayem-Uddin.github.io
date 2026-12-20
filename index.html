@@ -882,10 +882,10 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 #lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
 .lite-on .sec>.w{position:relative;z-index:2}
 .lite{display:none}
-.lite-on .lite{display:block;height:310px;margin:-20px auto 14px;width:min(760px,100%)}
-.lite-on .type-title .lite{height:320px;margin:26px auto 0}
-.lite-on .lite.role{height:270px;margin:34px 0 18px;width:100%;grid-column:1/-1}
-@media (max-width:700px){.lite-on .lite{height:220px}.lite-on .type-title .lite{height:240px}.lite-on .lite.role{height:190px}}
+.lite-on .lite{display:block;height:380px;margin:-34px auto 10px;width:min(860px,100%)}
+.lite-on .type-title .lite{height:400px;margin:20px auto 0}
+.lite-on .lite.role{height:330px;margin:36px 0 20px;width:100%;grid-column:1/-1}
+@media (max-width:700px){.lite-on .lite{height:250px}.lite-on .type-title .lite{height:270px}.lite-on .lite.role{height:230px}}
 
 
 
@@ -1071,6 +1071,18 @@ html:not([data-theme=dark]){--head-bg:#FAF6F8}
   .areas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 .js-latest .card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+
+/* design system, iteration 8 (with the creative director's review): one content width and side margin,
+   more air between sections, one heading scale, brighter body text and no description smaller than 15 px */
+.sec:not(.type-hero):not(.type-system):not(.type-ticker)>.w{max-width:1240px;padding-left:clamp(20px,4.6vw,64px);padding-right:clamp(20px,4.6vw,64px)}
+.sec{padding:clamp(80px,8.6vw,120px) 0}
+.sec h2{font-size:clamp(30px,3.1vw,40px);line-height:1.15}
+.sec p{max-width:42em}
+[data-theme=dark] .tone-dark,[data-theme=dark] .tone-light,[data-theme=dark] .tone-white{--fg:#F4EAF0;--soft:#C3B6BE}
+.card p{font-size:16px;line-height:1.6}
+.card .org,.card .meta,.badge time,.line .cat,.proj-tag,.tag,.facts dt,.pro2 .proj-tag,.vc-org,.yr>h3 small,.seg em{font-size:13.5px}
+.line .when,.clist time,.pgrid figcaption,.pimg figcaption,.proj-pic figcaption,.proj dt,.pmore dt,.more dl{font-size:14.5px}
+@media (max-width:700px){.sec{padding:72px 0}.sec h2{font-size:clamp(27px,7.4vw,32px)}}
 </style>
 </head>
 <body>
