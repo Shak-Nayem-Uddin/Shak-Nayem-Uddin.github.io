@@ -445,7 +445,7 @@ export class Engine {
       const el = this.steps[i]; if (!el || !st.text) return;
       const a = st.text(k);
       el.style.opacity = a.toFixed(3);
-      el.style.transform = `translateY(${((1 - a) * 18).toFixed(1)}px)`;
+      const dy = Math.round((1 - a) * 18); el.style.transform = dy ? `translateY(${dy}px)` : 'none';   // whole pixels: crisp text
       el.style.visibility = a < .01 ? 'hidden' : 'visible';
     });
     let on = 0; this.stages.forEach((st, i) => { if (S >= st.railFrom) on = i; });
