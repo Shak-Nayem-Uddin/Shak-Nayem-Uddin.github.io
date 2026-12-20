@@ -853,6 +853,8 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story-step .proof{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line);font-size:14px;color:var(--pink-50)}
 .story-tip{position:absolute;z-index:3;transform:translate(calc(-100% - 12px),-50%);padding:var(--s4) var(--s5);border-radius:var(--r-md);background:var(--glass);box-shadow:inset 0 0 0 1px rgba(214,169,192,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:17rem;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .story-tip.on{opacity:1}
+.story-tip.dock{left:auto;top:auto;right:clamp(16px,3vw,40px);bottom:clamp(16px,4vh,40px);transform:none;max-width:20rem}
+@media (max-aspect-ratio:9/10){.story-tip.dock{right:16px;left:16px;bottom:auto;top:16px;max-width:none}}
 .story-tip b{display:block;font:400 15px/1.2 var(--f-display);letter-spacing:.06em;color:var(--rose-hi);margin-bottom:6px}
 .story-tip span{font-size:14px;line-height:1.5;color:var(--fg)}
 .story-end{position:absolute;z-index:2;left:50%;bottom:28px;transform:translateX(-50%);font-size:14px;color:var(--fg-soft);opacity:0;text-align:center;width:90%}
@@ -884,6 +886,11 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story.still .story-step .still-img{display:block;width:100%;height:auto;border-radius:var(--r-md);order:2}
 @media (max-width:900px){.story.still .story-step{grid-template-columns:1fr}}
 /* the story fills the width of the page, edge to edge */
+/* phones: a shorter story (the same five stages, less scrolling) */
+@media (max-width:700px){.story{height:1000vh}}
+/* the story's rising light carries on as a thin vertical line into the portrait section */
+.type-system + .type-meet{position:relative}
+.type-system + .type-meet::before{content:"";position:absolute;left:50%;top:0;width:1px;height:clamp(56px,10vh,110px);background:linear-gradient(180deg,rgba(255,214,196,.85),rgba(214,169,192,0));pointer-events:none}
 .type-system{padding:0}
 .type-system>.w{max-width:none;padding:0}
 .story .story-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

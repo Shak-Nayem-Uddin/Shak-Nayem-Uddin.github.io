@@ -170,6 +170,7 @@ export const core = {
     E.floorGlow.material.opacity = charge * .5 + E.hovS * .15;
     E.glass.visible = E.fresMesh.visible = charge > .002; E.port.material.color.set(0xf2bcd6).multiplyScalar(.1 + charge * (T.bloom ? 1.2 : .9));
     E.helix.rotation.y += dt * (.3 + E.hovS * 1.2);
+    if (E.coreLight.position.x !== 3.2){ E.coreLight.position.set(3.2, 1.9, 0); E.coreLight.color.setHex(0xe7a6c6); E.coreLight.distance = 11; E.coreLight.decay = 1.8; }   // stage 05 borrows this light
     E.coreLight.intensity = charge * 7 + E.hovS * 2.5;
     if (E.causU) E.causU.uOn.value = charge * (.7 + E.hovS * .5);
   },

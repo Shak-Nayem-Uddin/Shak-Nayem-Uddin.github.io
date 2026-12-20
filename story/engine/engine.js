@@ -160,10 +160,13 @@ export class Engine {
   // after stage 02: along the light lines to the plaza (03), up over the path network (04), down to the terraces (05)
   path2(){
     const P = (x, y, z) => new THREE.Vector3(x, y, z);
-    this.camKeys2 = [SPLIT, .46, .52, .60, .66, .74, .82, .88, .94, 1];
-    this.fovKeys2 = [31, 36, 38, 37, 40, 40, 40, 38, 40, 42];
-    this.camPos2 = new THREE.CatmullRomCurve3([P(8.2, 3.4, 7.6), P(12.6, 5.4, 12.6), P(11.6, 6.6, 12.6), P(18.8, 6.2, 12.4), P(25.6, 7.6, 13.4), P(29.4, 7.9, 13.2), P(35.0, 7.4, 12.6), P(41.0, 4.0, 14.6), P(46.2, 3.0, 15.6), P(46.2, 2.7, 17.4)], false, 'centripetal');
-    this.camLook2 = new THREE.CatmullRomCurve3([P(2.5, 1.75, 0), P(14.0, 1.0, 0), P(15.2, .6, 0), P(16.0, .6, 0), P(29.4, .7, 0), P(31.0, .7, 0), P(33.8, .7, 0), P(45.4, 1.4, 0), P(46.2, 2.0, 0), P(46.2, 3.4, 0)], false, 'centripetal');
+    // low into the plaza among the columns (03), a slow turn as the exchanges start, a rise to show the four
+    // streams leaving; tracking beside the decks (04); a low approach to the terraces, a pause as the light
+    // gathers, then a crane up as it rises (05)
+    this.camKeys2 = [SPLIT, .46, .52, .60, .66, .74, .82, .88, .94, .975, 1];
+    this.fovKeys2 = [31, 36, 36, 37, 38, 36, 38, 36, 34, 36, 38];
+    this.camPos2 = new THREE.CatmullRomCurve3([P(8.2, 3.4, 7.6), P(11.4, 4.3, 11.6), P(12.6, 4.6, 10.9), P(18.0, 5.4, 11.4), P(24.6, 6.4, 10.2), P(28.6, 5.4, 9.4), P(34.4, 5.8, 10.4), P(41.0, 3.2, 12.0), P(46.0, 2.7, 9.8), P(46.0, 3.0, 11.0), P(46.0, 7.0, 18.0)], false, 'centripetal');
+    this.camLook2 = new THREE.CatmullRomCurve3([P(2.5, 1.75, 0), P(15.2, 1.0, 0), P(15.6, 1.05, 0), P(16.4, .8, 0), P(31.6, .6, 0), P(33.4, .85, 0), P(36.6, 1.0, 0), P(46.0, 1.2, 0), P(46.0, 2.0, 0), P(46.0, 2.6, 0), P(46.0, 4.0, 0)], false, 'centripetal');
   }
   camAt(S){
     if (S > SPLIT){
@@ -348,7 +351,8 @@ export class Engine {
   }
 
   // the floating label: stages ask for it while they are pointed at; the engine shows one, beside a point in the scene
-  wantTip(title, text, at){ this.tipReq = { title, text, at }; }
+  // dock: a panel set in the scene's lower right corner (top on phones), clear of the subject, instead of a label beside it
+  wantTip(title, text, at, dock){ this.tipReq = { title, text, at, dock: !!dock }; }
   showTip(req){
     const tip = this.tip; if (!tip) return;
     const on = !!req;
@@ -356,10 +360,13 @@ export class Engine {
       if (!this.tipB){ this.tipB = tip.querySelector('b'); this.tipS = tip.querySelector('span'); }
       const key = req.title + '|' + req.text;
       if (key !== this.tipKey){ this.tipKey = key; this.tipB.textContent = req.title; this.tipS.textContent = req.text; }
-      const w = this.pin.clientWidth, h = this.pin.clientHeight, tw = tip.offsetWidth || 260, th = tip.offsetHeight || 90;
-      const p = (this.v4 || (this.v4 = new THREE.Vector3())).copy(req.at).project(this.camera);
-      const x = clamp((p.x * .5 + .5) * w, tw + 16, w - 16), y = clamp((-p.y * .5 + .5) * h, th / 2 + 16, h - th / 2 - 16);
-      tip.style.left = x.toFixed(0) + 'px'; tip.style.top = y.toFixed(0) + 'px';
+      if (req.dock !== this.tipDock){ this.tipDock = req.dock; tip.classList.toggle('dock', req.dock); if (req.dock) tip.style.left = tip.style.top = ''; }
+      if (!req.dock){
+        const w = this.pin.clientWidth, h = this.pin.clientHeight, tw = tip.offsetWidth || 260, th = tip.offsetHeight || 90;
+        const p = (this.v4 || (this.v4 = new THREE.Vector3())).copy(req.at).project(this.camera);
+        const x = clamp((p.x * .5 + .5) * w, tw + 16, w - 16), y = clamp((-p.y * .5 + .5) * h, th / 2 + 16, h - th / 2 - 16);
+        tip.style.left = x.toFixed(0) + 'px'; tip.style.top = y.toFixed(0) + 'px';
+      }
     }
     if (on !== this.tipOn){ tip.classList.toggle('on', on); this.tipOn = on; }
   }
