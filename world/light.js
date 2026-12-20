@@ -12,7 +12,7 @@ const Q = new URLSearchParams(location.search);
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const LOW = Q.get('tier') === 'C' || (COARSE && Math.min(screen.width, screen.height) < 820);
-const N = LOW ? 7000 : 14000;
+const N = LOW ? 8000 : 20000;
 const DPR = Math.min(devicePixelRatio || 1, LOW ? 1.5 : 2);
 
 let R, canvas, scene, cam, pts, glow, geo, mat, matGlow, W = 0, H = 0, D = 1;
@@ -50,12 +50,12 @@ function text(S, str, cx, cy, width, n, serif = false){
     g.fillText(str, 700, 134);
     const d = g.getImageData(0, 0, 1400, 260).data; on = [];
     let minx = 1400, maxx = 0;
-    for (let y = 0; y < 260; y += 2) for (let x = 0; x < 1400; x += 2) if (d[(y * 1400 + x) * 4 + 3] > 140){ on.push(x, y); minx = Math.min(minx, x); maxx = Math.max(maxx, x); }
+    for (let y = 0; y < 260; y++) for (let x = 0; x < 1400; x++) if (d[(y * 1400 + x) * 4 + 3] > 150){ on.push(x, y); minx = Math.min(minx, x); maxx = Math.max(maxx, x); }
     on.minx = minx; on.maxx = maxx; TEXT[key] = on;
   }
   if (!on.length) return;
   const span = Math.max(1, on.maxx - on.minx), s = width / span, mid = (on.minx + on.maxx) / 2;
-  for (let i = 0; i < n; i++){ const j = (Math.floor(rnd() * on.length / 2)) * 2; put(S, cx + (on[j] - mid) * s + (rnd() - .5) * s * 2, cy - (on[j + 1] - 130) * s + (rnd() - .5) * s * 2, (rnd() - .5) * .04, 1); }
+  for (let i = 0; i < n; i++){ const j = (Math.floor(rnd() * on.length / 2)) * 2; put(S, cx + (on[j] - mid) * s + (rnd() - .5) * s, cy - (on[j + 1] - 130) * s + (rnd() - .5) * s, (rnd() - .5) * .03, 1); }
 }
 
 // ---------------------------------------------------------------- page data
@@ -147,7 +147,8 @@ const FIG = {
   // a short word alone, when nothing more specific fits
   mark(S, word){ text(S, word, 0, 0, 2.6, N * .6, true); ring(S, [0, 0, 0], 1.6, .3, N * .2); }
 };
-function fill(S){
+function fill(S, ground = true){
+  if (ground && S.k.length){ ring(S, [0, -.98, 0], 1.75, .32, N * .05, 'xz', 2); ring(S, [0, -.98, 0], 1.1, .2, N * .025, 'xz', 2); }
   // every figure has exactly N points: repeat or trim, so each point always has a place to go
   const n = S.k.length, p = new Float32Array(N * 3), k = new Float32Array(N);
   if (!n){ for (let i = 0; i < N; i++){ p[i * 3] = (rnd() - .5) * 3; p[i * 3 + 1] = (rnd() - .5) * 2; p[i * 3 + 2] = 0; } return { p, k }; }
@@ -167,37 +168,64 @@ function figureFor(el){
 // ---------------------------------------------------------------- renderer
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing;
 uniform vec3 uC0, uC1; uniform vec2 uMouse;
-varying float vA, vK, vM;
+varying float vA, vK, vM, vZ, vSeed;
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 float h(float n){ return fract(sin(n) * 43758.5453); }
 void main(){
-  vec3 A = rotY(aFrom, uR0) * uS0 + uC0, B = rotY(aTo, uR1) * uS1 + uC1;
+  // figures are seen a little from above, so tables, floors and rings open up; written words stay upright
+  vec3 la = rotX(rotY(aFrom, uR0), (aKf == 1. ? .08 : .4)), lb = rotX(rotY(aTo, uR1), (aKt == 1. ? .08 : .4));
+  vec3 A = la * uS0 + uC0, B = lb * uS1 + uC1;
   float st = aSeed * .5, k = clamp((uF - st) / .5, 0., 1.); k = k * k * (3. - 2. * k);
   float m = sin(3.14159265 * k);
-  // between two figures the points draw together into one thread of light that runs to the next figure
-  vec3 axis = mix(uC0, uC1, k);
-  vec3 th = axis + vec3((h(aSeed * 91.) - .5) * 18., (h(aSeed * 17.) - .5) * 6., (h(aSeed * 37.) - .5) * 18.);
-  vec3 p = mix(mix(A, B, k), th, m * .9);
+  // between two figures the points draw together into a curving ribbon of light that flows to the next one
+  float q = clamp(k + (h(aSeed * 5.) - .5) * .18, 0., 1.);
+  vec3 axis = mix(uC0, uC1, q);
+  axis.x += sin(3.14159265 * q) * uSwing + sin(q * 9.4 + uT * 1.3) * 10.;
+  float ang = aSeed * 60. + uT * 2.;
+  vec3 th = axis + vec3(cos(ang) * (6. + h(aSeed * 91.) * 16.), (h(aSeed * 17.) - .5) * 10., sin(ang) * (6. + h(aSeed * 37.) * 16.));
+  vec3 p = mix(mix(A, B, k), th, m * .92);
   float t = uT + aSeed * 40.;
-  p += vec3(sin(t * .7), cos(t * .9), sin(t * .5)) * 1.4 * uCalm;
+  p += vec3(sin(t * .7), cos(t * .9), sin(t * .5)) * 1.2 * uCalm;
   vec2 d = p.xy - uMouse; float r = length(d);
-  p.xy += d / max(r, 1.) * 46. * exp(-r * r / (2. * 60. * 60.)) * (1. - m);
+  p.xy += d / max(r, 1.) * 52. * exp(-r * r / (2. * 64. * 64.)) * (1. - m);
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * (.6 + h(aSeed * 13.) * .8) * (uD / -mv.z) * (1. + m * .25);
-  vA = (.45 + .55 * h(aSeed * 7.)) * (1. - m * .35); vK = mix(aKf, aKt, k); vM = m;
+  float z = mix(la.z, lb.z, k);                         // depth inside the figure: nearer points are larger and brighter
+  vZ = clamp(.5 + z * .9, 0., 1.);
+  gl_PointSize = uSize * (.55 + h(aSeed * 13.) * .9) * (uD / -mv.z) * (.8 + vZ * .5) * (1. + m * .2);
+  vA = (.4 + .6 * h(aSeed * 7.)) * (1. - m * .3) * (.78 + .22 * sin(uT * 2.6 + aSeed * 50.) * uCalm);
+  vK = mix(aKf, aKt, k); vM = m; vSeed = aSeed;
 }`;
 const FS = `
-uniform vec3 uCol, uColT; uniform float uLight, uGlow;
-varying float vA, vK, vM;
+uniform vec3 uCol, uColB, uColT, uColG; uniform float uLight, uGlow;
+varying float vA, vK, vM, vZ, vSeed;
 void main(){
-  float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); a = uGlow > .5 ? a * a * .18 : pow(a, 1.6);
-  vec3 c = mix(uCol, uColT, vK);
+  float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d);
+  a = uGlow > .5 ? a * a * .17 : pow(a, 1.7) * 1.25;
+  // rose and pink on the figure, warm white for written words, a deeper rose for the ground ring
+  vec3 c = mix(mix(uCol, uColB, fract(vSeed * 7.31)), uColT, clamp(vK, 0., 1.));
+  c = mix(c, uColG, clamp(vK - 1., 0., 1.));
+  c *= .7 + vZ * .55;
   if (uLight > .5) gl_FragColor = vec4(c, a * vA);
   else gl_FragColor = vec4(c * a * vA, a * vA);
 }`;
+// faint dust that hangs in the air behind everything, drifting slowly and moving a little with the scroll
+const DVS = `
+attribute float aSeed; uniform float uT, uY, uSize, uW, uH; varying float vA;
+float h(float n){ return fract(sin(n) * 43758.5453); }
+void main(){
+  float y = fract(position.y + uY * (.08 + h(aSeed) * .2) + uT * .004 * (h(aSeed * 3.) - .5));
+  vec4 mv = modelViewMatrix * vec4(position.x * uW, -y * uH, position.z, 1.);
+  gl_Position = projectionMatrix * mv; gl_PointSize = uSize * (.4 + h(aSeed * 9.) * 1.1);
+  vA = (.08 + .16 * h(aSeed * 5.)) * (.55 + .45 * sin(uT * .8 + aSeed * 30.));
+}`;
+const DFS = `
+uniform vec3 uCol; uniform float uLight; varying float vA;
+void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); a *= a * vA; gl_FragColor = uLight > .5 ? vec4(uCol, a * .6) : vec4(uCol * a, a); }`;
+let dust, dustMat;
 function setup(){
   canvas = document.createElement('canvas'); canvas.id = 'lite'; canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
@@ -214,13 +242,20 @@ function setup(){
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const U = () => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
-    uCol: { value: new THREE.Color(0xf2b9cf) }, uColT: { value: new THREE.Color(0xfff1e8) }, uLight: { value: 0 }, uGlow: { value: 0 } });
+    uCol: { value: new THREE.Color(0xf2b9cf) }, uColB: { value: new THREE.Color(0xffcfb5) }, uColT: { value: new THREE.Color(0xfff3ea) }, uColG: { value: new THREE.Color(0xb44f7c) },
+    uLight: { value: 0 }, uGlow: { value: 0 }, uSwing: { value: 0 } });
   mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   matGlow = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   matGlow.uniforms.uGlow.value = 1;
   pts = new THREE.Points(geo, mat); glow = new THREE.Points(geo, matGlow);
   pts.frustumCulled = glow.frustumCulled = false;
-  scene.add(glow, pts);
+  const dg = new THREE.BufferGeometry(), DN = LOW ? 260 : 650, dp = new Float32Array(DN * 3), ds = new Float32Array(DN);
+  for (let i = 0; i < DN; i++){ dp[i * 3] = rnd(); dp[i * 3 + 1] = rnd(); dp[i * 3 + 2] = (rnd() - .5) * 300; ds[i] = rnd(); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aSeed', new THREE.BufferAttribute(ds, 1));
+  dustMat = new THREE.ShaderMaterial({ vertexShader: DVS, fragmentShader: DFS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uY: { value: 0 }, uSize: { value: 3 }, uW: { value: 1 }, uH: { value: 1 }, uCol: { value: new THREE.Color(0xf6c6d8) }, uLight: { value: 0 } } });
+  dust = new THREE.Points(dg, dustMat); dust.frustumCulled = false;
+  scene.add(dust, glow, pts);
   addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
   document.body.classList.add('lite-on');
@@ -260,7 +295,8 @@ function frame(){
   const lightNow = isLight(f < .5 ? bands[i] : bands[Math.min(i + 1, bands.length - 1)]) ? 1 : 0;
   if (lightNow !== lightMode){
     lightMode = lightNow;
-    [mat, matGlow].forEach((m) => { m.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; m.uniforms.uLight.value = lightNow; m.uniforms.uCol.value.set(lightNow ? 0x7e3a5e : 0xf2b9cf); m.uniforms.uColT.value.set(lightNow ? 0x3f1b2e : 0xfff1e8); m.needsUpdate = true; });
+    [mat, matGlow].forEach((m) => { const u = m.uniforms; m.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; u.uLight.value = lightNow; u.uCol.value.set(lightNow ? 0x7e3a5e : 0xf2b9cf); u.uColB.value.set(lightNow ? 0x9a4a70 : 0xffcfb5); u.uColT.value.set(lightNow ? 0x3f1b2e : 0xfff3ea); u.uColG.value.set(lightNow ? 0xb98aa0 : 0xb44f7c); m.needsUpdate = true; });
+    dustMat.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; dustMat.uniforms.uLight.value = lightNow; dustMat.uniforms.uCol.value.set(lightNow ? 0x9a6a82 : 0xf6c6d8); dustMat.needsUpdate = true;
     glow.visible = !lightNow;
   }
   const sway = REDUCE ? 0 : Math.sin(t * .25) * .35;
@@ -268,10 +304,13 @@ function frame(){
   [mat, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
-    u.uR0.value = sway + mx; u.uR1.value = sway + mx; u.uD.value = D;
-    u.uSize.value = (m === matGlow ? 16 : 2.6) * DPR * (LOW ? 1.25 : 1);
+    // each figure also turns a little as it passes through the screen, so its depth shows
+    u.uR0.value = sway + mx + (A.c.y / H + .5) * .5; u.uR1.value = sway + mx + (B.c.y / H + .5) * .5; u.uD.value = D;
+    u.uSwing.value = (seg % 2 ? 1 : -1) * Math.min(W * .16, 240);
+    u.uSize.value = (m === matGlow ? 16 : 2.6) * DPR * (LOW ? 1.3 : 1);
     u.uMouse.value.set(mouse.x, -mouse.y);
   });
+  const du = dustMat.uniforms; du.uT.value = t; du.uY.value = scrollY / H; du.uW.value = W; du.uH.value = H; du.uSize.value = 3.2 * DPR;
   R.render(scene, cam);
 }
 function mount(v){
