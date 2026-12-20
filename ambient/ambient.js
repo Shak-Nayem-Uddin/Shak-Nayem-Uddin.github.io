@@ -167,7 +167,7 @@ const KIND = {
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((c, i) => { const post = role(box(.03, .62, .03, E.M.bronze), 'bronze'); post.position.set(c[0] * (P / 2 - .08), .37, c[1] * (D / 2 - .08)); piece(E, post, { grow: 'y', from: new THREE.Vector3(), at: .45 + i * .04, dur: .4 }); });
       const edge = role(box(P, .006, .02, E.M.glow), 'glow'); edge.position.set(0, .676, D / 2); piece(E, edge, { from: new THREE.Vector3(0, 0, 0), at: .75, dur: .3 });
       shadowUnder(E, 2.4, 1.8, 0);
-      E.view = { w: 2, h: 1.05, dir: [.95, .7, 1], y: .36, fov: 24 };
+      E.view = { w: 2.1, h: 1.3, dir: [.95, .7, 1], y: .34, fov: 24 };
     } else if (k === 1){
       // before and after: a faint tangled path stays behind; the working path draws itself straight
       const N = 90, pts = [];
@@ -199,7 +199,7 @@ const KIND = {
         if (f){ [[0, -Z - .07, 2 * X + .14, .03], [0, Z + .07, 2 * X + .14, .03]].forEach((b) => { const bm = role(box(b[2], .04, b[3], E.M.bronzeDim), 'bronzeDim'); bm.position.set(b[0], y - .045, b[1]); piece(E, bm, { from: new THREE.Vector3(0, -.2, 0), at: .25 + f * .1, dur: .4 }); }); }
       }
       shadowUnder(E, 2, 1.7, 0);
-      E.view = { w: 1.6, h: 1.35, dir: [.85, .5, 1], y: .58, fov: 24 };
+      E.view = { w: 1.7, h: 1.6, dir: [.85, .5, 1], y: .6, fov: 24 };
     }
   },
 
@@ -250,7 +250,7 @@ const KIND = {
       piece(E, g, { from: new THREE.Vector3(0, .9, -.3), rot: new THREE.Euler(-.35, 0, 0), at: .2 + i * .09, dur: .55 });
     }
     const clip = role(box(.08, .05, .5, E.M.bronze), 'bronze'); clip.position.set(.9, .05 + n * .035 + .02, -.7); piece(E, clip, { from: new THREE.Vector3(0, .4, 0), at: .45 + n * .16, dur: .5 });
-    E.view = { w: 3.4, h: 1.4, dir: [0, 1.35, 1], y: 0, fov: 24 };
+    E.view = { w: 3.7, h: 2.3, dir: [0, 1.25, 1], y: -.05, fov: 24 };
   },
 
   // Achievements: the archive. One column per year, one thin slab for every logged entry (the real
@@ -328,7 +328,7 @@ const KIND = {
     }
     E.update = (E, t) => E.turn.forEach((p, i) => { const k = ease((t - p.at) / .5); p.pv.rotation.z = -.08 + k * (Math.PI - .16 - (n - i) * .012); p.pv.visible = t > .3; });
     E.busyFor = .45 + n * .16 + .6;
-    E.view = { w: 3, h: 1.4, dir: [0, 1.2, 1], y: 0, fov: 24 };
+    E.view = { w: 3.2, h: 2, dir: [0, 1.1, 1], y: 0, fov: 24 };
   },
 
   // Education and certifications: credential panels in the order they were earned, all the same size
@@ -349,7 +349,7 @@ const KIND = {
       g.children.forEach((c) => hoverable(c, b.t + (b.y ? ' · ' + b.y : '')));
       piece(E, g, { from: new THREE.Vector3(0, .25, 0), at: .1 + i * .06, dur: .5 });
     });
-    E.view = { w: L + .3, h: .8, dir: [-.15, .28, 1], y: .32, fov: 18 };
+    E.view = { w: L + .5, h: 1, dir: [-.15, .28, 1], y: .3, fov: 18 };
   },
 
   // Awards: engraved recognition plates on a ledge, one for each award listed; a light passes once.
