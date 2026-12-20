@@ -9,6 +9,7 @@ import { THREE, ss, clamp } from '../engine/util.js';
 import { setSeed } from '../engine/util.js';
 import { makeThread, smoother } from '../engine/thread.js';
 import { PC } from './people.js';
+import { materialTextures, rep } from '../engine/textures.js';
 import { mergeGeometries as mergeRaw } from '../vendor/BufferGeometryUtils.js';
 const mergeGeometries = (list) => mergeRaw(list.some(g => !g.index) ? list.map(g => g.index ? g.toNonIndexed() : g) : list);
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
@@ -39,15 +40,16 @@ export const execution = {
     const S = E.scene, T = E.T, lite = T.scale < .5;
     setSeed(61);
     E.lanes = LANES;
-    const deckMat = new THREE.MeshStandardMaterial({ color: 0x4a2a3a, metalness: .45, roughness: .42, envMapIntensity: 1.4 });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xc98d72, metalness: .8, roughness: .3, envMapIntensity: 1.6 });
-    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x8f5f4e, metalness: .85, roughness: .36, envMapIntensity: 1.5 });
-    const concrete = new THREE.MeshStandardMaterial({ color: 0x6d5d62, metalness: .05, roughness: .86, envMapIntensity: .8 });
-    const decks = [], metal = [], posts = [];
+    const MT = materialTextures(lite);
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x5e3a4b, metalness: .6, roughness: .75, envMapIntensity: 1.6, map: rep(MT.metal.map, 6, 1), roughnessMap: rep(MT.metal.rough, 1, 8) });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .55, envMapIntensity: 1.8, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .62, envMapIntensity: 1.6, roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const concrete = new THREE.MeshStandardMaterial({ color: 0xb4a6a8, metalness: .02, roughness: .92, bumpScale: 1.6, envMapIntensity: 1, map: rep(MT.concrete.map, 1), bumpMap: rep(MT.concrete.bump, 1) });
+    const decks = [], metal = [], posts = [], footings = [];
     LANES.forEach(l => {
       decks.push(new RoundedBoxGeometry(L, .12, .8, 3, .04).translate(X0 + L / 2, l.y - .03, l.z));
       [-1, 1].forEach(sd => metal.push(new THREE.BoxGeometry(L, .035, .03).translate(X0 + L / 2, l.y + .045, l.z + sd * .385)));
-      for (let x = X0 + .6; x < X1; x += 2.1) [-.3, .3].forEach(dz => posts.push(new THREE.CylinderGeometry(.03, .04, l.y - .09, 8).translate(x, (l.y - .09) / 2, l.z + dz)));
+      for (let x = X0 + .6; x < X1; x += 2.1) [-.3, .3].forEach(dz => { posts.push(new THREE.CylinderGeometry(.03, .04, l.y - .09, 8).translate(x, (l.y - .09) / 2, l.z + dz)); footings.push(new THREE.BoxGeometry(.15, .06, .15).translate(x, .03, l.z + dz)); });
       E.contact(X0 + L / 2, l.z, L + .6, 1.3);
     });
     // the four checkpoints on the procurement deck: a bronze frame each, with a lifting gate
@@ -81,7 +83,7 @@ export const execution = {
         cols.push(new THREE.BoxGeometry(.045, top, .045).translate(x + a, y0 + top / 2, z + c));
       });
     });
-    S.add(Object.assign(new THREE.Mesh(mergeGeometries(slabs), concrete), { castShadow: !!T.shadow, receiveShadow: !!T.shadow }));
+    S.add(Object.assign(new THREE.Mesh(mergeGeometries([...slabs, ...footings]), concrete), { castShadow: !!T.shadow, receiveShadow: !!T.shadow }));
     metal.push(...cols);
     // the edge of the unfinished floor glows when work arrives
     { const [n, x] = E.asm[1], W = .66; E.workEdge = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, .5).translate(x - W / 2 + W * .5, LANES[1].y + .03 + n * FL + .04, LANES[1].z), new THREE.MeshBasicMaterial({ color: 0xffc8b0 })); }
@@ -100,10 +102,10 @@ export const execution = {
       const blk = Math.floor(i / 30), j = i % 30, fl = Math.floor(j / 6), u = j % 6;
       m4.makeTranslation(X1 - 2.0 + blk * .66 + (u % 3) * .185, l2.y + .03 + .085 + fl * .165, l2.z - .095 + Math.floor(u / 3) * .19);
       E.units.setMatrixAt(i, m4);
-      E.units.setColorAt(i, col.set(i < 70 ? 0xe9a6bf : 0x3a2430));
+      E.units.setColorAt(i, col.set(i < 70 ? 0xf3c9a8 : 0x3a2430));
     }
     E.units.castShadow = E.units.receiveShadow = !!T.shadow; S.add(E.units);
-    E.units.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance = vColor * step(.5, vColor.r) * .5 * length(emissive) * .577;\n#endif'); };
+    E.units.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance = vColor * step(.5, vColor.r) * .3 * length(emissive) * .577;\n#endif'); };
 
     // fundraising: 32 bronze markers on small bases along the top deck, each with a light
     const l3 = LANES[3], mk = [];

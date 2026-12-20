@@ -116,3 +116,62 @@ export function blobTexture(stops){
   g.fillStyle = r; g.fillRect(0, 0, S, S);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+
+// ---------- material detail for stages 03-05 (drawn once, in the browser; nothing downloaded) ----------
+// value noise on a canvas, tileable, for grain and mottling
+function noiseCanvas(S, cells, oct, seed, fn){
+  setSeed(seed);
+  const grid = (n) => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = rnd(); return a; };
+  const layers = []; for (let o = 0; o < oct; o++) layers.push([cells << o, grid(cells << o)]);
+  const sm = (t) => t * t * (3 - 2 * t);
+  const cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+    let v = 0, amp = 1, tot = 0;
+    for (const [n, a] of layers){
+      const fx = x / S * n, fy = y / S * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = sm(fx - x0), ty = sm(fy - y0);
+      const A = a[(y0 % n) * n + x0 % n], B = a[(y0 % n) * n + (x0 + 1) % n], C = a[((y0 + 1) % n) * n + x0 % n], D = a[((y0 + 1) % n) * n + (x0 + 1) % n];
+      v += ((A * (1 - tx) + B * tx) * (1 - ty) + (C * (1 - tx) + D * tx) * ty) * amp; tot += amp; amp *= .5;
+    }
+    const [r, gg, b] = fn(v / tot, x, y); const i = (y * S + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return cv;
+}
+const texOf = (cv, rep, srgb) => { const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
+
+// drawn one canvas per idle slice (each well under 100 ms), so building them never blocks the page
+const JOBS = {
+  stoneCol: (S) => noiseCanvas(S, 6, 4, 31, (v) => { const k = .82 + v * .3 + (rnd() - .5) * .06; return [255 * k * .96, 255 * k * .93, 255 * k]; }),
+  stoneBump: (S) => noiseCanvas(S, 48, 2, 37, (v) => { const k = 128 + (v - .5) * 120 + (rnd() - .5) * 40; return [k, k, k]; }),
+  stoneRough: (S) => noiseCanvas(S >> 1, 10, 3, 41, (v) => { const k = 150 + (v - .5) * 110; return [k, k, k]; }),
+  brush: (S) => { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.fillStyle = 'rgb(92,92,92)'; g.fillRect(0, 0, S, S); setSeed(43);
+    for (let i = 0; i < S * 3; i++){ const k = 60 + rnd() * 80 | 0; g.fillStyle = `rgba(${k},${k},${k},.35)`; g.fillRect(rnd() * S, 0, .6 + rnd() * 1.2, S); } return c; },
+  patina: (S) => noiseCanvas(S >> 1, 5, 3, 47, (v) => { const k = .86 + v * .2, p = Math.max(0, .5 - v) * .25; return [255 * k * (1 - p * .4), 255 * k * (1 - p * .2), 255 * k * (1 - p * .25)]; }),
+  concCol: (S) => noiseCanvas(S >> 1, 8, 3, 53, (v) => { const k = .78 + v * .32 - (rnd() < .012 ? .35 : 0); return [255 * k, 255 * k * .97, 255 * k * .98]; }),
+  concBump: (S) => noiseCanvas(S >> 1, 64, 1, 59, (v) => { const k = 128 + (v - .5) * 90 - (rnd() < .015 ? 70 : 0); return [k, k, k]; }),
+  water: (S) => {
+    const W = S >> 2, hCv = noiseCanvas(W, 6, 3, 61, (v) => { const k = v * 255; return [k, k, k]; });
+    const hd = hCv.getContext('2d').getImageData(0, 0, W, W).data, nCv = document.createElement('canvas'); nCv.width = nCv.height = W;
+    const g = nCv.getContext('2d'), img = g.createImageData(W, W), d = img.data, h = (x, y) => hd[(((y + W) % W) * W + ((x + W) % W)) * 4] / 255;
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++){ const dx = (h(x + 1, y) - h(x - 1, y)) * 2.2, dy = (h(x, y + 1) - h(x, y - 1)) * 2.2, l = Math.hypot(dx, dy, 1), i = (y * W + x) * 4;
+      d[i] = (-dx / l * .5 + .5) * 255; d[i + 1] = (-dy / l * .5 + .5) * 255; d[i + 2] = (1 / l * .5 + .5) * 255; d[i + 3] = 255; }
+    g.putImageData(img, 0, 0); return nCv; }
+};
+const CV = {};
+// one build step: draw the next canvas that is not drawn yet
+export function materialStep(lite){ const k = Object.keys(JOBS).find(n => !CV[n]); if (k) CV[k] = JOBS[k](lite ? 256 : 512); }
+export const MATERIAL_STEPS = Object.keys(JOBS).length;
+let MAT = null;
+export function materialTextures(lite){
+  if (MAT) return MAT;
+  for (let i = 0; i < MATERIAL_STEPS; i++) materialStep(lite);
+  MAT = {
+    stone: { map: texOf(CV.stoneCol, 1, true), bump: texOf(CV.stoneBump, 1), rough: texOf(CV.stoneRough, 1) },
+    metal: { map: texOf(CV.patina, 1, true), rough: texOf(CV.brush, 1) },
+    concrete: { map: texOf(CV.concCol, 1, true), bump: texOf(CV.concBump, 1) },
+    water: texOf(CV.water, 1)
+  };
+  return MAT;
+}
+// a copy of a texture set with its own repeat (the canvases are shared)
+export function rep(t, x, y = x){ const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; }

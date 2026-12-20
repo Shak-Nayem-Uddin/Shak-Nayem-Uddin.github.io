@@ -309,6 +309,7 @@ export class Engine {
     }
     // the key light and its shadow follow the stage the camera is on
     const cx = 15 * ss(.43, .5, S) + 15 * ss(.62, .67, S) + 16 * ss(.83, .89, S);
+    this.key.intensity = 1.35 + .4 * ss(.41, .47, S);   // stages 03-05: a little more key light, for midtones on stone and metal
     if (cx !== this.keyX){ this.keyX = cx; this.key.position.set(-4 + cx, 10, 6); this.key.target.position.set(-1 + cx, 0, 0); this.key.target.updateMatrixWorld(); }
     if (this.T.shadow){
       const key = cx.toFixed(2) + k.dis.toFixed(4) + k.settle.toFixed(4) + U.hov.value.toFixed(3) + U.ptr.value.x.toFixed(2) + U.ptr.value.z.toFixed(2) + U.pick.value.toFixed(3);

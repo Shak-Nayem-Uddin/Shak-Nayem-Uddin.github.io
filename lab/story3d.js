@@ -14,6 +14,7 @@
 // Lab switches: ?tier=A|B|C|D forces a device tier, ?debug shows frame time and draw calls,
 // ?at=0.5 holds the story at one point, ?nowarm skips the warm-up. A plain hash works too (#tier-a-debug).
 import { Engine } from './engine/engine.js';
+import { materialStep, MATERIAL_STEPS } from './engine/textures.js';
 import { world } from './stages/world.js';
 import { archive } from './stages/archive.js';
 import { flow } from './stages/flow.js';
@@ -48,6 +49,8 @@ const plan = [
   [world, E => world.buildDust(E)],
   [world, E => world.buildShaft(E)],
   [core, E => core.buildCaustics(E)],
+  // the surface detail for stages 03-05 (stone, brushed bronze, concrete, water), one canvas per idle slice
+  ...Array.from({ length: MATERIAL_STEPS }, () => [null, E => materialStep(E.T.scale < .5)]),
   [people, E => people.build(E)],
   [execution, E => execution.build(E)],
   [impact, E => impact.build(E)],

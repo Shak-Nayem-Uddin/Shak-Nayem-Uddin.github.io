@@ -28,6 +28,19 @@ export const world = {
           .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\ndiffuseColor.a = mix(.8, 1., max(smoothstep(5.8, 7.8, abs(vWP.x)), smoothstep(3.3, 4.9, abs(vWP.z))));');
       };
     }
+    { const prev = topMat.onBeforeCompile;
+      topMat.onBeforeCompile = (sh, r) => {
+        if (prev) prev(sh, r);
+        sh.uniforms.uLift = E.floorLift || (E.floorLift = { value: 0 });
+        if (!sh.vertexShader.includes('varying vec3 vWP;')){
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;');
+        }
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1., 1.55, smoothstep(9., 13., vWP.x) * uLift);')
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= mix(1., .72, smoothstep(9., 13., vWP.x) * uLift);');
+      };
+    }
     const top = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), topMat);
     top.renderOrder = -5;   // the see-through floor is drawn before the light trails, never over them
     top.rotation.x = -Math.PI / 2; top.position.y = .0015; top.receiveShadow = !!T.shadow; S.add(top);
@@ -114,6 +127,7 @@ export const world = {
   },
 
   update(E, k){
+    if (E.floorLift) E.floorLift.value = ss(.41, .47, k.S);   // the floor beyond stage 02 lifts only once the story is there
     E.rimU.uReveal.value = k.rim;
     E.disc.position.set(-2.2, 4.2 - k.rim * 4.1, 0); E.disc.material.opacity = (1 - k.rim) * .95; E.disc.visible = k.rim < .999;
     E.disc.scale.setScalar(1.4 + k.rim * 7);

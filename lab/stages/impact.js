@@ -8,6 +8,8 @@
 import { THREE, ss, clamp } from '../engine/util.js';
 import { rnd, setSeed } from '../engine/util.js';
 import { makeThread } from '../engine/thread.js';
+import { materialTextures, rep } from '../engine/textures.js';
+import { Reflector } from '../vendor/Reflector.js';
 import { mergeGeometries as mergeRaw } from '../vendor/BufferGeometryUtils.js';
 const mergeGeometries = (list) => mergeRaw(list.some(g => !g.index) ? list.map(g => g.index ? g.toNonIndexed() : g) : list);
 
@@ -19,6 +21,30 @@ const POOL = 3.3, PLAT = 2.15, PAV = 1.75, COLH = 2.8, ROOF0 = .65, ROOF1 = 2.1,
 // the four channels: lane i of stage 04 feeds terrace 3 - i (so the paths never cross)
 export const terraceStart = (li) => { const [r0, r1, h] = LEVELS[li], r = (r0 + r1) / 2; return new THREE.Vector3(IC.x + Math.cos(A1) * r, h + .012, IC.z - Math.sin(A1) * r); };
 
+// the pool's water: the mirror image, shifted by two layers of slow ripples, a little darker than the world
+const WATER = {
+  name: 'PoolWater',
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, tNormal: { value: null }, uTime: { value: 0 } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vU2;
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    void main(){ vUv = textureMatrix * vec4(position, 1.); vU2 = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform sampler2D tNormal; uniform float uTime; varying vec4 vUv; varying vec2 vU2;
+    #include <logdepthbuf_pars_fragment>
+    void main(){
+    #include <logdepthbuf_fragment>
+      vec2 q = vU2 * 4.;
+      vec2 d = (texture2D(tNormal, q + vec2(uTime * .012, uTime * .008)).xy + texture2D(tNormal, q * 1.7 - vec2(uTime * .009, -uTime * .011)).xy) - 1.;
+      vec4 p = vUv; p.xy += d * .04 * p.w;
+      vec3 refl = texture2DProj(tDiffuse, p).rgb;
+      float edge = smoothstep(.5, .44, length(vU2 - .5));
+      gl_FragColor = vec4(refl * color * (.55 + .2 * edge) + vec3(.01, .007, .009), 1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }`
+};
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const month = (ym) => { const [y, m] = String(ym || '').split('-'); const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]; return M ? M + ' ' + y : ''; };
 // a turned column: base, slightly tapering shaft, capital (height 1, scaled per use)
@@ -32,10 +58,14 @@ export const impact = {
   build(E){
     const S = E.scene, T = E.T, U = E.U, P = E.prog, lite = T.scale < .5;
     setSeed(71);
-    const stone = new THREE.MeshStandardMaterial({ color: 0x3a2630, metalness: .25, roughness: .62, envMapIntensity: 1.1 });
-    const stoneLight = new THREE.MeshStandardMaterial({ color: 0x5a4249, metalness: .2, roughness: .7, envMapIntensity: 1 });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xc98d72, metalness: .8, roughness: .3, envMapIntensity: 1.7 });
-    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x8f5f4e, metalness: .85, roughness: .36, envMapIntensity: 1.5 });
+    // materials with real surface detail: honed stone (mottling, grain, worn spots), brushed bronze with patina
+    const MT = materialTextures(lite);
+    const stoneSet = (k) => ({ map: rep(MT.stone.map, k), bumpMap: rep(MT.stone.bump, k), roughnessMap: rep(MT.stone.rough, k) });
+    const stone = new THREE.MeshStandardMaterial({ color: 0x6a5560, metalness: .06, roughness: .95, bumpScale: 1.4, envMapIntensity: 1.5, ...stoneSet(.35) });
+    const stoneLight = new THREE.MeshStandardMaterial({ color: 0x8c737b, metalness: .05, roughness: .9, bumpScale: 1.2, envMapIntensity: 1.4, ...stoneSet(1.6) });
+    const brushed = (k) => ({ map: rep(MT.metal.map, 1, k), roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .92, roughness: .55, envMapIntensity: 1.9, ...brushed(2) });
+    const bronzeDark = new THREE.MeshStandardMaterial({ color: 0x9a6552, metalness: .9, roughness: .62, envMapIntensity: 1.6, ...brushed(1) });
 
     // terraces: annular sectors stepping up and back, with bronze nosings; a paved approach from the front
     const ter = [], nos = [], pave = [];
@@ -57,8 +87,20 @@ export const impact = {
     S.add(new THREE.Mesh(mergeGeometries(pave), stoneLight));
 
     // the pool (dark water) and the pavilion's stone platform, with bronze rims
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(POOL, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x08050a, metalness: .9, roughness: .14, envMapIntensity: 1.2 }));
-    pool.position.set(IC.x, .02, IC.z); S.add(pool);
+    // the pool: on capable machines a true mirror of the pavilion, terraces and light, broken by slow ripples;
+    // elsewhere dark water with a moving ripple normal map
+    E.poolNorm = rep(MT.water, 3);
+    let pool;
+    if (T.mirror){
+      const w = Math.min(1600, innerWidth * Math.min(devicePixelRatio, T.dpr) * .5);
+      pool = new Reflector(new THREE.CircleGeometry(POOL, 120), { textureWidth: w, textureHeight: w * innerHeight / innerWidth, color: 0x8a7a82, shader: WATER, multisample: 0 });
+      pool.material.uniforms.tNormal.value = E.poolNorm; pool.material.uniforms.uTime = U.time;
+      pool.rotation.x = -Math.PI / 2; pool.position.set(IC.x, .02, IC.z);
+    } else {
+      pool = new THREE.Mesh(new THREE.CircleGeometry(POOL, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0a070b, metalness: .9, roughness: .12, envMapIntensity: 1.4, normalMap: E.poolNorm, normalScale: new THREE.Vector2(.35, .35) }));
+      pool.position.set(IC.x, .02, IC.z);
+    }
+    S.add(pool);
     nos.push(new THREE.TorusGeometry(POOL, .024, 8, 180).rotateX(Math.PI / 2).translate(IC.x, .03, IC.z), new THREE.TorusGeometry(PLAT, .022, 8, 140).rotateX(Math.PI / 2).translate(IC.x, .16, IC.z));
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(PLAT, PLAT + .06, .16, 96).translate(IC.x, .08, IC.z), stoneLight); plat.receiveShadow = plat.castShadow = !!T.shadow; S.add(plat);
     S.add(new THREE.Mesh(mergeGeometries(nos), bronze));
@@ -186,6 +228,7 @@ export const impact = {
 
   update(E, k, dt){
     const S = k.S, t = E.U.time.value, B = E.T.bloom ? 1.6 : 1.15;
+    if (E.poolNorm) E.poolNorm.offset.set(t * .006, t * .004);
     // the light arrives: each terrace's channel draws along it (staggered), lighting the lanterns it passes
     const prog = [0, 1, 2, 3].map(li => ss(.875 + (3 - li) * .008, .925 + (3 - li) * .008, S));
     const U = E.chanU;

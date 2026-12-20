@@ -8,6 +8,7 @@
 import { THREE, ss, clamp } from '../engine/util.js';
 import { rnd, setSeed } from '../engine/util.js';
 import { makeThread } from '../engine/thread.js';
+import { materialTextures, rep } from '../engine/textures.js';
 import { mergeGeometries as mergeRaw } from '../vendor/BufferGeometryUtils.js';
 const mergeGeometries = (list) => mergeRaw(list.some(g => !g.index) ? list.map(g => g.index ? g.toNonIndexed() : g) : list);
 
@@ -53,7 +54,8 @@ export const people = {
 
     // the plaza: polished dark stone with bronze inlays: an outer ring, the ring of the inner stations,
     // and an inlaid walk from the centre to every station (the paths the exchanges follow)
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(6.6, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1d1118, metalness: .45, roughness: .4, envMapIntensity: .9 }));
+    const MT = materialTextures(lite);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6.6, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x30222a, metalness: .35, roughness: .42, bumpScale: .25, envMapIntensity: 1.3, map: rep(MT.stone.map, 5), bumpMap: rep(MT.stone.bump, 5), roughnessMap: rep(MT.stone.rough, 5) }));
     disc.position.set(PC.x, .004, PC.z); disc.receiveShadow = !!T.shadow; S.add(disc);
     const rose = new THREE.MeshStandardMaterial({ color: 0xd9a08a, metalness: 1, roughness: .24, envMapIntensity: 1.4 });
     const inlay = [[6.6, .02], [3.1, .012], [1.05, .012], [4.9, .008]].map(([r, w]) => new THREE.TorusGeometry(r, w, 4, 180).rotateX(Math.PI / 2).translate(PC.x, .008, PC.z));
@@ -79,9 +81,9 @@ export const people = {
         spots.push([X, Z, h * (.97 + rnd() * .06), ri]);
       }
     });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0xc98d72, metalness: .78, roughness: .3, envMapIntensity: 1.7 });
-    const glassM = new THREE.MeshStandardMaterial({ color: 0x3e2432, metalness: .35, roughness: .08, envMapIntensity: 2.4, emissive: 0x1e0a16 });
-    const stone = new THREE.MeshStandardMaterial({ color: 0x4a343c, metalness: .2, roughness: .66, envMapIntensity: 1 });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xd99a7e, metalness: .9, roughness: .55, envMapIntensity: 1.9, map: rep(MT.metal.map, 1, 2), roughnessMap: rep(MT.metal.rough, 1, 1) });
+    const glassM = new THREE.MeshPhysicalMaterial({ color: 0x3e2432, metalness: .2, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, emissive: 0x1e0a16 });
+    const stone = new THREE.MeshStandardMaterial({ color: 0x7a6470, metalness: .06, roughness: .95, bumpScale: 1.2, envMapIntensity: 1.4, map: rep(MT.stone.map, 1.5), bumpMap: rep(MT.stone.bump, 1.5), roughnessMap: rep(MT.stone.rough, 1.5) });
     const colG = new THREE.LatheGeometry(columnProfile(1, .055), 14);
     const nG = spots.filter(sp => sp[3] === 1).length, nB = spots.length - nG;
     const imB = new THREE.InstancedMesh(colG, bronze, nB), imG = new THREE.InstancedMesh(colG, glassM, nG);
