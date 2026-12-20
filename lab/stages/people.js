@@ -32,7 +32,7 @@ const ORDER = [4, 8, 2, 10, 6, 1, 9, 3, 7, 5];
 // station light (the line inside the glass core, its cap and the ring at its collar): brightness per station
 const HUB_VS = `attribute float aK; varying float vK; varying float vD; void main(){ vK = aK; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const HUB_FS = `uniform float uG[11]; uniform float uOn, uBoost; varying float vK; varying float vD;
-  void main(){ float g = uG[int(vK + .5)]; float a = (.28 + g * 1.5) * uOn * exp(-pow(.032 * vD, 2.)); gl_FragColor = vec4(vec3(1., .8, .88) * a * uBoost, 1.); }`;
+  void main(){ float g = uG[int(vK + .5)]; float a = (.3 + g * .75) * uOn * exp(-pow(.032 * vD, 2.)); gl_FragColor = vec4(vec3(1., .8, .88) * a * uBoost, 1.); }`;
 
 function columnProfile(h, r){
   const p = [[0, 0], [r * 2, 0], [r * 2, h * .045], [r * 1.35, h * .065], [r * 1.08, h * .09], [r, h * .5], [r * .93, h * .9], [r * 1.5, h * .935], [r * 1.75, h * .965], [r * 1.75, h], [0, h]];
@@ -143,7 +143,7 @@ export const people = {
       const a = new THREE.Vector3(cc.x + R * .95, y0, z0), bb = new THREE.Vector3(C0.x - .05, C0.y - .25 + (i - 2.5) * .04, C0.z + (i - 2.5) * .03);
       curves.push({ curve: new THREE.CubicBezierCurve3(a, new THREE.Vector3(cc.x + 4, y0 + .4, z0 * 4), new THREE.Vector3(C0.x - 5, C0.y + 1.4, z0 * 3), bb), k: 16 + i, r: .009 });
     }
-    const th = makeThread(E, curves, { radius: .014, base: .13, width: .045, color: 0xf2bcd6, segments: 80 });
+    const th = makeThread(E, curves, { radius: .014, base: .085, width: .045, color: 0xf2bcd6, segments: 80 });
     E.bridgeU = th.U;
     E.bridges = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.bridges.renderOrder = 6; S.add(E.bridges);
     E.ev = { n: -1 };

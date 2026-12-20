@@ -17,7 +17,7 @@ export const XC = 30;                 // the decks' centre
 const X0 = 23.2, X1 = 36.4, L = X1 - X0;
 const LANES = [
   { name: 'Procurement', text: 'RFQ, comparative statement, purchase order and delivery, written down in one SOP. Each package stops at the four checkpoints.', z: 2.5, y: .42, end: X1 - 1.25, cyc: 6.2, n: 2 },
-  { name: 'Building works', text: 'The operations side of a seven-storey mosque and an eleven-storey academic building. Engineers and contractors lead the technical work.', z: .85, y: .95, end: X1 - 2.35, cyc: 7.0, n: 3 },
+  { name: 'Building works', text: 'The operations side of a seven-storey mosque and an eleven-storey academic building. Engineers and contractors lead the technical work.', z: .85, y: .95, end: X1 - 3.1, cyc: 7.0, n: 3 },
   { name: 'Residential project', text: 'Sales managed for the Trust\'s 90-unit residential project: 70 units recorded as sold.', z: -.85, y: 1.48, end: X1 - 2.45, cyc: 6.4, n: 2 },
   { name: 'Fundraising', text: 'Fundraising coordinated across 32 campaigns, one marker for each.', z: -2.5, y: 2.0, end: X1 - .45, cyc: 5.6, n: 3 }
 ];
@@ -64,15 +64,27 @@ export const execution = {
     [[0, 0, 0], [.42, 0, .12], [.2, .17, .05]].forEach(([dx, dy, dz]) => dock.push(new RoundedBoxGeometry(.38, .16, .3, 2, .03).translate(X1 - .7 + dx, l0.y + .11 + dy, l0.z - .1 + dz)));
     // building works: two partial structural assemblies, seven and eleven floors (slabs, columns, the top one unfinished)
     const slabs = [], cols = [];
-    [[7, X1 - 1.6], [11, X1 - .62]].forEach(([n, x]) => {
-      const l = LANES[1], z = l.z, y0 = l.y + .03;
-      for (let f = 1; f <= n; f++){ const part = f === n ? .55 : 1; slabs.push(new THREE.BoxGeometry(.62 * part, .07, .5).translate(x - .31 * (1 - part), y0 + f * .2, z)); }
-      [[-.27, -.21], [.27, -.21], [-.27, .21], [.27, .21]].forEach(([a, c], j) => { const top = n * .2; cols.push(new THREE.CylinderGeometry(.025, .025, top, 8).translate(x + a, y0 + top / 2, z + c)); });
+    const FL = .24;   // storey height
+    E.asm = [[7, X1 - 2.55], [11, X1 - 1.3]];
+    E.asm.forEach(([n, x]) => {
+      const l = LANES[1], z = l.z, y0 = l.y + .03, W = .66, D = .5;
+      for (let f = 1; f <= n; f++){
+        const part = f === n ? .5 : 1, w = W * part, cx = x - W / 2 * (1 - part);
+        slabs.push(new THREE.BoxGeometry(w, .055, D).translate(cx, y0 + f * FL, z));
+        // bronze edge on the slab's front and back, and the perimeter beams below it
+        metal.push(new THREE.BoxGeometry(w, .022, .012).translate(cx, y0 + f * FL, z + D / 2 + .004), new THREE.BoxGeometry(w, .022, .012).translate(cx, y0 + f * FL, z - D / 2 - .004));
+        metal.push(new THREE.BoxGeometry(w, .03, .03).translate(cx, y0 + f * FL - .045, z + D / 2 - .03), new THREE.BoxGeometry(w, .03, .03).translate(cx, y0 + f * FL - .045, z - D / 2 + .03));
+        if (part === 1) [-1, 1].forEach(sd => metal.push(new THREE.BoxGeometry(.03, .03, D - .06).translate(x + sd * (W / 2 - .03), y0 + f * FL - .045, z)));
+      }
+      [[-W / 2 + .03, -D / 2 + .03], [W / 2 - .03, -D / 2 + .03], [-W / 2 + .03, D / 2 - .03], [W / 2 - .03, D / 2 - .03], [0, -D / 2 + .03], [0, D / 2 - .03]].forEach(([a, c], j) => {
+        const top = (j === 1 || j === 3 ? n - 1 : n) * FL;
+        cols.push(new THREE.BoxGeometry(.045, top, .045).translate(x + a, y0 + top / 2, z + c));
+      });
     });
     S.add(Object.assign(new THREE.Mesh(mergeGeometries(slabs), concrete), { castShadow: !!T.shadow, receiveShadow: !!T.shadow }));
     metal.push(...cols);
     // the edge of the unfinished floor glows when work arrives
-    E.workEdge = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, .5).translate(X1 - .62 - .31 + .62 * .55, LANES[1].y + .03 + 11 * .2 + .04, LANES[1].z), new THREE.MeshBasicMaterial({ color: 0xffc8b0 }));
+    { const [n, x] = E.asm[1], W = .66; E.workEdge = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, .5).translate(x - W / 2 + W * .5, LANES[1].y + .03 + n * FL + .04, LANES[1].z), new THREE.MeshBasicMaterial({ color: 0xffc8b0 })); }
     S.add(E.workEdge);
 
     const deckM = new THREE.Mesh(mergeGeometries([...decks, ...posts]), deckMat);
@@ -124,7 +136,7 @@ export const execution = {
         new THREE.Vector3(PC.x + .7, .014, (li - 1.5) * .07), new THREE.Vector3(PC.x + 3.4, .014, (li - 1.5) * .12), new THREE.Vector3(PC.x + 6.0, .014, l.z * .45),
         new THREE.Vector3(X0 - 1.4, .014, l.z * .95), new THREE.Vector3(X0 - .35, l.y * .6, l.z), new THREE.Vector3(X0 + .05, l.y + .036, l.z)], false, 'centripetal') });
     });
-    const th = makeThread(E, curves, { radius: .016, base: .16, width: .04, color: 0xf2bcd6, segments: 160 });
+    const th = makeThread(E, curves, { radius: .016, base: .11, width: .04, color: 0xf2bcd6, segments: 160 });
     E.netU = th.U;
     E.net = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.net.renderOrder = 6; S.add(E.net);
     E.laneHi = -1; E.hov4 = [0, 0, 0, 0];

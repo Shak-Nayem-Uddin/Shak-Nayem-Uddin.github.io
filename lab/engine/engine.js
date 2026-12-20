@@ -165,8 +165,8 @@ export class Engine {
     // gathers, then a crane up as it rises (05)
     this.camKeys2 = [SPLIT, .46, .52, .60, .66, .74, .82, .88, .94, .975, 1];
     this.fovKeys2 = [31, 36, 36, 37, 38, 36, 38, 36, 34, 36, 38];
-    this.camPos2 = new THREE.CatmullRomCurve3([P(8.2, 3.4, 7.6), P(11.4, 4.3, 11.6), P(12.6, 4.6, 10.9), P(18.0, 5.4, 11.4), P(24.6, 6.4, 10.2), P(28.6, 5.4, 9.4), P(34.4, 5.8, 10.4), P(41.0, 3.2, 12.0), P(46.0, 2.7, 9.8), P(46.0, 3.0, 11.0), P(46.0, 7.0, 18.0)], false, 'centripetal');
-    this.camLook2 = new THREE.CatmullRomCurve3([P(2.5, 1.75, 0), P(15.2, 1.0, 0), P(15.6, 1.05, 0), P(16.4, .8, 0), P(31.6, .6, 0), P(33.4, .85, 0), P(36.6, 1.0, 0), P(46.0, 1.2, 0), P(46.0, 2.0, 0), P(46.0, 2.6, 0), P(46.0, 4.0, 0)], false, 'centripetal');
+    this.camPos2 = new THREE.CatmullRomCurve3([P(8.2, 3.4, 7.6), P(11.4, 4.3, 11.6), P(12.6, 4.6, 10.9), P(18.0, 5.4, 11.4), P(24.6, 6.4, 10.2), P(28.6, 5.4, 9.4), P(34.4, 5.8, 10.4), P(41.0, 3.2, 12.0), P(46.0, 2.7, 9.8), P(46.0, 3.0, 11.0), P(46.0, 5.3, 15.6)], false, 'centripetal');
+    this.camLook2 = new THREE.CatmullRomCurve3([P(2.5, 1.75, 0), P(15.2, 1.0, 0), P(15.6, 1.05, 0), P(16.4, .8, 0), P(31.6, .6, 0), P(33.4, .85, 0), P(36.6, 1.0, 0), P(46.0, 1.2, 0), P(46.0, 2.0, 0), P(46.0, 2.6, 0), P(46.0, 3.1, 0)], false, 'centripetal');
   }
   camAt(S){
     if (S > SPLIT){
@@ -335,7 +335,10 @@ export class Engine {
     const fv = this.fovNow + (this.portrait ? 12 : 0);
     if (Math.abs(cam.fov - fv) > .01){ cam.fov = fv; cam.updateProjectionMatrix(); }
     cam.position.copy(pos);
-    if (this.portrait){ const px = 1.4 * ss(.4, .75, s) * (1 - ss(SPLIT, .46, S)) + 1.2 * ss(.43, .5, S) * (1 - ss(.6, .66, S)); look.x += px; cam.position.x += px; cam.position.sub(look).multiplyScalar(1.3).add(look); }
+    if (this.portrait){ const px = 1.4 * ss(.4, .75, s) * (1 - ss(SPLIT, .46, S)) + 1.2 * ss(.43, .5, S) * (1 - ss(.6, .66, S)); look.x += px; cam.position.x += px;
+      // on phones the climax comes closer and looks a little higher, so the pavilion and the rising light share the frame
+      const up = ss(.88, .95, S); look.y += 1.6 * up; cam.position.y += .4 * up;
+      cam.position.sub(look).multiplyScalar(1.3 - .12 * up).add(look); }
     if (this.shiftX || this.shiftY){
       const fwd = this.v1 || (this.v1 = new THREE.Vector3()), right = this.v2 || (this.v2 = new THREE.Vector3()), up = this.v3 || (this.v3 = new THREE.Vector3());
       fwd.subVectors(look, cam.position); const dist = fwd.length(); fwd.normalize();

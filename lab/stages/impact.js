@@ -59,7 +59,7 @@ export const impact = {
     // the pool (dark water) and the pavilion's stone platform, with bronze rims
     const pool = new THREE.Mesh(new THREE.CircleGeometry(POOL, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x08050a, metalness: .9, roughness: .14, envMapIntensity: 1.2 }));
     pool.position.set(IC.x, .02, IC.z); S.add(pool);
-    nos.push(new THREE.TorusGeometry(POOL, .03, 8, 180).rotateX(Math.PI / 2).translate(IC.x, .03, IC.z), new THREE.TorusGeometry(PLAT, .022, 8, 140).rotateX(Math.PI / 2).translate(IC.x, .16, IC.z));
+    nos.push(new THREE.TorusGeometry(POOL, .024, 8, 180).rotateX(Math.PI / 2).translate(IC.x, .03, IC.z), new THREE.TorusGeometry(PLAT, .022, 8, 140).rotateX(Math.PI / 2).translate(IC.x, .16, IC.z));
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(PLAT, PLAT + .06, .16, 96).translate(IC.x, .08, IC.z), stoneLight); plat.receiveShadow = plat.castShadow = !!T.shadow; S.add(plat);
     S.add(new THREE.Mesh(mergeGeometries(nos), bronze));
 
@@ -103,9 +103,9 @@ export const impact = {
       }
     });
     const N = Math.max(1, total);
-    const foot = mergeGeometries([new THREE.CylinderGeometry(.055, .065, .022, 12).translate(0, .011, 0), new THREE.CylinderGeometry(.009, .009, .11, 6).translate(0, .075, 0), new THREE.CylinderGeometry(.05, .04, .014, 12).translate(0, .132, 0)]);
+    const foot = mergeGeometries([new THREE.CylinderGeometry(.06, .072, .026, 16).translate(0, .013, 0), new THREE.CylinderGeometry(.045, .06, .012, 16).translate(0, .032, 0), new THREE.CylinderGeometry(.01, .01, .1, 8).translate(0, .085, 0), new THREE.CylinderGeometry(.045, .032, .02, 16).translate(0, .14, 0)]);
     E.lantFoot = new THREE.InstancedMesh(foot, bronze, N);
-    E.lantHead = new THREE.InstancedMesh(new THREE.CylinderGeometry(.042, .046, .1, 12).translate(0, .185, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), N);
+    E.lantHead = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 16, 12).scale(1, 1.25, 1).translate(0, .2, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), N);
     E.lantPool = new THREE.InstancedMesh(new THREE.PlaneGeometry(.8, .8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: E.blob2 || (E.blob2 = E.glowTex()), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff }), N);
     E.lantPos.forEach(([x, y, z], i) => {
       m4.makeTranslation(x, y, z); E.lantFoot.setMatrixAt(i, m4); E.lantHead.setMatrixAt(i, m4);
@@ -128,7 +128,7 @@ export const impact = {
         new THREE.Vector3(X1 + .02, y - .06, z), new THREE.Vector3(X1 + .55, y * .3, z), new THREE.Vector3(X1 + 1.3, .014, z * .85 + ts.z * .15),
         new THREE.Vector3(ts.x - 1.6, .014, ts.z + .2), new THREE.Vector3(ts.x - .45, ts.y * .7, ts.z + .05), ts], false, 'centripetal') });
     });
-    const th = makeThread(E, chans, { radius: .014, base: .22, width: .03, color: 0xffcbb4, segments: 200 });
+    const th = makeThread(E, chans, { radius: .014, base: .16, width: .03, color: 0xffcbb4, segments: 200 });
     E.chanU = th.U;
     E.chan = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.chan.renderOrder = 6; S.add(E.chan);
 
@@ -141,7 +141,7 @@ export const impact = {
         void main(){
           float r = length(vP);
           float edge = smoothstep(${POOL.toFixed(2)}, ${(POOL - .25).toFixed(2)}, r) * smoothstep(${PLAT.toFixed(2)}, ${(PLAT + .25).toFixed(2)}, r);
-          float rings = pow(.5 + .5 * sin(r * 6.5 - uTime * .55), 10.) * .05;
+          float rings = pow(.5 + .5 * sin(r * 6.5 - uTime * .55), 10.) * .038;
           float rc = mix(${POOL.toFixed(2)}, ${PLAT.toFixed(2)}, uConv), conv = exp(-pow((r - rc) / .09, 2.)) * step(.001, uConv) * step(uConv, .999) * 1.4;
           float wob = .1 + .05 * sin(vP.y * 2.6 + uTime * .9);
           float streak = exp(-pow((vP.x + .04 * sin(vP.y * 5. + uTime * 1.3)) / wob, 2.)) * smoothstep(-${PLAT.toFixed(2)}, -${POOL.toFixed(2)}, vP.y) * uBeam * .55;
@@ -213,7 +213,7 @@ export const impact = {
       const wave = 1 + .045 * Math.sin(t * .8 - u * 7 - li * .9) + (E.hov5 || 0) * .2;
       col.set(0xffa585).multiplyScalar(B * .8 * wave * (1 + lift)).lerp(dark, 1 - on);
       head.setColorAt(i, col);
-      pool.setColorAt(i, col.set(0xff9f86).multiplyScalar(on * .55 * wave * (1 + lift)));
+      pool.setColorAt(i, col.set(0xff9f86).multiplyScalar(on * .36 * wave * (1 + lift)));
     });
     if (head.instanceColor) head.instanceColor.needsUpdate = true; if (pool.instanceColor) pool.instanceColor.needsUpdate = true;
     // then the light gathers across the water to the pavilion, and rises
