@@ -377,19 +377,23 @@ const FIG = {
   // projects page: the case studies as framed plates standing along one rail, each with its document in front
   workbench(S, n){
     n = Math.max(1, Math.min(7, n || 5));
+    const sel = Math.floor((n - 1) / 2);
     for (let i = 0; i < n; i++){
-      const t = n === 1 ? 0 : i / (n - 1) - .5, x = t * 3, z = -Math.abs(t) * .7 + .1, mid = Math.abs(t) < .01 || (n % 2 === 0 && Math.abs(t) < .5 / (n - 1) + .01);
-      const w = .5, h = .62, y0 = -.6;
-      poly(S, [[x - w / 2, y0, z], [x + w / 2, y0, z], [x + w / 2, y0 + h, z - .1], [x - w / 2, y0 + h, z - .1], [x - w / 2, y0, z]], N * (mid ? .05 : .035), mid ? WORD : MAIN, .003);
-      for (let j = 0; j < N * .008; j++){ const u = (rnd() - .5) * w * .86, v = rnd() * h * .86 + h * .07; put(S, x + u, y0 + v, z - .1 * v / h, TRACE); }
-      poly(S, [[x - .2, y0 - .04, z + .28], [x + .2, y0 - .04, z + .28], [x + .2, y0 - .04, z + .52], [x - .2, y0 - .04, z + .52], [x - .2, y0 - .04, z + .28]], N * .012, SEC, .002);
-      for (let r = 0; r < 3; r++) line(S, [x - .14, y0 - .035, z + .33 + r * .06], [x + .12, y0 - .035, z + .33 + r * .06], N * .002, SEC, .002);
-      ball(S, [x, -.72, z + .62], .03, N * .003, MAIN);
+      const t = n === 1 ? 0 : i / (n - 1) - .5, x = t * 3, z = -Math.abs(t) * .7 + .1, on = i === sel;
+      const w = .52, h = .66, y0 = -.6, lean = .1 + Math.abs(t) * .08, ry = -t * .5, c = Math.cos(ry), sn = Math.sin(ry);
+      const Q = (u, v, o = 0) => [x + u * c + o * sn, y0 + v, z - lean * v / h - u * sn + o * c];
+      poly(S, [Q(-w / 2, 0), Q(w / 2, 0), Q(w / 2, h), Q(-w / 2, h), Q(-w / 2, 0)], N * (on ? .045 : .028), on ? SEC : MAIN, .003);
+      // the dossier sheet inside the frame: a title block, then lines of the case, about four fifths of the frame
+      const sw = w * .84, sh = h * .86, sy = h * .07;
+      poly(S, [Q(-sw / 2, sy, .01), Q(sw / 2, sy, .01), Q(sw / 2, sy + sh, .01), Q(-sw / 2, sy + sh, .01), Q(-sw / 2, sy, .01)], N * (on ? .02 : .016), on ? WORD : SEC, .002);
+      for (let j = 0; j < N * (on ? .006 : .004); j++) put(S, ...Q(-sw * .4 + rnd() * sw * .5, sy + sh * .82 + rnd() * sh * .1, .012), on ? WORD : SEC);
+      for (let r = 0; r < 6; r++){ const v = sy + sh * (.66 - r * .1); line(S, Q(-sw * .4, v, .012), Q(r % 3 === 2 ? 0 : sw * .4, v, .012), N * (on ? .004 : .003), on ? WORD : SEC, .002); }
+      ball(S, [x, -.72, z + .32], on ? .045 : .03, N * (on ? .006 : .003), on ? WORD : MAIN);
     }
-    const rail = []; for (let i = 0; i <= 20; i++){ const t = i / 20 - .5; rail.push([t * 3.2, -.72, -Math.abs(t) * .7 + .72]); }
-    poly(S, rail, N * .03, SEC, .003);
+    const rail = []; for (let i = 0; i <= 20; i++){ const t = i / 20 - .5; rail.push([t * 3.2, -.72, -Math.abs(t) * .7 + .42]); }
+    poly(S, rail, N * .035, SEC, .003);
     text(S, n + (n === 1 ? ' case study' : ' case studies'), 0, WORD_Y - .02, EM, N * .19);
-    traces(S, N * .015);
+    traces(S, N * .012);
   },
   // achievements: the record as an archive, one drawer for each year with one card for each entry in it,
   // the latest year drawn out and brightest
@@ -404,33 +408,39 @@ const FIG = {
       if (last) for (let k = 0; k < c; k++){ const z = .45 + (k / Math.max(1, c - 1)) * .38; line(S, [x - dw * .38, -.34, z], [x + dw * .38, -.34, z], N * .0012, WORD, .002); line(S, [x - dw * .38, -.34, z], [x - dw * .38, -.18, z], N * .0006, WORD, .002); }
       else { const hh = Math.min(.36, .06 + .3 * c / Y.peak); for (let k = 0; k < Math.min(c, 12); k++) line(S, [x - dw * .32 + k * dw * .64 / 12, -.25, 0], [x - dw * .32 + k * dw * .64 / 12, -.25 + hh, 0], N * .0015, MAIN, .002); }
       ball(S, [x, -.5, .43 + out], .018, N * .0015, MAIN);
-      text(S, "'" + String(y).slice(2), x, -.86, .085, N * .012);
+      line(S, [x, -.75, .42], [x, y % 5 === 0 ? -.82 : -.79, .42], N * .002, MAIN, .002);
+      text(S, "'" + String(y).slice(2), x, -.98, .11, N * .014);
     });
-    text(S, total + ' entries', 0, WORD_Y - .12, EM, N * .17);
+    text(S, total + ' entries', 0, WORD_Y - .2, EM, N * .17);
     traces(S, N * .015);
   },
   // profile: an open folio, an empty frame where the portrait sits on the page, and four chapter tabs
   folio(S, chapters){
-    const L = [-1.65, -.15], R2 = [1.65, -.15];
-    poly(S, [[-1.65, -.62, .5], [0, -.6, .55], [1.65, -.62, .5], [1.65, -.62, -.6], [0, -.6, -.6], [-1.65, -.62, -.6], [-1.65, -.62, .5]], N * .06, MAIN, .004);
-    line(S, [0, -.6, .55], [0, -.6, -.6], N * .01, SEC, .003);
-    // left: the frame of the portrait, upright, glass-like fill and nothing drawn inside
-    const fx = -.82; poly(S, [[fx - .4, -.6, -.2], [fx + .4, -.6, -.2], [fx + .4, .38, -.32], [fx - .4, .38, -.32], [fx - .4, -.6, -.2]], N * .05, MAIN, .004);
-    for (let i = 0; i < N * .02; i++){ const u = (rnd() - .5) * .72, v = rnd(); put(S, fx + u, -.56 + v * .9, -.21 - v * .11, TRACE); }
-    // right: four chapters as stacked sheets, each tab carrying its name
+    // the folio stands open on the desk, both pages raised toward the reader like the drafting board
+    const tl = .95, ct = Math.cos(tl), st2 = Math.sin(tl), B = (u, v, o = 0) => [u, -.62 + (v + .55) * st2 + o * ct, -(v + .55) * ct + o * st2 + .2];
+    poly(S, [B(-1.6, -.55), B(1.6, -.55), B(1.6, .55), B(-1.6, .55), B(-1.6, -.55)], N * .06, MAIN, .004);
+    line(S, B(0, -.55, .01), B(0, .55, .01), N * .012, SEC, .003);
+    for (let i = 0; i < N * .012; i++) put(S, ...B((rnd() - .5) * 3.2, (rnd() - .5) * 1.1), TRACE);
+    // left page: a name block and the lines of the profile
+    for (let j = 0; j < N * .02; j++) put(S, ...B(-1.35 + rnd() * .75, .3 + rnd() * .1, .01), WORD);
+    line(S, B(-1.35, .18, .01), B(-.25, .18, .01), N * .006, SEC, .002);
+    for (let r = 0; r < 6; r++) line(S, B(-1.35, .05 - r * .1, .01), B(r % 3 === 2 ? -.75 : -.25, .05 - r * .1, .01), N * .005, SEC, .002);
+    // right page: four chapters as sheets, each tab standing above the page edge
     (chapters || []).slice(0, 4).forEach((c, i) => {
-      const y = -.58 + i * .05, z = .3 - i * .22, tx = .3 + i * .28;
-      poly(S, [[.15, y, z], [1.5, y, z], [1.5, y, z - .5], [.15, y, z - .5], [.15, y, z]], N * .018, i === 0 ? WORD : SEC, .003);
-      poly(S, [[tx, y, z], [tx, y + .12, z + .02], [tx + .3, y + .12, z + .02], [tx + .3, y, z]], N * .006, MAIN, .002);
+      const o = .015 + i * .012, y1 = .42 - i * .1, tx = .2 + i * .34;
+      poly(S, [B(.15, -.48, o), B(1.45, -.48, o), B(1.45, y1, o), B(.15, y1, o), B(.15, -.48, o)], N * .016, i === 0 ? WORD : SEC, .003);
+      poly(S, [B(tx, y1, o), B(tx, y1 + .1, o), B(tx + .28, y1 + .1, o), B(tx + .28, y1, o)], N * .006, MAIN, .002);
     });
+    poly(S, [B(-.02, .55, .02), B(.05, -.2, .02), B(.02, -.7, .02)], N * .01, WORD, .003);
     text(S, (chapters || []).join('  ·  '), 0, WORD_Y - .02, .13, N * .19);
-    traces(S, N * .015);
+    traces(S, N * .012);
   },
   // contact: the card, a quiet beacon of light, and a thin line out to each way of reaching me
   beacon(S, dests){
     const bx = -.15;
     ring(S, [bx, -.72, 0], .2, .12, N * .015, MAIN); ring(S, [bx, -.72, 0], .1, .06, N * .008, SEC);
-    line(S, [bx, -.72, 0], [bx, .72, 0], N * .05, WORD, .004);
+    [-.025, .025].forEach((d) => line(S, [bx + d, -.72, 0], [bx + d * .4, .72, 0], N * .04, WORD, .005));
+    ring(S, [bx, .1, 0], .06, .04, N * .004, SEC); ring(S, [bx, -.3, 0], .08, .05, N * .004, SEC);
     for (let i = 0; i < N * .03; i++){ const v = Math.pow(rnd(), .7); put(S, bx + (rnd() - .5) * .08 * (1 - v), -.72 + v * 1.44, (rnd() - .5) * .08 * (1 - v), SEC); }
     ball(S, [bx, .74, 0], .05, N * .01, WORD);
     // the card at the foot of the beacon
@@ -440,7 +450,7 @@ const FIG = {
     (dests || []).slice(0, 3).forEach((d, i) => {
       const p2 = [.85, .45 - i * .42, -.1 + i * .1], from = [bx, .45 - i * .42 + .08, 0];
       line(S, from, p2, N * .014, SEC, .003); ball(S, p2, .05, N * .008, MAIN); ring(S, p2, .11, .11, N * .006, SEC, 'xy');
-      text(S, d, p2[0] + .42, p2[1] - .03, .1, N * .025);
+      text(S, d, p2[0] + .4, p2[1] - .03, .12, N * .03);
     });
     text(S, 'Contact', 0, WORD_Y - .02, EM, N * .17);
     traces(S, N * .012);
@@ -618,7 +628,7 @@ function frame(){
     // each figure turns a little as it passes through the screen, so its depth shows
     u.uR0.value = sway + mx + (A.c.y / H + .5) * .4; u.uR1.value = sway + mx + (B.c.y / H + .5) * .4; u.uD.value = D;
     u.uSwing.value = (seg % 2 ? 1 : -1) * Math.min(W * .14, 200);
-    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 2.8) * DPR * (LOW ? 1.25 : 1);
+    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
     u.uMouse.value.set(mouse.x, -mouse.y);
   });
   R.render(scene, cam);
