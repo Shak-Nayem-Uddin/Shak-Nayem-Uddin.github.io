@@ -61,8 +61,38 @@ function text(S, str, cx, cy, em, n){
     on.fs = fs; TEXT[str] = on;
   }
   if (!on.length) return;
-  const s = em / on.fs; n = Math.round(n);
+  const main = em >= .16;   // a word or caption; smaller type is a label that belongs to the figure
+  if (main && S.noWord) return;
+  const s = em / on.fs, i0 = S.k.length; n = Math.round(n);
   for (let i = 0; i < n; i++){ const j = Math.floor(rnd() * on.length / 2) * 2; put(S, cx + (on[j] - 1000) * s, cy - (on[j + 1] - 150) * s, 0, WORD); }
+  if (main) (S.tx = S.tx || []).push([i0, S.k.length]);
+}
+
+// every figure is centred on its own drawn bounds and scaled to one common size, so it sits in the middle
+// of its band whatever its shape; its caption, if any, is set just under it and the two are centred together.
+// Bounds are taken as the figure is seen (turned back .38 rad), leaving out the ground, the traces and the caption.
+function normalise(S){
+  const p = S.p, k = S.k, n = k.length; if (!n) return;
+  const cap = new Uint8Array(n); (S.tx || []).forEach(([a, b]) => { for (let i = a; i < b; i++) cap[i] = 1; });
+  const c = Math.cos(.38), sn = Math.sin(.38);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < n; i++){
+    if (cap[i] || k[i] === GROUND || k[i] === TRACE) continue;
+    const x = p[3 * i], y = c * p[3 * i + 1] - sn * p[3 * i + 2];
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (x0 > x1) return;
+  const q = Math.min(3.3 / Math.max(.01, x1 - x0), 1.7 / Math.max(.01, y1 - y0), 1.35), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let t0 = 1e9, t1 = -1e9;
+  for (let i = 0; i < n; i++){
+    if (cap[i]){ const y = p[3 * i + 1]; if (y < t0) t0 = y; if (y > t1) t1 = y; continue; }
+    p[3 * i] = (p[3 * i] - cx) * q; p[3 * i + 1] = (p[3 * i + 1] - cy / c) * q; p[3 * i + 2] *= q;
+  }
+  const fb = -(y1 - y0) * q / 2, th = t1 > t0 ? t1 - t0 : 0, gap = th ? .16 : 0, lift = (th + gap) / 2;
+  for (let i = 0; i < n; i++){
+    if (cap[i]) p[3 * i + 1] += (fb - gap - t1) + lift;
+    else p[3 * i + 1] += lift / c;
+  }
 }
 
 // ---------------------------------------------------------------- page data
@@ -209,7 +239,7 @@ const FIG = {
   rings(S, names){
     const n = Math.max(1, names.length), sp = 3.1 / n, r = Math.min(.6, sp * .43);
     const C = names.map((nm, i) => [(i - (n - 1) / 2) * sp, .02, (i - (n - 1) / 2) * -.45]), ry = names.map((nm, i) => (i - (n - 1) / 2) * -.45);
-    names.forEach((nm, i) => { ring3(S, C[i], r, ry[i], N * .14 / n * 3, MAIN); ring3(S, C[i], r * .94, ry[i], N * .03 / n * 3, SEC); text(S, nm, C[i][0], C[i][1] - .05, .15, N * .09 / n * 3); });
+    names.forEach((nm, i) => { ring3(S, C[i], r, ry[i], N * .14 / n * 3, MAIN); ring3(S, C[i], r * .94, ry[i], N * .03 / n * 3, SEC); text(S, nm, C[i][0], C[i][1] - r - .34, .15, N * .09 / n * 3); });
     for (let i = 1; i < n; i++){ const a = C[i - 1], b = C[i]; ball(S, [(a[0] + b[0]) / 2, a[1] + r * .2, (a[2] + b[2]) / 2], .035, N * .006, WORD); ball(S, [(a[0] + b[0]) / 2, a[1] - r * .2, (a[2] + b[2]) / 2], .035, N * .006, WORD); }
     const path = [[-1.85, -.55, .5], ...C.map((c, i) => [c[0], c[1] + (i % 2 ? .3 : -.3), c[2]]), [1.85, .55, -.5]];
     poly(S, path, N * .06, SEC, .004);
@@ -409,7 +439,7 @@ const FIG = {
       else { const hh = Math.min(.36, .06 + .3 * c / Y.peak); for (let k = 0; k < Math.min(c, 12); k++) line(S, [x - dw * .32 + k * dw * .64 / 12, -.25, 0], [x - dw * .32 + k * dw * .64 / 12, -.25 + hh, 0], N * .0015, MAIN, .002); }
       ball(S, [x, -.5, .43 + out], .018, N * .0015, MAIN);
       line(S, [x, -.75, .42], [x, y % 5 === 0 ? -.82 : -.79, .42], N * .002, MAIN, .002);
-      text(S, "'" + String(y).slice(2), x, -.98, .11, N * .014);
+      text(S, "'" + String(y).slice(2), x, -1.2, .11, N * .014);
     });
     text(S, total + ' entries', 0, WORD_Y - .2, EM, N * .17);
     traces(S, N * .015);
@@ -432,7 +462,7 @@ const FIG = {
       poly(S, [B(tx, y1, o), B(tx, y1 + .1, o), B(tx + .28, y1 + .1, o), B(tx + .28, y1, o)], N * .006, MAIN, .002);
     });
     poly(S, [B(-.02, .55, .02), B(.05, -.2, .02), B(.02, -.7, .02)], N * .01, WORD, .003);
-    text(S, (chapters || []).join('  ·  '), 0, WORD_Y - .02, .13, N * .19);
+    text(S, (chapters || []).join('  ·  '), 0, WORD_Y - .02, .16, N * .19);
     traces(S, N * .012);
   },
   // contact: the card, a quiet beacon of light, and a thin line out to each way of reaching me
@@ -450,7 +480,7 @@ const FIG = {
     (dests || []).slice(0, 3).forEach((d, i) => {
       const p2 = [.85, .45 - i * .42, -.1 + i * .1], from = [bx, .45 - i * .42 + .08, 0];
       line(S, from, p2, N * .014, SEC, .003); ball(S, p2, .05, N * .008, MAIN); ring(S, p2, .11, .11, N * .006, SEC, 'xy');
-      text(S, d, p2[0] + .4, p2[1] - .03, .12, N * .03);
+      text(S, d, p2[0] + .45, p2[1] - .03, .15, N * .035);
     });
     text(S, 'Contact', 0, WORD_Y - .02, EM, N * .17);
     traces(S, N * .012);
@@ -483,6 +513,7 @@ function fill(S){
 }
 function figureFor(el){
   const S = P(), kind = el.dataset.fig, arg = el.dataset.arg || '';
+  S.noWord = el.dataset.word === 'none';
   try {
     if (kind === 'rings') FIG.rings(S, arg.split('|').filter(Boolean).map(short));
     else if (kind === 'cap') FIG.cap(S, +arg || 0);
@@ -490,6 +521,7 @@ function figureFor(el){
     else if (kind === 'folio' || kind === 'beacon') FIG[kind](S, arg.split('|').filter(Boolean));
     else (FIG[kind] || FIG.mark)(S, arg);
   } catch (e) { console.warn('light', kind, e); }
+  normalise(S);
   return fill(S);
 }
 
@@ -588,9 +620,9 @@ function isLight(el){
   return (.2126 * m[0] + .7152 * m[1] + .0722 * m[2]) / 255 > .5;
 }
 function place(el){
-  const r = el.getBoundingClientRect(), wide = el.classList.contains('wide');
-  const s = Math.min(r.height * (wide ? .56 : .44), r.width / (wide ? 3.8 : 3.6));
-  return { c: new THREE.Vector3(r.left + r.width / 2, -(r.top + r.height / 2) + r.height * (wide ? .02 : .06), 0), s };
+  const r = el.getBoundingClientRect();
+  const s = Math.min(r.height / 2.3, r.width / 3.6);
+  return { c: new THREE.Vector3(r.left + r.width / 2, -(r.top + r.height / 2), 0), s };
 }
 function setSeg(i){
   if (i === seg) return; seg = i;
