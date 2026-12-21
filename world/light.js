@@ -90,14 +90,17 @@ const FIG = {
   path(S){
     const C = careers(); if (!C.length) return FIG.mark(S, 'Career');
     const a0 = Math.floor(C[0].a), a1 = Math.max(...C.map((c) => c.b)), X = (y) => -1.65 + (y - a0) / (a1 - a0) * 3.3;
-    const step = 1.2 / C.length, P0 = [];
-    let y = -.55, z = -.45;
+    const step = 1.15 / C.length, P0 = [];
+    let y = -.5, z = -.75;
     P0.push([-1.8, y, z]);
-    C.forEach((c) => { P0.push([X(c.a), y, z]); y += step; z += .85 / C.length; P0.push([X(c.a), y, z]); });
+    C.forEach((c) => { P0.push([X(c.a), y, z]); y += step; z += 1.35 / C.length; P0.push([X(c.a), y, z]); });
     P0.push([1.8, y, z]);
-    [-.07, .07].forEach((dz) => poly(S, P0.map((p) => [p[0], p[1], p[2] + dz]), N * .15, MAIN, .004));
-    for (let i = 1; i < P0.length; i++){ const a = P0[i - 1], b = P0[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += .09){ const q = t / L; line(S, [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] - .07], [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + .07], 9, SEC, .003); } }
-    P0.forEach((p, i) => { if (i % 2 === 0 && i && i < P0.length - 1){ ball(S, p, .045, N * .012, MAIN); ring(S, p, .12, .12, N * .01, SEC); line(S, p, [p[0], -.74, p[2]], N * .008, SEC, .003); } });
+    [-.08, .08].forEach((dz) => poly(S, P0.map((p) => [p[0], p[1], p[2] + dz]), N * .15, MAIN, .004));
+    for (let i = 1; i < P0.length; i++){ const a = P0[i - 1], b = P0[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += .09){ const q = t / L; line(S, [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q - .08], [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q + .08], 9, SEC, .003); } }
+    // every landing stands on two supports, so the path is raised above its own shadow
+    for (let i = 0; i < P0.length; i += 2){ const p = P0[i]; [-.08, .08].forEach((dz) => line(S, [p[0], p[1], p[2] + dz], [p[0], -.74, p[2] + dz], N * .007, SEC, .003)); }
+    P0.forEach((p, i) => { if (i % 2 === 0 && i && i < P0.length - 1){ ball(S, p, .05, N * .014, MAIN); ring(S, p, .13, .13, N * .01, SEC); } });
+    poly(S, P0.map((p) => [p[0], -.74, p[2]]), N * .03, GROUND, .03);
     ring(S, [0, -.74, 0], 1.8, .32, N * .035, GROUND);
     text(S, a0 + ' — today', 0, WORD_Y, EM, N * .2);
     traces(S, N * .025);
@@ -180,17 +183,24 @@ const FIG = {
   // management scope: a strong oval of ten places at slightly different heights, joined to a central
   // coordination ring
   team(S, word){
-    ring(S, [0, -.3, 0], 1.25, .62, N * .17, MAIN, 'xz', .05);
-    ring(S, [0, -.22, 0], .42, .22, N * .05, WORD);
-    ball(S, [0, -.02, 0], .085, N * .03, WORD); line(S, [0, -.22, 0], [0, -.02, 0], N * .008, MAIN, .003);
+    // the table: an oval top with an inner and an outer edge, ten places set evenly around it, and a raised
+    // coordination hub in the middle with a spoke to every place
+    const Y = -.34;
+    ring(S, [0, Y, 0], 1.32, .66, N * .1, MAIN, 'xz', .01);
+    ring(S, [0, Y, 0], 1.1, .52, N * .05, MAIN, 'xz', .01);
+    for (let i = 0; i < 260; i++){ const a = rnd() * Math.PI * 2, u = 1.1 + rnd() * .22; put(S, Math.cos(a) * u, Y, Math.sin(a) * u * .5, SEC); }
+    ring(S, [0, Y, 0], .34, .18, N * .035, WORD); ring(S, [0, Y + .26, 0], .34, .18, N * .035, WORD);
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach((q) => line(S, [q[0] * .34, Y, q[1] * .18], [q[0] * .34, Y + .26, q[1] * .18], N * .006, WORD, .003));
+    line(S, [0, Y + .26, 0], [0, Y + .62, 0], N * .012, WORD, .004); ball(S, [0, Y + .66, 0], .07, N * .02, WORD);
     for (let i = 0; i < 10; i++){
-      const a = i / 10 * Math.PI * 2, x = Math.cos(a) * 1.5, z = Math.sin(a) * .8, h = .14 + (i % 3) * .06;
-      line(S, [x, -.3, z], [x, -.3 + h, z], N * .006, SEC, .003); ball(S, [x, -.3 + h, z], .045, N * .012, MAIN);
-      line(S, [Math.cos(a) * .42, -.22, Math.sin(a) * .22], [Math.cos(a) * 1.25, -.3, Math.sin(a) * .62], N * .008, SEC, .003);
+      const a = (i + .5) / 10 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), x = c * 1.58, z = sn * .8;
+      boxEdges(S, [x, Y + .07, z], .17, .14, .12, N * .012, MAIN);
+      face(S, [x, Y + .14, z], .17, .12, N * .002, WORD, 'xz');
+      line(S, [c * .34, Y + .02, sn * .18], [c * 1.08, Y + .02, sn * .54], N * .008, SEC, .003);
     }
-    ring(S, [0, -.74, 0], 1.75, .34, N * .03, GROUND);
+    ring(S, [0, -.74, 0], 1.85, .38, N * .025, GROUND);
     text(S, word || 'Team', 0, WORD_Y, EM, N * .2);
-    traces(S, N * .02);
+    traces(S, N * .015);
   },
   // affiliations: three rings in perspective at different depths, linked where they meet, with one stream
   // running through all three
@@ -247,10 +257,10 @@ void main(){
   // filaments twisting around a gently curving path
   vec3 s0 = uC0 - vec3(0., uS0 * .95, 0.), s1 = uC1 + vec3(0., uS1 * 1.05, 0.);
   vec3 axis = mix(s0, s1, k); axis.x += sin(3.14159265 * k) * uSwing;
-  float core = h(aSeed * 5.) < .7 ? 1. : 0.;
+  float hh = h(aSeed * 5.), spine = hh < .3 ? 1. : 0., core = hh < .78 ? 1. : 0.;
   float fil = floor(h(aSeed * 11.) * 3.), tw = k * 7. + uT * .5 + fil * 2.094;
-  float rad = (14. + 12. * sin(3.14159265 * k)) * (core > .5 ? 1. : 2.2);
-  vec3 rib = axis + vec3(cos(tw) * rad, 0., sin(tw) * rad) + (vec3(h(aSeed * 21.), h(aSeed * 23.), h(aSeed * 29.)) - .5) * (core > .5 ? 2.5 : 14.);
+  float rad = spine > .5 ? 1.5 : (12. + 10. * sin(3.14159265 * k)) * (core > .5 ? 1. : 2.4);
+  vec3 rib = axis + vec3(cos(tw) * rad, 0., sin(tw) * rad) + (vec3(h(aSeed * 21.), h(aSeed * 23.), h(aSeed * 29.)) - .5) * (spine > .5 ? 1.6 : core > .5 ? 2.2 : 14.);
   vec3 p = mix(mix(A, B, k), rib, smoothstep(0., .35, m));
   float t = uT + aSeed * 40.;
   float still = ((aKf == 1. && k < .05) || (aKt == 1. && k > .95)) ? 0. : 1.;
@@ -265,7 +275,11 @@ void main(){
   // the ribbon carries part of the light; the rest dims while it travels, so the stream stays a ribbon
   float carry = h(aSeed * 3.1) < .42 ? 1. : 1. - m;
   float a = mix(kA(aKf), kA(aKt), k) * carry * (uGlow > .5 ? mix(kG(aKf), kG(aKt), k) : 1.);
-  a *= mix(1., .7, m);
+  a *= mix(1., spine > .5 ? 1.35 : core > .5 ? .8 : .45, m);
+  // points that have not left yet, or have already arrived, step back while the ribbon is in the air, so the
+  // two figures never show as loose fragments at either end of it
+  float parked = (k <= 0. || k >= 1.) ? 1. : 0.;
+  a *= 1. - parked * .6 * sin(3.14159265 * clamp(uF, 0., 1.));
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
