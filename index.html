@@ -882,16 +882,21 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 #lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
 .lite-on .sec>.w{position:relative;z-index:2}
 .lite{display:none}
-.lite-on .lite{display:block;height:380px;margin:-34px auto 10px;width:min(860px,100%)}
-.lite-on .type-title .lite{height:400px;margin:20px auto 0}
-.lite-on .lite.role{height:340px;margin:40px 0 24px;width:100%;grid-column:1/-1}
-.lite-on .lite.left{width:min(620px,100%);margin-left:0;margin-right:auto}
-.lite-on #v-home .lite{height:330px}
-@media (max-width:700px){.lite-on #v-home .lite{height:230px}}
-.lite-on .lite.right{width:min(620px,100%);margin-left:auto;margin-right:0}
-.lite-on .lite.aside{width:min(560px,100%);height:300px;margin:28px 0 12px auto}
-.lite-on .lite.wide{width:100%;height:300px;margin:18px 0 26px}
-@media (max-width:700px){.lite-on .lite{height:250px}.lite-on .type-title .lite{height:270px}.lite-on .lite.role,.lite-on .lite.aside{height:240px;width:100%;margin-left:0}.lite-on .lite.wide{height:210px}}
+.lite-on .lite{display:block;height:240px;margin:0 auto 26px;width:min(820px,100%)}
+/* a page title with a figure under it closes up to the next section */
+.lite-on .sec.type-title:has(.lite){padding-bottom:16px}
+.lite-on .type-title:has(.lite)+.sec{padding-top:clamp(36px,4vw,56px)}
+.lite-on .type-title .lite{height:250px;margin:18px auto 0}
+.lite-on .lite.wide{width:100%;height:250px;margin:8px 0 18px}
+/* date rail | text | figure, the figure top-aligned with the role heading */
+.lite-on .role.has-fig{grid-template-columns:200px minmax(0,1fr) minmax(0,.62fr)}
+.lite-on .role.has-fig>.lite.side,.lite-on .role.has-fig:last-child>.lite.side{border:0;padding:0}
+.lite-on .role.has-fig>.lite.side::before,.lite-on .role.has-fig>.lite.side::after{display:none}
+.lite-on .role.has-fig>.lite.side{grid-column:3;grid-row:1 / span 3;align-self:start;width:100%;height:250px;margin:-14px 0 0}
+/* contact: the beacon above the card, in the card's column */
+.lite-on .vcbox>.lite.over-card{width:100%;height:230px;margin:0 0 18px}
+@media (max-width:820px){.lite-on .role.has-fig{display:flex;flex-direction:column}.lite-on .role.has-fig>time{order:0}.lite-on .role.has-fig>.lite.side{order:1;height:190px;margin:6px 0 4px}.lite-on .role.has-fig>div{order:2}}
+@media (max-width:700px){.lite-on .lite{height:190px;margin-bottom:12px}.lite-on .type-title .lite{height:200px}.lite-on .lite.wide{height:170px}.lite-on .vcbox>.lite.over-card{height:190px}}
 
 
 
@@ -1299,46 +1304,43 @@ function loadSystem3d(){
 var LIGHT_PAGES = ['experience', 'home', 'projects', 'record', 'profile', 'contact'];
 function liteBands(){
   if (!GL) return;
-  var mk = function(fig, arg, cls){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); return d; };
-  var before = function(id, fig, arg){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg), h); };
+  // every figure belongs to the text it illustrates: centred above a centred heading, or in its own column
+  // beside text that is set to the left. A light word is written only when it adds a date or a count;
+  // a word that would repeat the heading is left out (data-word="none").
+  var mk = function(fig, arg, cls, word){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); if (word) d.setAttribute('data-word', word); return d; };
   var items = function(id){ var s = F.sections.filter(function(x){ return x.id === id; })[0]; return String((s && s.items) || '').split('\n').map(function(l){ return l.split('|').map(function(c){ return c.trim(); }); }).filter(function(c){ return c[0]; }); };
-  // home, after the story: each section gets a figure of its own, set left, centred or right in turn
-  var at = function(id, fig, arg, cls){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg, cls), h); };
-  at('home-meet', 'desk', 'Leadership');
-  at('home-asked', 'board', 'Capabilities');
-  at('home-featured', 'dossier', 'Projects');
-  at('home-exp', 'layers', 'Experience');
-  at('home-latest', 'book', 'Journal');
-  at('home-edu', 'cap', String(items('pro-edu').length));
-  at('home-research', 'lens', 'Research');
-  // the other pages: one signature figure each, under the page title or ahead of the first section
-  var after = function(id, fig, arg){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) l.parentNode.insertBefore(mk(fig, arg), l.nextSibling); };
+  var at = function(id, fig, arg, word){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg, '', word), h); };
+  var after = function(id, fig, arg, word){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) l.parentNode.insertBefore(mk(fig, arg, '', word), l.nextSibling); };
+  // beside: the figure takes a third column of an entry that has a date rail and text
+  var beside = function(r, fig, arg){ if (!r || r.querySelector('.lite')) return; r.classList.add('has-fig'); r.appendChild(mk(fig, arg, 'side', 'none')); };
+  // home, after the story: centred above each centred heading, no repeated words
+  at('home-meet', 'desk', '', 'none');
+  at('home-asked', 'board', '', 'none');
+  at('home-featured', 'dossier', '', 'none');
+  at('home-exp', 'layers', '', 'none');
+  at('home-latest', 'book', '', 'none');
+  at('home-edu', 'cap', String(items('pro-edu').length), 'none');
+  at('home-research', 'lens', '', 'none');
+  var cta = document.querySelector('#s-home-cta .cta');
+  if (cta && !$('s-home-cta').querySelector('.lite')) cta.parentNode.insertBefore(mk('door', '', '', 'none'), cta);
+  // projects and achievements: the figure introduces the evidence, its caption is the real count
   after('proj-title', 'workbench', String(items('exp-projects').length));
   after('rec-title', 'archive');
-  at('pro-expertise', 'folio', 'Expertise|Education|Research|Training');
-  var cm = $('s-con-main'), rg = cm && cm.querySelector('.reachgrid');
-  if (rg && !cm.querySelector('.lite')){ var ways = [].map.call(cm.querySelectorAll('.ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); rg.parentNode.insertBefore(mk('beacon', ways.join('|')), rg); }
-  var cta = document.querySelector('#s-home-cta .cta');
-  if (cta && !$('s-home-cta').querySelector('.lite')) cta.parentNode.insertBefore(mk('door', 'Get in touch'), cta);
-  var t = $('s-exp-title'), lead = t && (t.querySelector('.lead') || t.querySelector('h1'));
-  if (lead && !t.querySelector('.lite')) lead.parentNode.insertBefore(mk('path'), lead.nextSibling);
-  // career at a glance: the walkway sits between the 4+ figure and the bar, as one composition with them
+  at('pro-expertise', 'folio', 'Expertise|Education|Research|Training', 'none');
+  // contact: the beacon stands in the card's column, above the card
+  var vc = document.querySelector('#s-con-main .vcbox');
+  if (vc && !vc.querySelector('.lite')){ var ways = [].map.call(document.querySelectorAll('#s-con-main .ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); vc.insertBefore(mk('beacon', ways.join('|'), 'over-card', 'none'), vc.firstChild); }
+  // experience
+  after('exp-title', 'path');
   var ct = document.querySelector('#s-exp-career .career-top');
-  if (ct && !(ct.nextElementSibling && ct.nextElementSibling.classList.contains('lite'))) ct.parentNode.insertBefore(mk('timeline', '', 'wide'), ct.nextSibling);
-  // roles: the Trust centred, the next two set to the left, the early roles after their text, to the right
+  if (ct && !(ct.nextElementSibling && ct.nextElementSibling.classList.contains('lite'))) ct.parentNode.insertBefore(mk('timeline', '', 'wide', 'none'), ct.nextSibling);
   [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
-    if ((r.previousElementSibling && r.previousElementSibling.classList.contains('lite')) || (r.nextElementSibling && r.nextElementSibling.classList.contains('lite'))) return;
-    var org = ((r.querySelector('.org') || {}).textContent || '').trim(), o = org.toLowerCase();
-    if (/bukhari/.test(o)) r.parentNode.insertBefore(mk('towers', org.split(',')[0], 'role'), r);
-    else if (/tectesla/.test(o)) r.parentNode.insertBefore(mk('panel', 'Automation', 'role left'), r);
-    else if (/youthbees/.test(o)) r.parentNode.insertBefore(mk('network', 'IT support', 'role left'), r);
-    else r.parentNode.insertBefore(mk('receipt', 'POS · MIS', 'role aside'), r.nextSibling);
+    var o = ((r.querySelector('.org') || {}).textContent || '').trim().toLowerCase();
+    beside(r, /bukhari/.test(o) ? 'towers' : /tectesla/.test(o) ? 'panel' : /youthbees/.test(o) ? 'network' : 'receipt');
   });
   var team = items('exp-scope')[0];
-  before('exp-scope', 'team', team ? team[1] : '');
-  // affiliations: heading first, then the rings, then the record
-  var sd = $('s-exp-side'), sh = sd && sd.querySelector('.w h2');
-  if (sh && !sd.querySelector('.lite')) sh.parentNode.insertBefore(mk('rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|')), sh.nextSibling);
+  at('exp-scope', 'team', team ? team[1] : '');
+  beside(document.querySelector('#s-exp-side .role'), 'rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|'));
 }
 function loadLight(v){
   if (!GL) return;
