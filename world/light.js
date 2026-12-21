@@ -213,6 +213,161 @@ const FIG = {
     poly(S, path, N * .06, SEC, .004);
     traces(S, N * .02);
   },
+  // ---- home page: each figure says what its section holds, never one of the Experience figures again
+  // meet: the desk where the systems are built, an open ledger, a laptop and a lamp lighting the work
+  desk(S, word){
+    const T = -.18;
+    boxEdges(S, [0, T, 0], 2.9, .07, 1.05, N * .08, MAIN);
+    face(S, [0, T + .036, 0], 2.9, 1.05, N * .02, SEC, 'xz');
+    [[-1.35, -.45], [1.35, -.45], [-1.35, .45], [1.35, .45]].forEach((q) => line(S, [q[0], T - .035, q[1]], [q[0], -.74, q[1]], N * .01, MAIN, .004));
+    // the open ledger: two pages rising gently from the spine, lines of entries on both
+    const lx = -.55;
+    [-1, 1].forEach((sd) => {
+      const pg = []; for (let i = 0; i <= 10; i++){ const u = i / 10; pg.push([lx + sd * u * .52, T + .05 + Math.sin(u * Math.PI) * .05 * (1 - u * .4), .12]); }
+      poly(S, [...pg, [lx + sd * .52, T + .05, -.28], [lx, T + .05, -.28]], N * .03, MAIN, .003);
+      for (let r = 0; r < 5; r++){ const z = .02 - r * .065; line(S, [lx + sd * .07, T + .075, z], [lx + sd * .44, T + .075, z], N * .005, WORD, .003); }
+    });
+    line(S, [lx, T + .05, .12], [lx, T + .05, -.28], N * .006, MAIN, .003);
+    // the laptop: base on the desk, screen leaning back, rows lit on the screen
+    const bx = .65;
+    boxEdges(S, [bx, T + .055, .05], .78, .02, .5, N * .03, MAIN);
+    const sc = (u, v) => [bx - .39 + u * .78, T + .065 + v * .48, -.2 - v * .12];
+    poly(S, [sc(0, 0), sc(0, 1), sc(1, 1), sc(1, 0)], N * .035, MAIN, .003);
+    for (let r = 0; r < 5; r++){ const v = .2 + r * .14; line(S, sc(.12, v), sc(r % 2 ? .62 : .86, v), N * .006, WORD, .003); }
+    // the lamp: base, two arms, a shade, and a soft cone of light falling on the ledger
+    const L0 = [-1.25, T + .04, -.3], L1 = [-1.2, T + .62, -.32], L2 = [-.8, T + .78, -.12];
+    ring(S, L0, .12, .08, N * .008, MAIN); poly(S, [L0, L1, L2], N * .02, MAIN, .003);
+    ring(S, [-.74, T + .7, -.08], .13, .09, N * .012, MAIN);
+    for (let i = 0; i < N * .03; i++){ const q = rnd(), a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * (.13 + q * .32); put(S, -.74 + (lx + .02 - -.74) * q + Math.cos(a) * rr, T + .7 - q * .64, -.08 + (-.06 - -.08) * q + Math.sin(a) * rr * .6, TRACE); }
+    text(S, word || 'Leadership', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // core capabilities: a drafting board with the plan of a working system laid out on it, a set square and rule
+  board(S, word){
+    const tilt = .62, c = Math.cos(tilt), sn = Math.sin(tilt), B = (u, v, o = 0) => [u, -.2 + v * sn + o * c, -v * c + o * sn];
+    poly(S, [B(-1.45, -.62), B(-1.45, .62), B(1.45, .62), B(1.45, -.62), B(-1.45, -.62)], N * .08, MAIN, .004);
+    for (let i = 0; i < N * .02; i++) put(S, ...B((rnd() - .5) * 2.9, (rnd() - .5) * 1.24), SEC);
+    // the plan: rooms of a system joined by passages
+    const R = [[-1.15, -.45, .7, .5], [-.4, -.45, .55, .9], [.2, -.45, .9, .5], [.2, .1, .9, .4], [-1.15, .1, .7, .38]];
+    R.forEach(([u, v, w, h]) => poly(S, [B(u, v, .01), B(u + w, v, .01), B(u + w, v + h, .01), B(u, v + h, .01), B(u, v, .01)], N * .025, WORD, .003));
+    [[-.45, -.2], [.15, -.2], [.6, .05], [-.45, .25]].forEach(([u, v]) => ball(S, B(u, v, .02), .025, N * .003, MAIN));
+    // set square and rule resting on the board
+    poly(S, [B(.85, -.5, .03), B(1.3, -.5, .03), B(.85, .25, .03), B(.85, -.5, .03)], N * .02, MAIN, .003);
+    poly(S, [B(-1.4, .5, .03), B(.9, .5, .03), B(.9, .56, .03), B(-1.4, .56, .03), B(-1.4, .5, .03)], N * .016, SEC, .003);
+    // the stand
+    [[-1.2, 1], [1.2, 1]].forEach(([u]) => { line(S, B(u, -.62), [u, -.74, .2], N * .008, MAIN, .003); line(S, B(u, .62), [u, -.74, -.4], N * .008, SEC, .003); });
+    ring(S, [0, -.74, 0], 1.75, .32, N * .025, GROUND);
+    text(S, word || 'Capabilities', 0, WORD_Y - .04, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // featured projects: a tower crane raising a frame, storey by storey, with a beam on its hook
+  crane(S, word){
+    const mx = -.95, top = .78;
+    [-.08, .08].forEach((dx) => [-.08, .08].forEach((dz) => line(S, [mx + dx, -.74, dz], [mx + dx, top, dz], N * .018, MAIN, .003)));
+    for (let y = -.74; y < top - .05; y += .12){ line(S, [mx - .08, y, .08], [mx + .08, y + .12, .08], N * .003, SEC, .002); line(S, [mx + .08, y, -.08], [mx - .08, y + .12, -.08], N * .003, SEC, .002); }
+    // jib and counter-jib with the ties to the peak
+    [[-.05], [.05]].forEach(([dz]) => line(S, [mx - .62, top, dz], [mx + 2.3, top, dz], N * .03, MAIN, .003));
+    line(S, [mx, top + .32, 0], [mx + 2.3, top, 0], N * .012, SEC, .003); line(S, [mx, top + .32, 0], [mx - .62, top, 0], N * .008, SEC, .003);
+    line(S, [mx, top, 0], [mx, top + .32, 0], N * .006, MAIN, .003);
+    boxEdges(S, [mx - .5, top - .1, 0], .22, .18, .16, N * .01, MAIN);
+    for (let x = mx + .1; x < mx + 2.25; x += .14) line(S, [x, top, -.05], [x + .07, top, .05], N * .0015, SEC, .002);
+    // trolley, cable and the beam on its hook
+    const hx = mx + 1.55; line(S, [hx, top, 0], [hx, .28, 0], N * .01, WORD, .002);
+    boxEdges(S, [hx, .24, 0], .6, .05, .07, N * .012, WORD);
+    // the frame being raised: three storeys standing, the fourth still open
+    const fx = .75, fw = 1.1, fd = .7, fh = .26;
+    for (let i = 0; i <= 3; i++) boxEdges(S, [fx, -.74 + i * fh, 0], fw, .012, fd, N * (i === 3 ? .012 : .02), i === 3 ? SEC : MAIN);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]].forEach((q) => line(S, [fx + q[0] * fw / 2, -.74, q[1] * fd / 2], [fx + q[0] * fw / 2, -.74 + 3 * fh, q[1] * fd / 2], N * .009, MAIN, .003));
+    ring(S, [0, -.74, 0], 1.85, .34, N * .022, GROUND);
+    text(S, word || 'Projects', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // professional experience: the roles as layers laid one on another in time order, each as long as the role
+  layers(S, word){
+    const C = careers(); if (!C.length) return FIG.mark(S, 'Experience');
+    const top = Math.max(...C.map((c) => c.b - c.a)), n = C.length, gap = Math.min(.26, 1.25 / n);
+    C.forEach((c, i) => {
+      const y = -.66 + i * gap, w = .8 + 2.3 * (c.b - c.a) / top, d = .5 + .3 * (c.b - c.a) / top;
+      boxEdges(S, [0, y, 0], w, .05, d, N * (.035 + w * .018), c.cur ? WORD : MAIN);
+      face(S, [0, y + .026, 0], w, d, N * (.008 + w * .006), c.cur ? WORD : SEC, 'xz');
+    });
+    // one line of light runs up through every layer: the roles were built on one another
+    line(S, [0, -.74, 0], [0, -.66 + (n - 1) * gap + .2, 0], N * .02, WORD, .004);
+    ball(S, [0, -.66 + (n - 1) * gap + .22, 0], .05, N * .008, WORD);
+    ring(S, [0, -.74, 0], 1.7, .32, N * .022, GROUND);
+    text(S, word || 'Experience', 0, WORD_Y - .02, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // the journal: an open book, pages curving up from the spine, a few pages still turning
+  book(S, word){
+    const Y = -.38;
+    [-1, 1].forEach((sd) => {
+      for (let i = 0; i < N * .07; i++){ const u = rnd(), z = (rnd() - .5) * 1.1; put(S, sd * u * 1.25, Y + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), z, u > .97 || Math.abs(z) > .53 ? MAIN : SEC); }
+      const edge = []; for (let i = 0; i <= 12; i++){ const u = i / 12; edge.push([sd * u * 1.25, Y + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), .55]); }
+      poly(S, edge, N * .03, MAIN, .003); poly(S, edge.map((e) => [e[0], e[1], -.55]), N * .03, MAIN, .003);
+      for (let r = 0; r < 6; r++){ const z = .38 - r * .14; for (let i = 0; i < N * .006; i++){ const u = .12 + rnd() * .75; put(S, sd * u * 1.25, Y + .01 + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), z, WORD); } }
+    });
+    // pages turning over the spine
+    [.36, .5, .64].forEach((q, j) => { const a = Math.PI * q; for (let i = 0; i < N * .018; i++){ const u = rnd(), z = (rnd() - .5) * 1.1; put(S, Math.cos(a) * u * 1.15, Y + .03 + Math.sin(a) * u * .95, z, Math.abs(z) > .52 || u > .96 ? MAIN : SEC); } });
+    line(S, [0, Y + .01, -.56], [0, Y + .01, .56], N * .01, MAIN, .003);
+    line(S, [.08, Y + .03, .55], [.12, Y - .3, .62], N * .006, WORD, .003);
+    text(S, word || 'Journal', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // education: one book for each degree on record, stacked, with the mortarboard resting on top
+  cap(S, n, word){
+    n = Math.max(1, Math.min(4, n || 3)); let y = -.74;
+    for (let i = 0; i < n; i++){
+      const w = 2.3 - i * .16, d = .8 - i * .04, h = .22, rot = (i % 2 ? 1 : -1) * .06 * i;
+      const cx = (i % 2 ? .06 : -.06);
+      boxEdges(S, [cx, y + h / 2, 0], w, h, d, N * .04, MAIN);
+      line(S, [cx - w / 2 + .05, y + h / 2, d / 2 + .004], [cx + w / 2 - .05, y + h / 2, d / 2 + .004], N * .006, WORD, .003);
+      face(S, [cx, y + h / 2, d / 2 + .003], w - .06, h - .05, N * .006, SEC);
+      y += h;
+    }
+    const s = 1.0, cy = y + .2, a = Math.PI / 4, Pq = [0, 1, 2, 3, 0].map((i) => [Math.cos(a + i * Math.PI / 2) * s, cy, Math.sin(a + i * Math.PI / 2) * s * .9]);
+    poly(S, Pq, N * .05, MAIN, .004); face(S, [0, cy, 0], 1.25, 1.25, N * .015, SEC, 'xz');
+    ring(S, [0, y + .02, 0], .42, .36, N * .025, MAIN); line(S, [-.42, y + .02, 0], [-.42, cy, 0], N * .005, MAIN, .003); line(S, [.42, y + .02, 0], [.42, cy, 0], N * .005, MAIN, .003);
+    ball(S, [0, cy + .015, 0], .03, N * .003, WORD);
+    poly(S, [[0, cy + .015, 0], [.86, cy, .45], [.9, cy - .4, .48]], N * .014, WORD, .003); ball(S, [.9, cy - .44, .48], .05, N * .008, WORD);
+    ring(S, [0, -.74, 0], 1.6, .3, N * .022, GROUND);
+    text(S, word || 'Education', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // research: papers laid out, a lens over one of them, and the references drawn out as linked points
+  lens(S, word){
+    [[-.85, -.5, .1, -.12], [-.35, -.46, -.2, .08], [.25, -.5, .15, .16]].forEach(([x, y, z, r], j) => {
+      const c = Math.cos(r), sn = Math.sin(r), Q = (u, v) => [x + u * c - v * sn, y + j * .012, z + u * sn + v * c];
+      poly(S, [Q(-.42, -.3), Q(.42, -.3), Q(.42, .3), Q(-.42, .3), Q(-.42, -.3)], N * .03, MAIN, .003);
+      for (let r2 = 0; r2 < 5; r2++){ const v = -.2 + r2 * .1; line(S, Q(-.32, v), Q(r2 === 0 ? .1 : .32, v), N * .004, j === 1 ? WORD : SEC, .002); }
+    });
+    // the lens, upright, looking at the middle paper
+    const L = [-.2, .05, .05]; ring3(S, L, .36, -.35, N * .07, MAIN); ring3(S, L, .32, -.35, N * .02, SEC);
+    line(S, [L[0] + .2, L[1] - .3, L[2] - .1], [L[0] + .5, L[1] - .62, L[2] - .2], N * .02, MAIN, .006);
+    // references: points linked out to the right
+    const nodes = [[.9, .35, -.2], [1.35, .12, 0], [1.2, .62, -.35], [1.55, .5, .1], [.8, .75, .05]];
+    nodes.forEach((n2, i) => { ball(S, n2, .04, N * .005, MAIN); line(S, i ? nodes[i - 1] : [L[0] + .36, L[1], L[2]], n2, N * .008, SEC, .003); });
+    line(S, nodes[1], nodes[3], N * .005, SEC, .003);
+    ring(S, [0, -.74, 0], 1.7, .3, N * .022, GROUND);
+    text(S, word || 'Research', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .015);
+  },
+  // the invitation at the end: a doorway standing open, light spilling out across the floor
+  door(S, word){
+    const w = .8, h = 1.3, y0 = -.74;
+    poly(S, [[-w / 2, y0, 0], [-w / 2, y0 + h, 0], [w / 2, y0 + h, 0], [w / 2, y0, 0]], N * .07, MAIN, .004);
+    boxEdges(S, [0, y0 + h + .04, 0], w + .14, .08, .14, N * .02, MAIN);
+    // the door itself, swung open toward us
+    const sw = 1.1, dx = Math.cos(sw) * w, dz = Math.sin(sw) * w;
+    poly(S, [[w / 2, y0, 0], [w / 2 - dx, y0, dz], [w / 2 - dx, y0 + h, dz], [w / 2, y0 + h, 0]], N * .04, MAIN, .004);
+    ball(S, [w / 2 - dx * .86, y0 + h * .48, dz * .86], .025, N * .003, WORD);
+    // the light from inside: filling the opening and falling forward over the floor
+    for (let i = 0; i < N * .06; i++) put(S, (rnd() - .5) * w * .96, y0 + rnd() * h, -.02, WORD);
+    for (let i = 0; i < N * .05; i++){ const q = Math.sqrt(rnd()), u = (rnd() - .5); put(S, u * (w + q * 1.3), y0 + .005, q * .75, q < .5 ? SEC : TRACE); }
+    ring(S, [0, y0, .4], 1.8, .4, N * .02, GROUND);
+    text(S, word || 'Get in touch', 0, WORD_Y, EM, N * .19);
+    traces(S, N * .012);
+  },
   mark(S, word){ text(S, word, 0, 0, .3, N * .45); ring(S, [0, -.4, 0], 1.6, .3, N * .15, SEC); traces(S, N * .04); }
 };
 function fill(S){
@@ -227,6 +382,7 @@ function figureFor(el){
   const S = P(), kind = el.dataset.fig, arg = el.dataset.arg || '';
   try {
     if (kind === 'rings') FIG.rings(S, arg.split('|').filter(Boolean).map(short));
+    else if (kind === 'cap') FIG.cap(S, +arg || 0);
     else (FIG[kind] || FIG.mark)(S, arg);
   } catch (e) { console.warn('light', kind, e); }
   return fill(S);
