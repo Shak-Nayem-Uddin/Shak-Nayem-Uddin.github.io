@@ -886,6 +886,8 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .lite-on .type-title .lite{height:400px;margin:20px auto 0}
 .lite-on .lite.role{height:340px;margin:40px 0 24px;width:100%;grid-column:1/-1}
 .lite-on .lite.left{width:min(620px,100%);margin-left:0;margin-right:auto}
+.lite-on #v-home .lite{height:330px}
+@media (max-width:700px){.lite-on #v-home .lite{height:230px}}
 .lite-on .lite.right{width:min(620px,100%);margin-left:auto;margin-right:0}
 .lite-on .lite.aside{width:min(560px,100%);height:300px;margin:28px 0 12px auto}
 .lite-on .lite.wide{width:100%;height:300px;margin:18px 0 26px}
@@ -1267,7 +1269,7 @@ function loadSystem3d(){
 
 // light that builds (world/light.js): bands where the stream of light points gathers into a figure of what
 // the section is about. Each band says which figure, and the word it writes comes from the page's own data.
-var LIGHT_PAGES = ['experience', 'home'];
+var LIGHT_PAGES = ['experience', 'home', 'projects', 'record', 'profile', 'contact'];
 function liteBands(){
   if (!GL) return;
   var mk = function(fig, arg, cls){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); return d; };
@@ -1277,11 +1279,18 @@ function liteBands(){
   var at = function(id, fig, arg, cls){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg, cls), h); };
   at('home-meet', 'desk', 'Leadership');
   at('home-asked', 'board', 'Capabilities');
-  at('home-featured', 'crane', 'Projects');
+  at('home-featured', 'dossier', 'Projects');
   at('home-exp', 'layers', 'Experience');
   at('home-latest', 'book', 'Journal');
   at('home-edu', 'cap', String(items('pro-edu').length));
   at('home-research', 'lens', 'Research');
+  // the other pages: one signature figure each, under the page title or ahead of the first section
+  var after = function(id, fig, arg){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) l.parentNode.insertBefore(mk(fig, arg), l.nextSibling); };
+  after('proj-title', 'workbench', String(items('exp-projects').length));
+  after('rec-title', 'archive');
+  at('pro-expertise', 'folio', 'Expertise|Education|Research|Training');
+  var cm = $('s-con-main'), rg = cm && cm.querySelector('.reachgrid');
+  if (rg && !cm.querySelector('.lite')){ var ways = [].map.call(cm.querySelectorAll('.ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); rg.parentNode.insertBefore(mk('beacon', ways.join('|')), rg); }
   var cta = document.querySelector('#s-home-cta .cta');
   if (cta && !$('s-home-cta').querySelector('.lite')) cta.parentNode.insertBefore(mk('door', 'Get in touch'), cta);
   var t = $('s-exp-title'), lead = t && (t.querySelector('.lead') || t.querySelector('h1'));
