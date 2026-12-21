@@ -884,8 +884,11 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .lite{display:none}
 .lite-on .lite{display:block;height:380px;margin:-34px auto 10px;width:min(860px,100%)}
 .lite-on .type-title .lite{height:400px;margin:20px auto 0}
-.lite-on .lite.role{height:330px;margin:36px 0 20px;width:100%;grid-column:1/-1}
-@media (max-width:700px){.lite-on .lite{height:250px}.lite-on .type-title .lite{height:270px}.lite-on .lite.role{height:230px}}
+.lite-on .lite.role{height:340px;margin:40px 0 24px;width:100%;grid-column:1/-1}
+.lite-on .lite.left{width:min(620px,100%);margin-left:0;margin-right:auto}
+.lite-on .lite.aside{width:min(560px,100%);height:300px;margin:28px 0 12px auto}
+.lite-on .lite.wide{width:100%;height:300px;margin:18px 0 26px}
+@media (max-width:700px){.lite-on .lite{height:250px}.lite-on .type-title .lite{height:270px}.lite-on .lite.role,.lite-on .lite.aside{height:240px;width:100%;margin-left:0}.lite-on .lite.wide{height:210px}}
 
 
 
@@ -1271,19 +1274,23 @@ function liteBands(){
   var items = function(id){ var s = F.sections.filter(function(x){ return x.id === id; })[0]; return String((s && s.items) || '').split('\n').map(function(l){ return l.split('|').map(function(c){ return c.trim(); }); }).filter(function(c){ return c[0]; }); };
   var t = $('s-exp-title'), lead = t && (t.querySelector('.lead') || t.querySelector('h1'));
   if (lead && !t.querySelector('.lite')) lead.parentNode.insertBefore(mk('path'), lead.nextSibling);
-  before('exp-career', 'timeline');
+  // career at a glance: the walkway sits between the 4+ figure and the bar, as one composition with them
+  var ct = document.querySelector('#s-exp-career .career-top');
+  if (ct && !(ct.nextElementSibling && ct.nextElementSibling.classList.contains('lite'))) ct.parentNode.insertBefore(mk('timeline', '', 'wide'), ct.nextSibling);
+  // roles: the Trust centred, the next two set to the left, the early roles after their text, to the right
   [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
-    if (r.previousElementSibling && r.previousElementSibling.classList.contains('lite')) return;
-    var org = ((r.querySelector('.org') || {}).textContent || '').trim(), o = org.toLowerCase(), b;
-    if (/bukhari/.test(o)) b = mk('towers', org.split(',')[0], 'role');
-    else if (/tectesla/.test(o)) b = mk('panel', 'Automation', 'role');
-    else if (/youthbees/.test(o)) b = mk('network', 'IT support', 'role');
-    else b = mk('receipt', 'POS · MIS', 'role');
-    r.parentNode.insertBefore(b, r);
+    if ((r.previousElementSibling && r.previousElementSibling.classList.contains('lite')) || (r.nextElementSibling && r.nextElementSibling.classList.contains('lite'))) return;
+    var org = ((r.querySelector('.org') || {}).textContent || '').trim(), o = org.toLowerCase();
+    if (/bukhari/.test(o)) r.parentNode.insertBefore(mk('towers', org.split(',')[0], 'role'), r);
+    else if (/tectesla/.test(o)) r.parentNode.insertBefore(mk('panel', 'Automation', 'role left'), r);
+    else if (/youthbees/.test(o)) r.parentNode.insertBefore(mk('network', 'IT support', 'role left'), r);
+    else r.parentNode.insertBefore(mk('receipt', 'POS · MIS', 'role aside'), r.nextSibling);
   });
   var team = items('exp-scope')[0];
   before('exp-scope', 'team', team ? team[1] : '');
-  before('exp-side', 'rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|'));
+  // affiliations: heading first, then the rings, then the record
+  var sd = $('s-exp-side'), sh = sd && sd.querySelector('.w h2');
+  if (sh && !sd.querySelector('.lite')) sh.parentNode.insertBefore(mk('rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|')), sh.nextSibling);
 }
 function loadLight(v){
   if (!GL) return;
