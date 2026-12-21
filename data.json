@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T13:16:58.266Z",
+ "updated": "2026-12-21T14:49:48.111Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -384,6 +384,18 @@
    "show": true
   },
   {
+   "id": "pro-about",
+   "page": "profile",
+   "order": 15,
+   "type": "text",
+   "tone": "light",
+   "column": "left",
+   "heading": "Professional profile",
+   "body": "I am an operations and management professional with 4+ years of experience, an engineering background and an MBA in Supply Chain Management. My work spans institutional operations, administration, procurement and supply chain, project coordination, digital transformation, financial monitoring and organisational development.\n\nAs Manager, Administration and Operations at Imam Bukhari Trust, I work across these functions to make operations more efficient, improve internal processes and support the Management Committee in carrying out its plans. I lead a team of 8 to 10 and report to the Management Committee.\n\nThe roles I am looking for next are in operations, administration and operations, project and operations, and supply chain and procurement management. Over the longer term I want to lead operations as a head of operations or operations director. Alongside this, I co-author research on Islamic education and keep studying the Islamic sciences and Arabic.",
+   "items": "",
+   "show": true
+  },
+  {
    "id": "pro-expertise",
    "page": "profile",
    "order": 20,
@@ -396,27 +408,15 @@
    "show": true
   },
   {
-   "id": "pro-about",
+   "id": "pro-awards",
    "page": "profile",
-   "order": 30,
-   "type": "text",
-   "tone": "light",
-   "column": "left",
-   "heading": "Professional profile",
-   "body": "I am an operations and management professional with 4+ years of experience, an engineering background and an MBA in Supply Chain Management. My work spans institutional operations, administration, procurement and supply chain, project coordination, digital transformation, financial monitoring and organisational development.\n\nAs Manager, Administration and Operations at Imam Bukhari Trust, I work across these functions to make operations more efficient, improve internal processes and support the Management Committee in carrying out its plans. I lead a team of 8 to 10 and report to the Management Committee.\n\nThe roles I am looking for next are in operations, administration and operations, project and operations, and supply chain and procurement management. Over the longer term I want to lead operations as a head of operations or operations director. Alongside this, I co-author research on Islamic education and keep studying the Islamic sciences and Arabic.",
-   "items": "",
-   "show": true
-  },
-  {
-   "id": "pro-lang",
-   "page": "profile",
-   "order": 35,
-   "type": "list",
-   "tone": "light",
-   "column": "right",
-   "heading": "Languages",
+   "order": 25,
+   "type": "badges",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Awards and recognition",
    "body": "",
-   "items": "Bangla | Native\nEnglish | Professional proficiency; used at work for reports, policies, correspondence and presentations\nArabic | Elementary; Level 3 certificate, Online Arabic Language Institute",
+   "items": "Best Employee of 2025 | Imam Bukhari Trust | 2025\nCertificate of Paper Presentation, ICKIEL 2026 | Universiti Sains Islam Malaysia, BIIT and AUST | 2026\nCertificate of Appreciation, Sunnah Conference Bangladesh 2024 | Kulliyatul Quranil Kareem and Daffodil Islamic Center | 2024",
    "show": true
   },
   {
@@ -444,21 +444,9 @@
    "show": true
   },
   {
-   "id": "pro-research",
-   "page": "profile",
-   "order": 55,
-   "type": "badges",
-   "tone": "light",
-   "column": "full",
-   "heading": "Research and publications",
-   "body": "",
-   "items": "Impact of Procurement Efficiency on Project Performance in Infrastructure Development Projects | MBA thesis, IIUC. Status: completed. A quantitative Likert-scale survey analysed in SPSS | 2026\nA Qur'an and Sunnah-Based Framework of Knowledge, Skills and Human Values for Developing a Balanced Pre-University Student | Status: presented, ICKIEL 2026 international conference, AUST, Dhaka (October 2026). Co-author and presenter; Certificate of Paper Presentation received | 2026\nToward a Qur'an- and Sunnah-Based AI Ethics Literacy Framework for Students | Status: abstract submitted to an international conference. Prepared with co-researchers | 2026\nThe Authenticity of the Sunnah in the Light of the Qur'an and Related Doubts: An Analytical Review | Status: presented at an international academic conference, Dhaka. Co-author and presenter | 2024",
-   "show": true
-  },
-  {
    "id": "pro-cert",
    "page": "profile",
-   "order": 60,
+   "order": 54,
    "type": "badges",
    "tone": "white",
    "column": "full",
@@ -470,7 +458,7 @@
   {
    "id": "pro-learning",
    "page": "profile",
-   "order": 62,
+   "order": 56,
    "type": "badges",
    "tone": "white",
    "column": "full",
@@ -480,21 +468,21 @@
    "show": true
   },
   {
-   "id": "pro-tech",
+   "id": "pro-research",
    "page": "profile",
-   "order": 65,
+   "order": 60,
    "type": "badges",
-   "tone": "white",
+   "tone": "light",
    "column": "full",
-   "heading": "Technology and technical training",
-   "body": "Courses from my engineering years, before I moved into operations.",
-   "items": "Industrial automation series | Omron Automation: factory automation, safety, sensors, relays, power supplies, electricity | 2022-23\nComputer Office Applications, National Skill Standard | BTEB, 360-hour programme, Grade A |\nIntroduction to Cybersecurity | Cisco Networking Academy | 2021\nCyber Threat Hunting, Level 1 | Active Countermeasures | 2021\nSplunk 7.x Fundamentals | Splunk | 2021\nLinux Unhatched | NDG and Cisco Networking Academy | 2021\nInformation Security: Context and Introduction | University of London (Royal Holloway), via Coursera | 2020\nThe Bits and Bytes of Computer Networking | Google, via Coursera | 2020\nProgramming for Everybody (Python) | University of Michigan, via Coursera |\nFundamentals of Digital Marketing | Google | 2020",
+   "heading": "Research and publications",
+   "body": "",
+   "items": "Impact of Procurement Efficiency on Project Performance in Infrastructure Development Projects | MBA thesis, IIUC. Status: completed. A quantitative Likert-scale survey analysed in SPSS | 2026\nA Qur'an and Sunnah-Based Framework of Knowledge, Skills and Human Values for Developing a Balanced Pre-University Student | Status: presented, ICKIEL 2026 international conference, AUST, Dhaka (October 2026). Co-author and presenter; Certificate of Paper Presentation received | 2026\nToward a Qur'an- and Sunnah-Based AI Ethics Literacy Framework for Students | Status: abstract submitted to an international conference. Prepared with co-researchers | 2026\nThe Authenticity of the Sunnah in the Light of the Qur'an and Related Doubts: An Analytical Review | Status: presented at an international academic conference, Dhaka. Co-author and presenter | 2024",
    "show": true
   },
   {
    "id": "pro-taught",
    "page": "profile",
-   "order": 67,
+   "order": 65,
    "type": "badges",
    "tone": "light",
    "column": "full",
@@ -504,15 +492,27 @@
    "show": true
   },
   {
-   "id": "pro-awards",
+   "id": "pro-tech",
    "page": "profile",
-   "order": 68,
+   "order": 67,
    "type": "badges",
-   "tone": "dark",
+   "tone": "white",
    "column": "full",
-   "heading": "Awards and recognition",
+   "heading": "Technology and technical training",
+   "body": "Courses from my engineering years, before I moved into operations.",
+   "items": "Industrial automation series | Omron Automation: factory automation, safety, sensors, relays, power supplies, electricity | 2022-23\nComputer Office Applications, National Skill Standard | BTEB, 360-hour programme, Grade A |\nIntroduction to Cybersecurity | Cisco Networking Academy | 2021\nCyber Threat Hunting, Level 1 | Active Countermeasures | 2021\nSplunk 7.x Fundamentals | Splunk | 2021\nLinux Unhatched | NDG and Cisco Networking Academy | 2021\nInformation Security: Context and Introduction | University of London (Royal Holloway), via Coursera | 2020\nThe Bits and Bytes of Computer Networking | Google, via Coursera | 2020\nProgramming for Everybody (Python) | University of Michigan, via Coursera |\nFundamentals of Digital Marketing | Google | 2020",
+   "show": true
+  },
+  {
+   "id": "pro-lang",
+   "page": "profile",
+   "order": 72,
+   "type": "list",
+   "tone": "light",
+   "column": "right",
+   "heading": "Languages",
    "body": "",
-   "items": "Best Employee of 2025 | Imam Bukhari Trust | 2025\nCertificate of Paper Presentation, ICKIEL 2026 | Universiti Sains Islam Malaysia, BIIT and AUST | 2026\nCertificate of Appreciation, Sunnah Conference Bangladesh 2024 | Kulliyatul Quranil Kareem and Daffodil Islamic Center | 2024",
+   "items": "Bangla | Native\nEnglish | Professional proficiency; used at work for reports, policies, correspondence and presentations\nArabic | Elementary; Level 3 certificate, Online Arabic Language Institute",
    "show": true
   },
   {
