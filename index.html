@@ -830,7 +830,7 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .6s var(--ease)}
 .story.live .story-gl{opacity:1}
 .story.gl-ready .story-pin{background-image:none}
-.story-copy{position:absolute;z-index:2;left:clamp(20px,5vw,72px);top:50%;transform:translateY(-50%);width:min(30rem,34vw);pointer-events:none}
+.story-copy{position:absolute;z-index:2;left:clamp(20px,5vw,72px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:min(30rem,34vw);pointer-events:none}
 .story-rail{list-style:none;margin:0 0 var(--s6);padding:0;display:flex;gap:var(--s2)}
 .story-rail li{font:400 13px/1 var(--f-display);letter-spacing:.06em;color:var(--fg-mute);padding:9px 12px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);transition:color .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
 .story-rail li b{font-weight:700;margin-right:6px}
@@ -839,18 +839,18 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story-rail li.on span{display:inline}
 .story-rail li.next{opacity:.45}
 .story-steps{position:relative;display:grid}
-.story-step{grid-area:1/1;padding:var(--s5) 0;opacity:0;visibility:hidden;will-change:opacity,transform}
-.story-step .say,.story-step p{text-shadow:0 1px 2px rgba(14,11,13,.6),0 0 22px rgba(14,11,13,.85)}
-.story-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,13,.8) 0%,rgba(14,11,13,.52) 30%,rgba(14,11,13,0) 56%)}
+.story-step{grid-area:1/1;padding:var(--s5) 0;opacity:0;visibility:hidden}
+.story-step .say,.story-step p{text-shadow:0 1px 2px rgba(14,11,13,.75)}
+.story-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,13,.88) 0%,rgba(14,11,13,.66) 32%,rgba(14,11,13,0) 58%)}
 .story-pin::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 95% at 55% 45%,rgba(14,11,13,0) 55%,rgba(14,11,13,.55) 100%)}
-.story-grain{position:absolute;inset:-60px;z-index:4;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .9s steps(6) infinite}
+.story-grain{position:absolute;inset:-60px;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .9s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-22px,14px)}40%{transform:translate(18px,-26px)}60%{transform:translate(-12px,30px)}80%{transform:translate(28px,8px)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion:reduce){.story-grain{animation:none}}
 .story-step .h2{font:400 15px/1.2 var(--f-display);letter-spacing:.08em;color:var(--pink);margin:0 0 var(--s4)}
 .story-step .h2 b{font-weight:700;color:var(--rose-hi);margin-right:10px}
 .story-step .say{font:500 clamp(28px,2.6vw,40px)/1.14 var(--f-voice);letter-spacing:-.01em;color:#FFF;margin:0 0 var(--s5)}
-.story-step p{font-size:16.5px;line-height:1.65;color:var(--fg-soft);margin:0}
-.story-step .proof{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line);font-size:14px;color:var(--pink-50)}
+.story-step p{font-size:17px;line-height:1.65;color:#E6DBE1;margin:0;-webkit-font-smoothing:antialiased}
+.story-step .proof{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line);font-size:14.5px;color:#EBC9DA}
 .story-tip{position:absolute;z-index:3;transform:translate(calc(-100% - 12px),-50%);padding:var(--s4) var(--s5);border-radius:var(--r-md);background:var(--glass);box-shadow:inset 0 0 0 1px rgba(214,169,192,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:17rem;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .story-tip.on{opacity:1}
 .story-tip.dock{left:auto;top:auto;right:clamp(16px,3vw,40px);bottom:clamp(16px,4vh,40px);transform:none;max-width:20rem}
@@ -862,14 +862,14 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .hint-touch{display:none}
 @media (pointer:coarse){.hint-mouse{display:none}.hint-touch{display:inline}}
 @media (max-width:900px){
-  .story-copy{left:16px;right:16px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:none;width:auto}
+  .story-copy{left:16px;right:16px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));display:block;width:auto}
   .story-rail{margin-bottom:var(--s3);overflow:hidden}
   .story-rail li{padding:7px 10px;font-size:12px}
   .story-rail li.next{display:none}
   .story-step{padding:var(--s4) 0}
-  .story-scrim{background:linear-gradient(0deg,rgba(14,11,13,.9) 0%,rgba(14,11,13,.62) 34%,rgba(14,11,13,0) 58%)}
+  .story-scrim{background:linear-gradient(0deg,rgba(14,11,13,.92) 0%,rgba(14,11,13,.7) 36%,rgba(14,11,13,0) 60%)}
   .story-step .say{font-size:clamp(24px,6.6vw,30px);margin-bottom:var(--s3)}
-  .story-step p{font-size:15px;line-height:1.55}
+  .story-step p{font-size:15.5px;line-height:1.55}
   .story-step .proof{display:none}
   .story-end{top:56px;bottom:auto}
 }
@@ -878,6 +878,23 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story.still{height:auto}.story.still .story-pin{position:static;height:auto;padding:var(--s8) clamp(20px,5vw,72px);display:grid;gap:var(--s7)}
 .story.still .story-gl,.story.still .story-tip,.story.still .story-end,.story.still .story-rail,.story.still .story-scrim,.story.still .story-grain{display:none}
 .story.still .story-pin::after{display:none}
+/* light that builds (world/light.js): a fixed canvas between the section backgrounds and their content */
+#lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
+.lite-on .sec>.w{position:relative;z-index:2}
+.lite{display:none}
+.lite-on .lite{display:block;height:380px;margin:-34px auto 10px;width:min(860px,100%)}
+.lite-on .type-title .lite{height:400px;margin:20px auto 0}
+.lite-on .lite.role{height:340px;margin:40px 0 24px;width:100%;grid-column:1/-1}
+.lite-on .lite.left{width:min(620px,100%);margin-left:0;margin-right:auto}
+.lite-on #v-home .lite{height:330px}
+@media (max-width:700px){.lite-on #v-home .lite{height:230px}}
+.lite-on .lite.right{width:min(620px,100%);margin-left:auto;margin-right:0}
+.lite-on .lite.aside{width:min(560px,100%);height:300px;margin:28px 0 12px auto}
+.lite-on .lite.wide{width:100%;height:300px;margin:18px 0 26px}
+@media (max-width:700px){.lite-on .lite{height:250px}.lite-on .type-title .lite{height:270px}.lite-on .lite.role,.lite-on .lite.aside{height:240px;width:100%;margin-left:0}.lite-on .lite.wide{height:210px}}
+
+
+
 .story.still .story-pin{background-image:none}
 .story.still .story-copy{position:static;transform:none;width:auto;pointer-events:auto}
 .story.still .story-steps{gap:var(--s7)}
@@ -1060,6 +1077,18 @@ html:not([data-theme=dark]){--head-bg:#FAF6F8}
   .areas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 .js-latest .card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+
+/* design system, iteration 8 (with the creative director's review): one content width and side margin,
+   more air between sections, one heading scale, brighter body text and no description smaller than 15 px */
+.sec:not(.type-hero):not(.type-system):not(.type-ticker)>.w{max-width:1240px;padding-left:clamp(20px,4.6vw,64px);padding-right:clamp(20px,4.6vw,64px)}
+.sec{padding:clamp(80px,8.6vw,120px) 0}
+.sec h2{font-size:clamp(30px,3.1vw,40px);line-height:1.15}
+.sec p{max-width:42em}
+[data-theme=dark] .tone-dark,[data-theme=dark] .tone-light,[data-theme=dark] .tone-white{--fg:#F4EAF0;--soft:#C3B6BE}
+.card p{font-size:16px;line-height:1.6}
+.card .org,.card .meta,.badge time,.line .cat,.proj-tag,.tag,.facts dt,.pro2 .proj-tag,.vc-org,.yr>h3 small,.seg em{font-size:13.5px}
+.line .when,.clist time,.pgrid figcaption,.pimg figcaption,.proj-pic figcaption,.proj dt,.pmore dt,.more dl{font-size:14.5px}
+@media (max-width:700px){.sec{padding:72px 0}.sec h2{font-size:clamp(27px,7.4vw,32px)}}
 </style>
 </head>
 <body>
@@ -1180,6 +1209,7 @@ function render(feed){
     if (hs.length < 2) nav.remove();
   });
   if (!QUIET) setTimeout(function(){ document.body.classList.add('settled'); }, 1600);
+  liteBands();
   show(current(), true);
   loadSystem3d(); loadPeak();
 }
@@ -1237,6 +1267,61 @@ function loadSystem3d(){
   document.body.appendChild(sc);
 }
 
+// light that builds (world/light.js): bands where the stream of light points gathers into a figure of what
+// the section is about. Each band says which figure, and the word it writes comes from the page's own data.
+var LIGHT_PAGES = ['experience', 'home', 'projects', 'record', 'profile', 'contact'];
+function liteBands(){
+  if (!GL) return;
+  var mk = function(fig, arg, cls){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); return d; };
+  var before = function(id, fig, arg){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg), h); };
+  var items = function(id){ var s = F.sections.filter(function(x){ return x.id === id; })[0]; return String((s && s.items) || '').split('\n').map(function(l){ return l.split('|').map(function(c){ return c.trim(); }); }).filter(function(c){ return c[0]; }); };
+  // home, after the story: each section gets a figure of its own, set left, centred or right in turn
+  var at = function(id, fig, arg, cls){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg, cls), h); };
+  at('home-meet', 'desk', 'Leadership');
+  at('home-asked', 'board', 'Capabilities');
+  at('home-featured', 'dossier', 'Projects');
+  at('home-exp', 'layers', 'Experience');
+  at('home-latest', 'book', 'Journal');
+  at('home-edu', 'cap', String(items('pro-edu').length));
+  at('home-research', 'lens', 'Research');
+  // the other pages: one signature figure each, under the page title or ahead of the first section
+  var after = function(id, fig, arg){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) l.parentNode.insertBefore(mk(fig, arg), l.nextSibling); };
+  after('proj-title', 'workbench', String(items('exp-projects').length));
+  after('rec-title', 'archive');
+  at('pro-expertise', 'folio', 'Expertise|Education|Research|Training');
+  var cm = $('s-con-main'), rg = cm && cm.querySelector('.reachgrid');
+  if (rg && !cm.querySelector('.lite')){ var ways = [].map.call(cm.querySelectorAll('.ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); rg.parentNode.insertBefore(mk('beacon', ways.join('|')), rg); }
+  var cta = document.querySelector('#s-home-cta .cta');
+  if (cta && !$('s-home-cta').querySelector('.lite')) cta.parentNode.insertBefore(mk('door', 'Get in touch'), cta);
+  var t = $('s-exp-title'), lead = t && (t.querySelector('.lead') || t.querySelector('h1'));
+  if (lead && !t.querySelector('.lite')) lead.parentNode.insertBefore(mk('path'), lead.nextSibling);
+  // career at a glance: the walkway sits between the 4+ figure and the bar, as one composition with them
+  var ct = document.querySelector('#s-exp-career .career-top');
+  if (ct && !(ct.nextElementSibling && ct.nextElementSibling.classList.contains('lite'))) ct.parentNode.insertBefore(mk('timeline', '', 'wide'), ct.nextSibling);
+  // roles: the Trust centred, the next two set to the left, the early roles after their text, to the right
+  [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
+    if ((r.previousElementSibling && r.previousElementSibling.classList.contains('lite')) || (r.nextElementSibling && r.nextElementSibling.classList.contains('lite'))) return;
+    var org = ((r.querySelector('.org') || {}).textContent || '').trim(), o = org.toLowerCase();
+    if (/bukhari/.test(o)) r.parentNode.insertBefore(mk('towers', org.split(',')[0], 'role'), r);
+    else if (/tectesla/.test(o)) r.parentNode.insertBefore(mk('panel', 'Automation', 'role left'), r);
+    else if (/youthbees/.test(o)) r.parentNode.insertBefore(mk('network', 'IT support', 'role left'), r);
+    else r.parentNode.insertBefore(mk('receipt', 'POS · MIS', 'role aside'), r.nextSibling);
+  });
+  var team = items('exp-scope')[0];
+  before('exp-scope', 'team', team ? team[1] : '');
+  // affiliations: heading first, then the rings, then the record
+  var sd = $('s-exp-side'), sh = sd && sd.querySelector('.w h2');
+  if (sh && !sd.querySelector('.lite')) sh.parentNode.insertBefore(mk('rings', items('exp-side').map(function(c){ return c[2] || ''; }).join('|')), sh.nextSibling);
+}
+function loadLight(v){
+  if (!GL) return;
+  if (LIGHT_PAGES.indexOf(v) < 0){ if (window.LIGHT) window.LIGHT.mount(v); return; }
+  if (window.LIGHT) return window.LIGHT.mount(v);
+  if (document.getElementById('lit')) return;
+  var sc = document.createElement('script');
+  sc.type = 'module'; sc.src = 'world/light.js?v=1'; sc.id = 'lit';
+  document.body.appendChild(sc);
+}
 function chrome(){
   var s = F.site, name = s.name || 'Sk Nayem Uddin';
   $('mark').textContent = name; $('mark').setAttribute('data-go', HOME);
@@ -1818,6 +1903,7 @@ function show(v, keepScroll){
   if (v === RECPAGE) drawRecord();
   all('.js-bars').forEach(function(el){ if (el.offsetParent && el.clientWidth !== el._w) paintYears(el); });
   if (!keepScroll) window.scrollTo(0, 0);
+  loadLight(v);
 }
 function go(v){
   if (v === HOME){ if (location.hash) history.pushState(null, '', location.pathname); show(v); }
