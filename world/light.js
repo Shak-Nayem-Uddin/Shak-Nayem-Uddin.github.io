@@ -588,7 +588,7 @@ function figureFor(el){
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uMargin, uE0, uE1, uMorph;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn;
 uniform vec3 uC0, uC1; uniform vec2 uMouse;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
@@ -599,19 +599,25 @@ float kA(float k){ return k > 4.5 ? 1. : k < .5 ? .8 : k < 1.5 ? 1. : k < 2.5 ? 
 float kS(float k){ return k > 4.5 ? .82 : k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
 float kG(float k){ return k > 4.5 ? .45 : k < .5 ? 1. : k < 1.5 ? .45 : .12; }
 vec3 kC(float k){ return k > 4.5 ? uWord : k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
+float late(float k){ return k < .5 ? 1. : k < 1.5 ? .7 : k > 4.5 ? .6 : 0.; }     // fine detail leaves first, the main lines last
+float fine(float k){ return k < .5 ? 0. : k < 1.5 ? .8 : k > 4.5 ? 1. : .5; }      // the main lines arrive first, the writing last
 void main(){
-  vec3 la = rotX(rotY(aFrom, aKf > 4.5 ? uR0 * .2 : uR0), aKf > 4.5 ? 0. : .38);
-  vec3 lb = rotX(rotY(aTo, aKt > 4.5 ? uR1 * .2 : uR1), aKt > 4.5 ? 0. : .38);
-  vec3 A = la * uS0 + uC0, B = lb * uS1 + uC1;
-  float st = aSeed * .6, k = clamp((uF - st) / .4, 0., 1.); k = k * k * (3. - 2. * k);
+  // the journey, driven by the scroll: the figure comes apart, its points travel together, and build the next one
+  float dep = late(aKf) * .1 + aSeed * .16, k = clamp((uF - dep) / (.66 + fine(aKt) * .08), 0., 1.); k = k * k * (3. - 2. * k);
   float m = sin(3.14159265 * k);
-  // the ribbon: filaments twisting round a path that leaves from below the outgoing figure, runs down the empty
-  // margin of the page, clear of the writing, and swings in above the figure it is about to build
-  vec3 s0 = uC0 - vec3(0., uE0 + 12., 0.), s1 = uC1 + vec3(0., uE1 + 12., 0.);
-  vec3 axis = mix(s0, s1, k); float side = smoothstep(0., .14, k) * (1. - smoothstep(.86, 1., k)); axis.x = mix(axis.x, uMargin, side);
+  // a figure loosens with a slow turn as it leaves, and the next one turns gently into place
+  float ra = uR0 - k * 1.1, rb = uR1 + (1. - k) * 1.1;
+  vec3 la = rotX(rotY(aFrom, aKf > 4.5 ? uR0 * .2 : ra), aKf > 4.5 ? 0. : .38);
+  vec3 lb = rotX(rotY(aTo, aKt > 4.5 ? uR1 * .2 : rb), aKt > 4.5 ? 0. : .38);
+  vec3 A = la * uS0 * (1. + k * .5) + uC0, B = lb * uS1 * (1. + (1. - k) * .5) + uC1;
+  // the ribbon: filaments twisting round one spine, down an S-curve through the middle of the composition;
+  // while the reader pauses, the points keep moving slowly along it
+  float q = clamp(k + m * .035 * uCalm * sin(uT * .7 + aSeed * 60.), 0., 1.);
+  vec3 s0 = uC0 - vec3(0., uE0 * .6, 0.), s1 = uC1 + vec3(0., uE1 * .6, 0.);
+  vec3 axis = mix(s0, s1, q); axis.x += sin(6.2831853 * q) * uSwing - sin(3.14159265 * q) * uIn;
   float hh = h(aSeed * 5.), spine = hh < .3 ? 1. : 0., core = hh < .78 ? 1. : 0.;
-  float fil = floor(h(aSeed * 11.) * 3.), tw = k * 7. + uT * .5 + fil * 2.094;
-  float rad = spine > .5 ? 1.5 : (12. + 10. * sin(3.14159265 * k)) * (core > .5 ? 1. : 2.4);
+  float fil = floor(h(aSeed * 11.) * 3.), tw = q * 9. + uT * .5 + fil * 2.094;
+  float rad = spine > .5 ? 1.5 : (15. + 15. * m) * (core > .5 ? 1. : 2.4);
   vec3 rib = axis + vec3(cos(tw) * rad, 0., sin(tw) * rad) + (vec3(h(aSeed * 21.), h(aSeed * 23.), h(aSeed * 29.)) - .5) * (spine > .5 ? 1.6 : core > .5 ? 2.2 : 14.);
   vec3 p = mix(mix(A, B, k), rib, smoothstep(0., .35, m));
   float t = uT + aSeed * 40.;
@@ -625,13 +631,10 @@ void main(){
   float ks = mix(kS(aKf), kS(aKt), k);
   gl_PointSize = uSize * ks * (.75 + h(aSeed * 13.) * .5) * (uD / -mv.z) * (.85 + vZ * .35);
   // the ribbon carries part of the light; the rest dims while it travels, so the stream stays a ribbon
-  float carry = h(aSeed * 3.1) < .42 ? 1. : 1. - m;
+  float carry = h(aSeed * 3.1) < .5 ? 1. : 1. - m;
   float a = mix(kA(aKf), kA(aKt), k) * carry * (uGlow > .5 ? mix(kG(aKf), kG(aKt), k) : 1.);
-  a *= mix(1., spine > .5 ? 1.35 : core > .5 ? .8 : .45, m);
-  // quiet while it leaves the figure and while it crosses the column of writing on its way to the margin
-  if (uMorph > .5) a *= (k < .5 ? .2 + .8 * smoothstep(.1, .6, m) : 1.) * (1. - 2.4 * side * (1. - side));
-  // a figure that has been built stays: it is drawn on its own, so here points show only once they set off
-  if (uMorph > .5 && k <= 0.) a = 0.;
+  a *= mix(1., (spine > .5 ? 1.3 : core > .5 ? .85 : .5) * uFlow, m);   // on a phone the ribbon has to pass behind the text, so it is softer there
+  a *= 1. + uPulse;
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
@@ -663,7 +666,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uMargin: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uMorph: { value: 0 } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -687,33 +690,11 @@ function place(el, i){
   return { c: new THREE.Vector3(x, -y, 0), s, e: hh, side };
 }
 function setSeg(i){
-  if (i === seg) return; seg = i;
+  if (i === seg || i < 0) return; seg = i;
   const A = targets[i], B = targets[Math.min(i + 1, targets.length - 1)];
   geo.attributes.aFrom.array.set(A.p); geo.attributes.aTo.array.set(B.p);
   geo.attributes.aKf.array.set(A.k); geo.attributes.aKt.array.set(B.k);
   ['aFrom', 'aTo', 'aKf', 'aKt'].forEach((a) => { geo.attributes[a].needsUpdate = true; });
-}
-// a built figure keeps its own geometry, so it stays whole while the stream goes on to the next one
-function builtGeo(T){
-  if (T.g) return T.g;
-  const g = T.g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(T.p, 3), k = new THREE.BufferAttribute(T.k, 1);
-  g.setAttribute('position', p); g.setAttribute('aFrom', p); g.setAttribute('aTo', p); g.setAttribute('aKf', k); g.setAttribute('aKt', k);
-  g.setAttribute('aSeed', new THREE.BufferAttribute(geo.attributes.aSeed.array, 1));
-  return g;
-}
-function draw(g, A, B, f, morph, t, turn){
-  pts.geometry = mid.geometry = glow.geometry = g;
-  const inset = W < 700 ? 3 : Math.max(12, (W - 1112) / 4), right = A.side || B.side || seg % 2;
-  [mat, matMid, matGlow].forEach((m) => {
-    const u = m.uniforms;
-    u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
-    u.uE0.value = A.e; u.uE1.value = B.e; u.uMorph.value = morph; u.uMargin.value = right ? document.documentElement.clientWidth - inset : inset;
-    // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
-    u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
-    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
-    u.uMouse.value.set(mouse.x, -mouse.y);
-  });
-  R.render(scene, cam);
 }
 // on a slower machine the widest glow goes first
 let slow = 0, seen = 0, lastT = 0, plain = false;
@@ -722,7 +703,13 @@ function watch(now){
   slow += dt; if (++seen < 90) return;
   if (slow / seen > 25) plain = true; slow = seen = 0;
 }
-let idle = false;
+// keep the middle of the stream in the middle of the screen, however far apart the two figures are: u is how far
+// the reader has come between them, and the answer is the moment at which half of the light has come as far
+function pace(u){
+  const mid = (v) => .13 + .7 * (.5 - Math.sin(Math.asin(1 - 2 * v) / 3)), e = .12;
+  return u < e ? u / e * mid(e) : u > 1 - e ? 1 - (1 - u) / e * (1 - mid(1 - e)) : mid(u);
+}
+let idle = false, pos = 0, prev = 0, pulseAt = 0, wasWhole = true;
 function frame(){
   raf = requestAnimationFrame(frame);
   if (!bands.length || document.hidden) return;
@@ -734,15 +721,28 @@ function frame(){
   if (r0.top > h * 1.25 || r1.bottom < -h * .25){ if (!idle){ idle = true; canvas.style.opacity = 0; R.clear(); } return; }
   if (idle){ idle = false; canvas.style.opacity = 1; }
   if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); }
-  // which two figures are we between? a figure is whole by the time it reaches two thirds of the way down the screen
-  const P = bands.map(place), L = -(H * .68);
-  let i = 0; while (i < P.length - 1 && P[i + 1].c.y >= L) i++;
-  let f = 0;
-  if (i < P.length - 1){ const a = P[i].c.y, b = P[i + 1].c.y; f = (a - L) / Math.max(1, a - b); f = Math.min(1, Math.max(0, f)); }
-  const left = document.documentElement.scrollHeight - (scrollY + H);
-  if (i === P.length - 2 && left < H * .5) f = Math.max(f, 1 - left / (H * .5));
-  f = Math.min(1, Math.max(0, (f - .08) / .87)); if (REDUCE) f = f < .5 ? 0 : 1;
+  // Which two figures are we between, and how far? In pixels of scroll: a figure is whole by the time it has come
+  // up to 62% of the way down the screen, and starts to leave once it has risen to 34%. Between the two its light
+  // is on the way, so the reader always sees it travel. The last figure is always finished at the end of the page.
+  const P = bands.map(place), left = document.documentElement.scrollHeight - (scrollY + H);
+  let goal = 0;
+  for (let j = 0; j < P.length - 1; j++){
+    const a = -P[j].c.y, b = -P[j + 1].c.y, d = Math.max(1, b - a);
+    let from = a - H * .34, to = b - H * .62;                           // how much scroll is left until each moment
+    if (to - from < d * .55){ const c = (a + b) / 2 - H * .48; from = c - d * .275; to = c + d * .275; }
+    if (to > left - 30){ to = left - 30; from = Math.min(from, to - Math.min(d, H) * .5); }
+    if (from <= 0) goal = j + pace(Math.min(1, -from / (to - from)));
+  }
+  if (REDUCE) goal = Math.round(goal);
+  // the light follows the scroll with a little weight, so a wheel step becomes a glide
+  const now = performance.now(), dt = Math.min(.1, (now - prev) / 1000); prev = now;
+  if (seg < 0 || Math.abs(goal - pos) > 1.6 || REDUCE) pos = goal; else pos += (goal - pos) * (1 - Math.exp(-dt * 7));
+  if (Math.abs(goal - pos) < .0015) pos = goal;
+  const i = Math.max(0, Math.min(P.length - 2, Math.floor(pos))), f = P.length < 2 ? 0 : Math.min(1, pos - i);
   setSeg(i);
+  // a soft swell of light at the moment a figure is complete
+  const whole = f < .004 || f > .996; if (whole && !wasWhole) pulseAt = now; wasWhole = whole;
+  const pulse = whole && !REDUCE ? .16 * Math.exp(-(now - pulseAt) / 260) : 0;
   const A = P[i], B = P[Math.min(i + 1, P.length - 1)], t = performance.now() / 1000 - t0;
   const lightNow = isLight(f < .5 ? bands[i] : bands[Math.min(i + 1, bands.length - 1)]) ? 1 : 0;
   if (lightNow !== lightMode){
@@ -753,17 +753,24 @@ function frame(){
   mid.visible = !lightNow; glow.visible = !lightNow && !plain;
   const sway = REDUCE ? 0 : Math.sin(t * .22) * .05, mx = mouse.x > -9000 ? (mouse.x / W - .5) * .12 : 0;
   const turn = (q) => sway + mx + Math.max(-.5, Math.min(.5, q.c.y / H + .5)) * .12;
-  R.clear();
-  const last = f >= 1 ? Math.min(i + 1, P.length - 1) : i;
-  for (let j = 0; j <= last; j++){ const y = -P[j].c.y; if (y + P[j].e > -60 && y - P[j].e < H + 60) draw(builtGeo(targets[j]), P[j], P[j], 0, 0, t, turn); }
-  if (f > 0 && f < 1) draw(geo, A, B, f, 1, t, turn);
+  // an S through the middle of the page between centred figures; a narrower one inside the column beside the roles
+  const swing = (seg % 2 ? 1 : -1) * W * (W < 700 ? .12 : A.side && B.side ? .05 : A.side || B.side ? .09 : .16);
+  [mat, matMid, matGlow].forEach((m) => {
+    const u = m.uniforms;
+    u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
+    u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .95; u.uIn.value = A.side && B.side ? W * .055 : 0;
+    // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
+    u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
+    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
+    u.uMouse.value.set(mouse.x, -mouse.y);
+  });
+  R.clear(); R.render(scene, cam);
 }
 function mount(v){
   bands = [...document.querySelectorAll('#v-' + v + ' .lite[data-fig]')];
   if (!bands.length){ if (canvas) canvas.style.opacity = 0; return; }
   if (!R) setup();
   canvas.style.opacity = 1;
-  targets.forEach((T) => { if (T.g) T.g.dispose(); });
   targets = bands.map(figureFor); seg = -1;
   if (!raf) raf = requestAnimationFrame(frame);
 }
