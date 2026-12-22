@@ -588,7 +588,7 @@ function figureFor(el){
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn, uGhost;
 uniform vec3 uC0, uC1; uniform vec2 uMouse;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
@@ -634,7 +634,7 @@ void main(){
   float carry = h(aSeed * 3.1) < .5 ? 1. : 1. - m;
   float a = mix(kA(aKf), kA(aKt), k) * carry * (uGlow > .5 ? mix(kG(aKf), kG(aKt), k) : 1.);
   a *= mix(1., (spine > .5 ? 1.3 : core > .5 ? .85 : .5) * uFlow, m);   // on a phone the ribbon has to pass behind the text, so it is softer there
-  a *= 1. + uPulse;
+  a *= (1. + uPulse) * uGhost;
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
@@ -666,7 +666,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -696,6 +696,14 @@ function setSeg(i){
   geo.attributes.aKf.array.set(A.k); geo.attributes.aKt.array.set(B.k);
   ['aFrom', 'aTo', 'aKf', 'aKt'].forEach((a) => { geo.attributes[a].needsUpdate = true; });
 }
+// the outline of a figure: a third of its points, on a geometry of its own
+function outline(T){
+  if (T.g) return T.g;
+  const g = T.g = new THREE.BufferGeometry(), n = Math.floor(N * .36), p = new THREE.BufferAttribute(T.p.slice(0, n * 3), 3), k = new THREE.BufferAttribute(T.k.slice(0, n), 1);
+  ['position', 'aFrom', 'aTo'].forEach((a) => g.setAttribute(a, p)); ['aKf', 'aKt'].forEach((a) => g.setAttribute(a, k));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(geo.attributes.aSeed.array.slice(0, n), 1));
+  return g;
+}
 // on a slower machine the widest glow goes first
 let slow = 0, seen = 0, lastT = 0, plain = false;
 function watch(now){
@@ -722,13 +730,13 @@ function frame(){
   if (idle){ idle = false; canvas.style.opacity = 1; }
   if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); }
   // Which two figures are we between, and how far? In pixels of scroll: a figure is whole by the time it has come
-  // up to 62% of the way down the screen, and starts to leave once it has risen to 34%. Between the two its light
+  // up to 70% of the way down the screen, and starts to leave once it has risen to 27%. Between the two its light
   // is on the way, so the reader always sees it travel. The last figure is always finished at the end of the page.
   const P = bands.map(place), left = document.documentElement.scrollHeight - (scrollY + H);
   let goal = 0;
   for (let j = 0; j < P.length - 1; j++){
     const a = -P[j].c.y, b = -P[j + 1].c.y, d = Math.max(1, b - a);
-    let from = a - H * .34, to = b - H * .62;                           // how much scroll is left until each moment
+    let from = a - H * .27, to = b - H * .7;                           // how much scroll is left until each moment
     if (to - from < d * .55){ const c = (a + b) / 2 - H * .48; from = c - d * .275; to = c + d * .275; }
     if (to > left - 30){ to = left - 30; from = Math.min(from, to - Math.min(d, H) * .5); }
     if (from <= 0) goal = j + pace(Math.min(1, -from / (to - from)));
@@ -765,12 +773,23 @@ function frame(){
     u.uMouse.value.set(mouse.x, -mouse.y);
   });
   R.clear(); R.render(scene, cam);
+  // where the light is not, a quiet outline of each figure keeps its place, so no part of the page stands empty:
+  // the stream arrives and lights the drawing up, and leaves the drawing behind when it goes
+  mid.visible = glow.visible = false; const u = mat.uniforms; u.uF.value = 0; u.uPulse.value = 0;
+  P.forEach((q, j) => {
+    const y = -q.c.y, g = j === i ? Math.min(1, f * 3) : j === i + 1 ? Math.min(1, (1 - f) * 3) : 1;
+    if (g < .02 || y + q.e < -20 || y - q.e > H + 20) return;
+    pts.geometry = outline(targets[j]); u.uGhost.value = .4 * g; u.uC0.value.copy(q.c); u.uC1.value.copy(q.c); u.uS0.value = u.uS1.value = q.s; u.uR0.value = u.uR1.value = turn(q);
+    R.render(scene, cam);
+  });
+  u.uGhost.value = 1; pts.geometry = geo;
 }
 function mount(v){
   bands = [...document.querySelectorAll('#v-' + v + ' .lite[data-fig]')];
   if (!bands.length){ if (canvas) canvas.style.opacity = 0; return; }
   if (!R) setup();
   canvas.style.opacity = 1;
+  targets.forEach((T) => { if (T.g) T.g.dispose(); });
   targets = bands.map(figureFor); seg = -1;
   if (!raf) raf = requestAnimationFrame(frame);
 }
