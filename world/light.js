@@ -636,10 +636,17 @@ function setSeg(i){
   geo.attributes.aKf.array.set(A.k); geo.attributes.aKt.array.set(B.k);
   ['aFrom', 'aTo', 'aKf', 'aKt'].forEach((a) => { geo.attributes[a].needsUpdate = true; });
 }
+let idle = false;
 function frame(){
   raf = requestAnimationFrame(frame);
   if (!bands.length || document.hidden) return;
   const w = innerWidth, h = innerHeight;
+  // when no figure is near the screen (the hero and the five-stage story above the first figure, or the page
+  // end below the last) nothing is drawn, so the story keeps the whole GPU: sharing it made the story turn its
+  // bloom off and lower its resolution, which left its lights dim and its pages shimmering
+  const r0 = bands[0].getBoundingClientRect(), r1 = bands[bands.length - 1].getBoundingClientRect();
+  if (r0.top > h * 1.25 || r1.bottom < -h * .25){ if (!idle){ idle = true; canvas.style.opacity = 0; R.clear(); } return; }
+  if (idle){ idle = false; canvas.style.opacity = 1; }
   if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); }
   // which two figures are we between? the reading line sits a little above the middle of the screen
   const P = bands.map(place), L = -(H * .42);
