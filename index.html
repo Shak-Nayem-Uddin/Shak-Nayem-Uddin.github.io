@@ -882,6 +882,8 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 #lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
 .lite-on .sec>.w{position:relative;z-index:2}
 .lite{display:none}
+/* the cards are clear glass, not frosted: the stream stays visible as it passes behind them */
+.lite-on .card,.lite-on .xp article,.lite-on .badge,.lite-on .area{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite-on .lite{display:block;height:230px;margin:0 auto 30px;width:min(820px,100%)}
 /* a page title with a figure under it closes up to the next section */
 .lite-on .sec.type-title:has(.lite){padding-bottom:16px}

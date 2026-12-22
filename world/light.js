@@ -588,7 +588,7 @@ function figureFor(el){
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn;
 uniform vec3 uC0, uC1; uniform vec2 uMouse;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
@@ -614,7 +614,7 @@ void main(){
   // while the reader pauses, the points keep moving slowly along it
   float q = clamp(k + m * .035 * uCalm * sin(uT * .7 + aSeed * 60.), 0., 1.);
   vec3 s0 = uC0 - vec3(0., uE0 * .6, 0.), s1 = uC1 + vec3(0., uE1 * .6, 0.);
-  vec3 axis = mix(s0, s1, q); axis.x += sin(6.2831853 * q) * uSwing;
+  vec3 axis = mix(s0, s1, q); axis.x += sin(6.2831853 * q) * uSwing - sin(3.14159265 * q) * uIn;
   float hh = h(aSeed * 5.), spine = hh < .3 ? 1. : 0., core = hh < .78 ? 1. : 0.;
   float fil = floor(h(aSeed * 11.) * 3.), tw = q * 9. + uT * .5 + fil * 2.094;
   float rad = spine > .5 ? 1.5 : (15. + 15. * m) * (core > .5 ? 1. : 2.4);
@@ -666,7 +666,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -703,6 +703,12 @@ function watch(now){
   slow += dt; if (++seen < 90) return;
   if (slow / seen > 25) plain = true; slow = seen = 0;
 }
+// keep the middle of the stream in the middle of the screen, however far apart the two figures are: u is how far
+// the reader has come between them, and the answer is the moment at which half of the light has come as far
+function pace(u){
+  const mid = (v) => .13 + .7 * (.5 - Math.sin(Math.asin(1 - 2 * v) / 3)), e = .12;
+  return u < e ? u / e * mid(e) : u > 1 - e ? 1 - (1 - u) / e * (1 - mid(1 - e)) : mid(u);
+}
 let idle = false, pos = 0, prev = 0, pulseAt = 0, wasWhole = true;
 function frame(){
   raf = requestAnimationFrame(frame);
@@ -725,7 +731,7 @@ function frame(){
     let from = a - H * .34, to = b - H * .62;                           // how much scroll is left until each moment
     if (to - from < d * .55){ const c = (a + b) / 2 - H * .48; from = c - d * .275; to = c + d * .275; }
     if (to > left - 30){ to = left - 30; from = Math.min(from, to - Math.min(d, H) * .5); }
-    if (from <= 0) goal = j + Math.min(1, -from / (to - from));
+    if (from <= 0) goal = j + pace(Math.min(1, -from / (to - from)));
   }
   if (REDUCE) goal = Math.round(goal);
   // the light follows the scroll with a little weight, so a wheel step becomes a glide
@@ -752,7 +758,7 @@ function frame(){
   [mat, matMid, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
-    u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .5 : .9;
+    u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .95; u.uIn.value = A.side && B.side ? W * .055 : 0;
     // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
     u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
     u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
