@@ -882,22 +882,20 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 #lite{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .6s}
 .lite-on .sec>.w{position:relative;z-index:2}
 .lite{display:none}
-.lite-on .lite{display:block;height:290px;margin:0 auto 26px;width:min(820px,100%)}
+.lite-on .lite{display:block;height:230px;margin:0 auto 30px;width:min(820px,100%)}
 /* a page title with a figure under it closes up to the next section */
 .lite-on .sec.type-title:has(.lite){padding-bottom:16px}
 .lite-on .type-title:has(.lite)+.sec{padding-top:clamp(36px,4vw,56px)}
-.lite-on .type-title .lite{height:290px;margin:18px auto 0}
-.lite-on #s-exp-title .lite{height:310px}
-.lite-on .lite.wide{width:100%;height:280px;margin:8px 0 18px}
+.lite-on .type-title .lite{height:225px;margin:28px auto 0}
 /* date rail | text | figure, the figure top-aligned with the role heading */
 .lite-on .role.has-fig{grid-template-columns:200px minmax(0,1fr) minmax(0,.62fr)}
 .lite-on .role.has-fig>.lite.side,.lite-on .role.has-fig:last-child>.lite.side{border:0;padding:0}
 .lite-on .role.has-fig>.lite.side::before,.lite-on .role.has-fig>.lite.side::after{display:none}
-.lite-on .role.has-fig>.lite.side{grid-column:3;grid-row:1 / span 3;align-self:start;width:100%;height:290px;margin:-14px 0 0}
+.lite-on .role.has-fig>.lite.side{grid-column:3;grid-row:1 / span 3;align-self:start;position:sticky;top:112px;width:100%;height:230px;margin:4px 0 0}
 /* contact: the beacon above the card, in the card's column */
-.lite-on .vcbox>.lite.over-card{width:min(100%,440px);height:260px;margin:0 auto 32px}
-@media (max-width:820px){.lite-on .role.has-fig{display:flex;flex-direction:column}.lite-on .role.has-fig>time{order:0}.lite-on .role.has-fig>.lite.side{order:1;height:190px;margin:6px 0 4px}.lite-on .role.has-fig>div{order:2}}
-@media (max-width:700px){.lite-on .lite{height:210px;margin-bottom:24px}.lite-on .type-title .lite{height:210px}.lite-on .lite.wide{height:190px}.lite-on .vcbox>.lite.over-card{height:210px;margin-bottom:24px}.lite-on .role.has-fig>.lite.side{height:210px;margin:8px 0 24px}.lite-on #s-exp-title .lite{height:220px;margin-bottom:32px}}
+.lite-on .vcbox>.lite.over-card{width:min(100%,440px);height:230px;margin:0 auto 32px}
+@media (max-width:820px){.lite-on .role.has-fig{display:flex;flex-direction:column}.lite-on .role.has-fig>time{order:0}.lite-on .role.has-fig>.lite.side{order:1;position:static;height:190px;margin:6px 0 4px}.lite-on .role.has-fig>div{order:2}}
+@media (max-width:700px){.lite-on .lite{height:180px;margin-bottom:24px}.lite-on .type-title .lite{height:165px;margin-top:20px;margin-bottom:0}.lite-on .vcbox>.lite.over-card{height:180px;margin-bottom:24px}.lite-on .role.has-fig>.lite.side{height:180px;margin:8px 0 24px}}
 
 
 
@@ -1311,16 +1309,16 @@ function liteBands(){
   var mk = function(fig, arg, cls, word){ var d = document.createElement('div'); d.className = 'lite' + (cls ? ' ' + cls : ''); d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-fig', fig); if (arg) d.setAttribute('data-arg', arg); if (word) d.setAttribute('data-word', word); return d; };
   var items = function(id){ var s = F.sections.filter(function(x){ return x.id === id; })[0]; return String((s && s.items) || '').split('\n').map(function(l){ return l.split('|').map(function(c){ return c.trim(); }); }).filter(function(c){ return c[0]; }); };
   var at = function(id, fig, arg, word){ var s = $('s-' + id), h = s && s.querySelector('.w h2'); if (h && !s.querySelector('.lite')) h.parentNode.insertBefore(mk(fig, arg, '', word), h); };
-  var after = function(id, fig, arg, word){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) l.parentNode.insertBefore(mk(fig, arg, '', word), l.nextSibling); };
+  var after = function(id, fig, arg, word){ var t = $('s-' + id), l = t && (t.querySelector('.lead') || t.querySelector('h1')); if (l && !t.querySelector('.lite')) { var d = mk(fig, arg, '', word); d.setAttribute('data-anchor', 'top'); l.parentNode.insertBefore(d, l.nextSibling); } };
   // beside: the figure takes a third column of an entry that has a date rail and text
-  var beside = function(r, fig, arg){ if (!r || r.querySelector('.lite')) return; r.classList.add('has-fig'); r.appendChild(mk(fig, arg, 'side', 'none')); };
+  var beside = function(r, fig, arg){ if (!r || r.querySelector('.lite')) return; r.classList.add('has-fig'); var d = mk(fig, arg, 'side', 'none'); d.setAttribute('data-anchor', 'side'); r.appendChild(d); };
   // home, after the story: centred above each centred heading, no repeated words
   at('home-meet', 'desk', '', 'none');
   at('home-asked', 'board', '', 'none');
   at('home-featured', 'dossier', '', 'none');
-  at('home-exp', 'layers', '', 'none');
+  at('home-exp', 'briefcase', '', 'none');
   at('home-latest', 'book', '', 'none');
-  at('home-edu', 'cap', String(items('pro-edu').length), 'none');
+  at('home-edu', 'diploma', String(items('pro-edu').length), 'none');
   at('home-research', 'lens', '', 'none');
   var cta = document.querySelector('#s-home-cta .cta');
   if (cta && !$('s-home-cta').querySelector('.lite')) cta.parentNode.insertBefore(mk('door', '', '', 'none'), cta);
@@ -1332,9 +1330,7 @@ function liteBands(){
   var vc = document.querySelector('#s-con-main .vcbox');
   if (vc && !vc.querySelector('.lite')){ var ways = [].map.call(document.querySelectorAll('#s-con-main .ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); vc.insertBefore(mk('beacon', ways.join('|'), 'over-card', 'none'), vc.firstChild); }
   // experience
-  after('exp-title', 'path');
-  var ct = document.querySelector('#s-exp-career .career-top');
-  if (ct && !(ct.nextElementSibling && ct.nextElementSibling.classList.contains('lite'))) ct.parentNode.insertBefore(mk('timeline', '', 'wide', 'none'), ct.nextSibling);
+  after('exp-title', 'bridge', '', 'none');
   [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
     var o = ((r.querySelector('.org') || {}).textContent || '').trim().toLowerCase();
     beside(r, /bukhari/.test(o) ? 'towers' : /tectesla/.test(o) ? 'panel' : /youthbees/.test(o) ? 'network' : 'receipt');
@@ -1349,7 +1345,7 @@ function loadLight(v){
   if (window.LIGHT) return window.LIGHT.mount(v);
   if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/light.js?v=3'; sc.id = 'lit';
+  sc.type = 'module'; sc.src = 'world/light.js?v=4'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 // phones: the menu button opens the page list; choosing a page, Escape or a tap outside closes it
