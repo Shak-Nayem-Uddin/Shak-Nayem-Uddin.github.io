@@ -335,13 +335,18 @@ const FIG = {
   book(S, word){
     const Y = -.38;
     [-1, 1].forEach((sd) => {
-      for (let i = 0; i < N * .07; i++){ const u = rnd(), z = (rnd() - .5) * 1.1; put(S, sd * u * 1.25, Y + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), z, u > .97 || Math.abs(z) > .53 ? MAIN : SEC); }
+      for (let i = 0; i < N * .035; i++){ const u = rnd(), z = (rnd() - .5) * 1.1; put(S, sd * u * 1.25, Y + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), z, u > .97 || Math.abs(z) > .53 ? MAIN : SEC); }
       const edge = []; for (let i = 0; i <= 12; i++){ const u = i / 12; edge.push([sd * u * 1.25, Y + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), .55]); }
       poly(S, edge, N * .03, MAIN, .003); poly(S, edge.map((e) => [e[0], e[1], -.55]), N * .03, MAIN, .003);
       for (let r = 0; r < 6; r++){ const z = .38 - r * .14; for (let i = 0; i < N * .006; i++){ const u = .12 + rnd() * .75; put(S, sd * u * 1.25, Y + .01 + Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * .16 * (1 - u * .35), z, WORD); } }
     });
     // pages turning over the spine
-    [.36, .5, .64].forEach((q, j) => { const a = Math.PI * q; for (let i = 0; i < N * .018; i++){ const u = rnd(), z = (rnd() - .5) * 1.1; put(S, Math.cos(a) * u * 1.15, Y + .03 + Math.sin(a) * u * .95, z, Math.abs(z) > .52 || u > .96 ? MAIN : SEC); } });
+    [.4, .56].forEach((q) => {
+      const a = Math.PI * q, tip = (u) => [Math.cos(a) * u * 1.1, Y + .03 + Math.sin(a) * u * .9];
+      const P1 = tip(1);
+      poly(S, [[0, Y + .03, .55], [P1[0], P1[1], .55], [P1[0], P1[1], -.55], [0, Y + .03, -.55]], N * .03, MAIN, .003);
+      for (let i = 0; i < N * .008; i++){ const u = .1 + rnd() * .85, z = (rnd() - .5) * 1.0, T = tip(u); put(S, T[0], T[1], z, SEC); }
+    });
     line(S, [0, Y + .01, -.56], [0, Y + .01, .56], N * .01, MAIN, .003);
     line(S, [.08, Y + .03, .55], [.12, Y - .3, .62], N * .006, WORD, .003);
     text(S, word || 'Journal', 0, WORD_Y, EM, N * .19);
@@ -536,7 +541,7 @@ varying float vA; varying vec3 vCol;
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 float h(float n){ return fract(sin(n) * 43758.5453); }
-float kA(float k){ return k < .5 ? .8 : k < 1.5 ? 1. : k < 2.5 ? .42 : k < 3.5 ? .12 : .45; }
+float kA(float k){ return k < .5 ? .95 : k < 1.5 ? 1. : k < 2.5 ? .45 : k < 3.5 ? .07 : .55; }
 float kS(float k){ return k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
 float kG(float k){ return k < .5 ? 1. : k < 1.5 ? .45 : .12; }
 vec3 kC(float k){ return k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
@@ -581,7 +586,7 @@ uniform float uLight, uGlow;
 varying float vA; varying vec3 vCol;
 void main(){
   float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d);
-  a = uGlow > 1.5 ? a * a * .065 : (uGlow > .5 ? a * a * .24 : pow(a, 2.2) * 1.1);
+  a = uGlow > 1.5 ? a * a * .075 : (uGlow > .5 ? a * a * .3 : pow(a, 2.2) * 1.3);
   if (uLight > .5) gl_FragColor = vec4(vCol, a * vA);
   else gl_FragColor = vec4(vCol * a * vA, a * vA);
 }`;
@@ -660,7 +665,7 @@ function frame(){
     // each figure turns a little as it passes through the screen, so its depth shows
     u.uR0.value = sway + mx + (A.c.y / H + .5) * .4; u.uR1.value = sway + mx + (B.c.y / H + .5) * .4; u.uD.value = D;
     u.uSwing.value = (seg % 2 ? 1 : -1) * Math.min(W * .14, 200);
-    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
+    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 8 : 3.2) * DPR * (LOW ? 1.25 : 1);
     u.uMouse.value.set(mouse.x, -mouse.y);
   });
   R.render(scene, cam);
