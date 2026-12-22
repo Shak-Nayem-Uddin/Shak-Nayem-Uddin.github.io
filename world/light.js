@@ -18,7 +18,8 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 const LOW = Q.get('tier') === 'C' || (COARSE && Math.min(screen.width, screen.height) < 820);
 const N = LOW ? 9000 : 22000;
 const DPR = Math.min(devicePixelRatio || 1, LOW ? 1.5 : 2);
-const MAIN = 0, WORD = 1, GROUND = 2, TRACE = 3, SEC = 4;
+const MAIN = 0, WORD = 1, GROUND = 2, TRACE = 3, SEC = 4, TYPE = 5;
+const PITCH = .38;   // every figure is seen from slightly above; written type faces the reader
 
 let R, canvas, scene, cam, pts, glow, mid, geo, mat, matGlow, matMid, W = 0, H = 0, D = 1;
 let bands = [], targets = [], seg = -1, lightMode = -1, raf = 0;
@@ -64,21 +65,22 @@ function text(S, str, cx, cy, em, n){
   const main = em >= .16;   // a word or caption; smaller type is a label that belongs to the figure
   if (main && S.noWord) return;
   const s = em / on.fs, i0 = S.k.length; n = Math.round(n);
-  for (let i = 0; i < n; i++){ const j = Math.floor(rnd() * on.length / 2) * 2; put(S, cx + (on[j] - 1000) * s, cy - (on[j + 1] - 150) * s, 0, WORD); }
+  for (let i = 0; i < n; i++){ const j = Math.floor(rnd() * on.length / 2) * 2; put(S, cx + (on[j] - 1000) * s, cy - (on[j + 1] - 150) * s, 0, TYPE); }
   if (main) (S.tx = S.tx || []).push([i0, S.k.length]);
 }
 
-// every figure is centred on its own drawn bounds and scaled to one common size, so it sits in the middle
-// of its band whatever its shape; its caption, if any, is set just under it and the two are centred together.
-// Bounds are taken as the figure is seen (turned back .38 rad), leaving out the ground, the traces and the caption.
+// every figure is centred on its own drawn bounds and scaled to one common size; its caption, if any, is set
+// just under it. The half width and half height of the whole group are kept (S.hw, S.hh), so the figure can be
+// set against an edge: standing on its heading, hanging from its lead, or flush with the right of its column.
+// Bounds are taken as the figure is seen, leaving out the ground, the traces and the caption.
 function normalise(S){
-  const p = S.p, k = S.k, n = k.length; if (!n) return;
+  const p = S.p, k = S.k, n = k.length; S.hw = 1.65; S.hh = .95; if (!n) return;
   const cap = new Uint8Array(n); (S.tx || []).forEach(([a, b]) => { for (let i = a; i < b; i++) cap[i] = 1; });
-  const c = Math.cos(.38), sn = Math.sin(.38);
+  const c = Math.cos(PITCH), sn = Math.sin(PITCH);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (let i = 0; i < n; i++){
     if (cap[i] || k[i] === GROUND || k[i] === TRACE) continue;
-    const x = p[3 * i], y = c * p[3 * i + 1] - sn * p[3 * i + 2];
+    const x = p[3 * i], y = k[i] === TYPE ? p[3 * i + 1] : c * p[3 * i + 1] - sn * p[3 * i + 2];
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
   if (x0 > x1) return;
@@ -86,13 +88,14 @@ function normalise(S){
   let t0 = 1e9, t1 = -1e9;
   for (let i = 0; i < n; i++){
     if (cap[i]){ const y = p[3 * i + 1]; if (y < t0) t0 = y; if (y > t1) t1 = y; continue; }
-    p[3 * i] = (p[3 * i] - cx) * q; p[3 * i + 1] = (p[3 * i + 1] - cy / c) * q; p[3 * i + 2] *= q;
+    p[3 * i] = (p[3 * i] - cx) * q; p[3 * i + 1] = (p[3 * i + 1] - (k[i] === TYPE ? cy : cy / c)) * q; p[3 * i + 2] *= q;
   }
-  const fb = -(y1 - y0) * q / 2, th = t1 > t0 ? t1 - t0 : 0, gap = th ? .16 : 0, lift = (th + gap) / 2;
+  const fh = (y1 - y0) * q, th = t1 > t0 ? t1 - t0 : 0, gap = th ? .16 : 0, lift = (th + gap) / 2;
   for (let i = 0; i < n; i++){
-    if (cap[i]) p[3 * i + 1] += (fb - gap - t1) + lift;
-    else p[3 * i + 1] += lift / c;
+    if (cap[i]) p[3 * i + 1] += -fh / 2 - gap - t1 + lift;
+    else p[3 * i + 1] += k[i] === TYPE ? lift : lift / c;
   }
+  S.hw = (x1 - x0) * q / 2; S.hh = (fh + gap + th) / 2;
 }
 
 // ---------------------------------------------------------------- page data
@@ -118,6 +121,22 @@ function short(name){
 // ---------------------------------------------------------------- figures
 const EM = .2, EM_LONG = .165, WORD_Y = -1.02;
 const FIG = {
+  // experience: a career built across several fields, as a suspension bridge: two towers, the main cables and
+  // their hangers, one deck, and a lamp on the deck at the start of each real role
+  bridge(S){
+    const X = 1.7, T = .82, Z = .2, deck = -.3, top = .72, low = -.14;
+    const cable = (x) => { const a = Math.abs(x); if (a <= T) return low + (top - low) * (a / T) * (a / T); const u = (a - T) / (X - T); return top + (deck - top) * (1 - (1 - u) * (1 - u) * .82 - .18 * (1 - u)); };
+    [-Z, Z].forEach((z) => {
+      line(S, [-X, deck, z], [X, deck, z], N * .05, MAIN, .004); line(S, [-X, deck - .07, z], [X, deck - .07, z], N * .02, SEC, .003);
+      const c = []; for (let i = 0; i <= 68; i++){ const x = -X + i / 68 * 2 * X; c.push([x, cable(x), z]); } poly(S, c, N * .07, MAIN, .004);
+      for (let x = -X + .14; x < X - .1; x += .115) if (Math.abs(Math.abs(x) - T) > .05) line(S, [x, deck, z], [x, cable(x), z], N * .0022, SEC, .002);
+      [-T, T].forEach((x) => { line(S, [x - .035, -.78, z], [x - .035, top + .06, z], N * .017, MAIN, .003); line(S, [x + .035, -.78, z], [x + .035, top + .06, z], N * .017, MAIN, .003); });
+    });
+    [-T, T].forEach((x) => { [-.5, .1, .42, top + .06].forEach((y) => { line(S, [x, y, -Z], [x, y, Z], N * .006, MAIN, .004); }); boxEdges(S, [x, -.79, 0], .24, .06, .6, N * .012, MAIN); });
+    for (let x = -X; x <= X + .01; x += X / 14) line(S, [x, deck, -Z], [x, deck, Z], N * .0016, SEC, .002);
+    const C = careers(); if (C.length){ const a0 = C[0].a, a1 = Math.max(...C.map((c) => c.b)); C.forEach((c) => { const x = -X + .12 + (c.a - a0) / (a1 - a0) * (2 * X - .24); line(S, [x, deck, Z], [x, deck + .13, Z], N * .003, WORD, .002); ball(S, [x, deck + .16, Z], .032, N * .006, WORD); }); }
+    traces(S, N * .01);
+  },
   // the career path: a two-rail pathway that climbs and comes forward, a glowing node at each real role start
   path(S){
     const C = careers(); if (!C.length) return FIG.mark(S, 'Career');
@@ -237,13 +256,11 @@ const FIG = {
   // affiliations: three rings in perspective at different depths, linked where they meet, with one stream
   // running through all three
   rings(S, names){
-    const n = Math.max(1, names.length), sp = 3.1 / n, r = Math.min(.6, sp * .43);
-    const C = names.map((nm, i) => [(i - (n - 1) / 2) * sp, .02, (i - (n - 1) / 2) * -.45]), ry = names.map((nm, i) => (i - (n - 1) / 2) * -.45);
-    names.forEach((nm, i) => { ring3(S, C[i], r, ry[i], N * .14 / n * 3, MAIN); ring3(S, C[i], r * .94, ry[i], N * .03 / n * 3, SEC); text(S, nm, C[i][0], C[i][1] - r - .34, .15, N * .09 / n * 3); });
-    for (let i = 1; i < n; i++){ const a = C[i - 1], b = C[i]; ball(S, [(a[0] + b[0]) / 2, a[1] + r * .2, (a[2] + b[2]) / 2], .035, N * .006, WORD); ball(S, [(a[0] + b[0]) / 2, a[1] - r * .2, (a[2] + b[2]) / 2], .035, N * .006, WORD); }
-    const path = [[-1.85, -.55, .5], ...C.map((c, i) => [c[0], c[1] + (i % 2 ? .3 : -.3), c[2]]), [1.85, .55, -.5]];
-    poly(S, path, N * .06, SEC, .004);
-    traces(S, N * .02);
+    const n = Math.max(1, names.length), sp = 3 / n, r = Math.min(.6, sp * .56);
+    const C = names.map((nm, i) => [(i - (n - 1) / 2) * sp, 0, i % 2 ? .1 : -.1]);
+    names.forEach((nm, i) => { const ry = (i - (n - 1) / 2) * -.22; ring3(S, C[i], r, ry, N * .14 / n * 3, MAIN); ring3(S, C[i], r * .93, ry, N * .035 / n * 3, SEC); text(S, nm, C[i][0], 0, .15, N * .09 / n * 3); });
+    // where two organisations meet in one person: a point of light in each overlap
+    for (let i = 1; i < n; i++){ const x = (C[i - 1][0] + C[i][0]) / 2; [.17, -.17].forEach((y) => ball(S, [x, y, 0], .032, N * .006, WORD)); }
   },
   // ---- home page: each figure says what its section holds, never one of the Experience figures again
   // meet: the desk where the systems are built, an open ledger, a laptop and a lamp lighting the work
@@ -374,40 +391,40 @@ const FIG = {
   },
   // research: papers laid out, a lens over one of them, and the references drawn out as linked points
   lens(S, word){
-    [[-.85, -.5, .1, -.12], [-.35, -.46, -.2, .08], [.25, -.5, .15, .16]].forEach(([x, y, z, r], j) => {
-      const c = Math.cos(r), sn = Math.sin(r), Q = (u, v) => [x + u * c - v * sn, y + j * .012, z + u * sn + v * c];
-      poly(S, [Q(-.42, -.3), Q(.42, -.3), Q(.42, .3), Q(-.42, .3), Q(-.42, -.3)], N * .03, MAIN, .003);
-      for (let r2 = 0; r2 < 5; r2++){ const v = -.2 + r2 * .1; line(S, Q(-.32, v), Q(r2 === 0 ? .1 : .32, v), N * .004, j === 1 ? WORD : SEC, .002); }
+    // three papers fanned evenly about the middle one
+    [[-.62, 0, .13], [.62, 0, -.13], [0, .22, 0]].forEach(([x, z, r], j) => {
+      const c = Math.cos(r), sn = Math.sin(r), Q2 = (u, v) => [x + u * c - v * sn, -.5 + j * .02, z + u * sn + v * c];
+      poly(S, [Q2(-.42, -.32), Q2(.42, -.32), Q2(.42, .32), Q2(-.42, .32), Q2(-.42, -.32)], N * .035, MAIN, .003);
+      for (let i = 0; i < 5; i++){ const v = -.2 + i * .1; line(S, Q2(-.32, v), Q2(i === 0 ? .1 : .32, v), N * .004, j === 2 ? WORD : SEC, .002); }
     });
-    // the lens, upright, looking at the middle paper
-    const L = [-.3, -.12, .05]; ring3(S, L, .23, -.35, N * .04, MAIN); ring3(S, L, .2, -.35, N * .012, SEC);
-    line(S, [L[0] + .13, L[1] - .19, L[2] - .06], [L[0] + .3, L[1] - .38, L[2] - .12], N * .012, MAIN, .005);
-    // references: points linked out to the right
-    const nodes = [[.9, .35, -.2], [1.35, .12, 0], [1.2, .62, -.35], [1.55, .5, .1], [.8, .75, .05]];
-    nodes.forEach((n2, i) => { ball(S, n2, .055, N * .008, i % 2 ? MAIN : WORD); ring(S, n2, .1, .1, N * .006, SEC, 'xy'); line(S, i ? nodes[i - 1] : [L[0] + .23, L[1], L[2]], n2, N * .012, SEC, .003); });
-    line(S, nodes[1], nodes[3], N * .005, SEC, .003);
-    ring(S, [0, -.74, 0], 1.7, .3, N * .022, GROUND);
+    // the lens over the middle paper
+    const L = [0, -.06, .16]; ring3(S, L, .25, 0, N * .045, MAIN); ring3(S, L, .215, 0, N * .012, SEC);
+    line(S, [.17, -.25, .16], [.36, -.46, .2], N * .016, MAIN, .008);
+    // the references it leads to: linked points in an even arc above
+    const nodes = [[-1.15, .12, 0], [-.68, .5, -.1], [0, .66, -.15], [.68, .5, -.1], [1.15, .12, 0]];
+    nodes.forEach((q, i) => { ball(S, q, .05, N * .008, i % 2 ? MAIN : WORD); ring(S, q, .095, .095, N * .007, SEC, 'xy'); if (i) line(S, nodes[i - 1], q, N * .012, SEC, .003); });
+    line(S, [0, .2, .16], nodes[2], N * .01, SEC, .003); line(S, nodes[1], nodes[3], N * .008, SEC, .003);
     text(S, word || 'Research', 0, WORD_Y, EM, N * .19);
-    traces(S, N * .015);
+    traces(S, N * .01);
   },
-  // featured projects: the evidence of one project — a framed photograph, the scope document in front of it,
-  // a rose-gold timeline rail below and a marker where it delivered
+  // featured projects: the evidence of one project — its photograph shown on an easel,
+  // standing on the rose-gold rail the project ran along, with a point of light at each stage
   dossier(S, word){
-    const F = (u, v) => [-.2 + u, -.1 + v * .96, -.2 - v * .26];
-    poly(S, [F(-.85, -.5), F(.85, -.5), F(.85, .5), F(-.85, .5), F(-.85, -.5)], N * .06, MAIN, .004);
-    poly(S, [F(-.78, -.43), F(.78, -.43), F(.78, .43), F(-.78, .43), F(-.78, -.43)], N * .02, SEC, .003);
+    const F = (u, v) => [u, -.06 + v * .96, -.2 - v * .2];
+    poly(S, [F(-.95, -.5), F(.95, -.5), F(.95, .5), F(-.95, .5), F(-.95, -.5)], N * .07, MAIN, .004);
+    poly(S, [F(-.87, -.42), F(.87, -.42), F(.87, .42), F(-.87, .42), F(-.87, -.42)], N * .022, SEC, .003);
     // inside the frame, the plain sign of a photograph: a horizon of hills and a sun
-    poly(S, [F(-.78, -.2), F(-.45, .1), F(-.2, -.12), F(.15, .22), F(.5, -.08), F(.78, .05)], N * .025, SEC, .003);
-    ring(S, F(.42, .28), .07, .07, N * .006, WORD, 'xy');
-    for (let i = 0; i < N * .02; i++){ const u = (rnd() - .5) * 1.5, v = -.43 + rnd() * .3; put(S, ...F(u, v), TRACE); }
-    const D = (u, v) => [.75 + u, -.62, .35 + v];
-    poly(S, [D(-.42, -.28), D(.42, -.28), D(.42, .28), D(-.42, .28), D(-.42, -.28)], N * .03, MAIN, .003);
-    for (let r = 0; r < 5; r++) line(S, D(-.32, -.16 + r * .08), D(r % 2 ? .1 : .3, -.16 + r * .08), N * .005, WORD, .002);
-    line(S, [-1.6, -.72, .5], [1.6, -.72, .5], N * .025, SEC, .003);
-    [-1.2, -.5, .2, .9].forEach((x) => line(S, [x, -.72, .44], [x, -.72, .56], N * .002, SEC, .002));
-    ball(S, [1.45, -.72, .5], .05, N * .008, WORD); ring(S, [1.45, -.72, .5], .12, .08, N * .006, WORD);
+    poly(S, [F(-.87, -.22), F(-.5, .1), F(-.22, -.12), F(.15, .2), F(.52, -.08), F(.87, .04)], N * .03, SEC, .003);
+    ring(S, F(.48, .26), .075, .075, N * .007, WORD, 'xy');
+    // the easel it is shown on: two front legs, one behind, and the ledge under the frame
+    [-1, 1].forEach((d) => { line(S, [d * .56, -.6, .0], [d * .72, -.98, .1], N * .012, MAIN, .005); line(S, [d * .1, .62, -.3], [d * .16, .42, -.3], N * .006, MAIN, .005); });
+    line(S, [0, -.6, -.3], [0, -.86, -.5], N * .005, SEC, .004); line(S, [-.1, .62, -.3], [.1, .62, -.3], N * .005, MAIN, .005);
+    line(S, [-.62, -.56, .02], [.62, -.56, .02], N * .016, WORD, .008);
+    // the rail the project ran along, with its stages
+    line(S, [-1.5, -.98, .1], [1.5, -.98, .1], N * .025, SEC, .003);
+    [-1.5, -.75, 0, .75, 1.5].forEach((x) => ball(S, [x, -.98, .1], .032, N * .005, WORD));
     text(S, word || 'Projects', 0, WORD_Y, EM, N * .19);
-    traces(S, N * .015);
+    traces(S, N * .01);
   },
   // projects page: the case studies as framed plates standing along one rail, each with its document in front
   workbench(S, n){
@@ -490,6 +507,42 @@ const FIG = {
     text(S, 'Contact', 0, WORD_Y - .02, EM, N * .17);
     traces(S, N * .012);
   },
+  // professional experience: a briefcase, closed and ready, with a folder of work standing in front of it
+  briefcase(S){
+    const W = 2.3, H = 1.15, D = .5, y0 = -.74, cy = y0 + H / 2;
+    boxEdges(S, [0, cy, 0], W, H, D, N * .11, MAIN);
+    // the lid seam all round, the two latches and the corner guards
+    const sy = y0 + H - .3;
+    poly(S, [[-W / 2, sy, D / 2 + .004], [W / 2, sy, D / 2 + .004], [W / 2, sy, -D / 2], [-W / 2, sy, -D / 2], [-W / 2, sy, D / 2 + .004]], N * .03, SEC, .003);
+    [-.7, .7].forEach((x) => { boxEdges(S, [x, sy, D / 2 + .02], .2, .14, .04, N * .01, WORD); });
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy2]) => { const cx = sx * (W / 2 - .07), yy = sy2 > 0 ? y0 + H - .07 : y0 + .07; line(S, [cx - .07 * sx, yy, D / 2 + .006], [cx + .07 * sx, yy, D / 2 + .006], N * .002, SEC, .002); });
+    // the handle: a raised loop on two posts
+    [-.32, .32].forEach((x) => line(S, [x, y0 + H, 0], [x, y0 + H + .12, 0], N * .006, MAIN, .004));
+    arc(S, [-.32, y0 + H + .12, 0], [.32, y0 + H + .12, 0], .24, N * .025, MAIN, .004);
+    arc(S, [-.24, y0 + H + .12, 0], [.24, y0 + H + .12, 0], .16, N * .012, SEC, .003);
+    // a light fill on the front face so it reads as a surface
+    face(S, [0, cy, D / 2 + .002], W - .1, H - .1, N * .02, SEC);
+    traces(S, N * .01);
+  },
+  // education: one certificate for each degree on record, standing side by side, each with its seal and ribbon
+  diploma(S, n){
+    n = Math.max(1, Math.min(4, n || 2));
+    const w = Math.min(.68, 1.5 / n), h = .5, gap = .2, m = 1 / n;
+    for (let i = 0; i < n; i++){
+      const off = i - (n - 1) / 2, cx = off * (2 * w + gap), ry = off * -.3, c = Math.cos(ry), sn = Math.sin(ry);
+      const F = (u, v, o = 0) => [cx + u * c + o * sn, v, -u * sn * -1 - .12 * v + o * c];
+      // the sheet, its corners cut in like an engraved border
+      const R4 = (a, b, k) => [F(-a + k, -b), F(a - k, -b), F(a - k, -b + k), F(a, -b + k), F(a, b - k), F(a - k, b - k), F(a - k, b), F(-a + k, b), F(-a + k, b - k), F(-a, b - k), F(-a, -b + k), F(-a + k, -b + k), F(-a + k, -b)];
+      poly(S, R4(w, h, .07), N * .13 * m, MAIN, .004); poly(S, R4(w - .06, h - .06, .06), N * .05 * m, SEC, .003);
+      // title, lines, signature
+      line(S, F(-w * .5, .27, .01), F(w * .5, .27, .01), N * .03 * m, WORD, .014);
+      [[.68, .12], [.68, .03], [.45, -.06]].forEach(([a, v]) => line(S, F(-w * a, v, .01), F(w * a, v, .01), N * .014 * m, SEC, .002));
+      // the seal on the lower edge, its two ribbons hanging below the sheet
+      const se = F(0, -h + .1, .03); ring3(S, se, .115, ry, N * .035 * m, WORD); ring3(S, se, .07, ry, N * .014 * m, WORD); ball(S, se, .03, N * .006 * m, WORD);
+      [-1, 1].forEach((d) => { const P2 = (u, v) => F(d * u, -h + .1 + v, .02); poly(S, [P2(.02, -.11), P2(.07, -.34), P2(.11, -.29), P2(.16, -.32), P2(.09, -.08)], N * .02 * m, WORD, .003); });
+    }
+    traces(S, N * .008);
+  },
   // the invitation at the end: a doorway standing open, light spilling out across the floor
   door(S, word){
     const w = .8, h = 1.3, y0 = -.74;
@@ -522,46 +575,47 @@ function figureFor(el){
   try {
     if (kind === 'rings') FIG.rings(S, arg.split('|').filter(Boolean).map(short));
     else if (kind === 'cap') FIG.cap(S, +arg || 0);
+    else if (kind === 'diploma') FIG.diploma(S, +arg || 0);
     else if (kind === 'workbench') FIG.workbench(S, +arg || 0);
     else if (kind === 'folio' || kind === 'beacon') FIG[kind](S, arg.split('|').filter(Boolean));
     else (FIG[kind] || FIG.mark)(S, arg);
   } catch (e) { console.warn('light', kind, e); }
   normalise(S);
-  return fill(S);
+  const T = fill(S); T.hw = S.hw || 1.65; T.hh = S.hh || .95; return T;
 }
 
 // ---------------------------------------------------------------- renderer
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uMargin, uE0, uE1, uMorph;
 uniform vec3 uC0, uC1; uniform vec2 uMouse;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 float h(float n){ return fract(sin(n) * 43758.5453); }
-float kA(float k){ return k < .5 ? .95 : k < 1.5 ? 1. : k < 2.5 ? .45 : k < 3.5 ? .07 : .55; }
-float kS(float k){ return k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
-float kG(float k){ return k < .5 ? 1. : k < 1.5 ? .45 : .12; }
-vec3 kC(float k){ return k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
+float kA(float k){ return k > 4.5 ? 1. : k < .5 ? .8 : k < 1.5 ? 1. : k < 2.5 ? .42 : k < 3.5 ? .12 : .45; }
+float kS(float k){ return k > 4.5 ? .82 : k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
+float kG(float k){ return k > 4.5 ? .45 : k < .5 ? 1. : k < 1.5 ? .45 : .12; }
+vec3 kC(float k){ return k > 4.5 ? uWord : k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
 void main(){
-  vec3 la = rotX(rotY(aFrom, aKf == 1. ? uR0 * .25 : uR0), aKf == 1. ? .05 : .38);
-  vec3 lb = rotX(rotY(aTo, aKt == 1. ? uR1 * .25 : uR1), aKt == 1. ? .05 : .38);
+  vec3 la = rotX(rotY(aFrom, aKf > 4.5 ? uR0 * .2 : uR0), aKf > 4.5 ? 0. : .38);
+  vec3 lb = rotX(rotY(aTo, aKt > 4.5 ? uR1 * .2 : uR1), aKt > 4.5 ? 0. : .38);
   vec3 A = la * uS0 + uC0, B = lb * uS1 + uC1;
   float st = aSeed * .6, k = clamp((uF - st) / .4, 0., 1.); k = k * k * (3. - 2. * k);
   float m = sin(3.14159265 * k);
-  // the ribbon: it leaves from below the outgoing figure and arrives above the incoming one, as two or three
-  // filaments twisting around a gently curving path
-  vec3 s0 = uC0 - vec3(0., uS0 * .95, 0.), s1 = uC1 + vec3(0., uS1 * 1.05, 0.);
-  vec3 axis = mix(s0, s1, k); axis.x += sin(3.14159265 * k) * uSwing;
+  // the ribbon: filaments twisting round a path that leaves from below the outgoing figure, runs down the empty
+  // margin of the page, clear of the writing, and swings in above the figure it is about to build
+  vec3 s0 = uC0 - vec3(0., uE0 + 12., 0.), s1 = uC1 + vec3(0., uE1 + 12., 0.);
+  vec3 axis = mix(s0, s1, k); float side = smoothstep(0., .14, k) * (1. - smoothstep(.86, 1., k)); axis.x = mix(axis.x, uMargin, side);
   float hh = h(aSeed * 5.), spine = hh < .3 ? 1. : 0., core = hh < .78 ? 1. : 0.;
   float fil = floor(h(aSeed * 11.) * 3.), tw = k * 7. + uT * .5 + fil * 2.094;
   float rad = spine > .5 ? 1.5 : (12. + 10. * sin(3.14159265 * k)) * (core > .5 ? 1. : 2.4);
   vec3 rib = axis + vec3(cos(tw) * rad, 0., sin(tw) * rad) + (vec3(h(aSeed * 21.), h(aSeed * 23.), h(aSeed * 29.)) - .5) * (spine > .5 ? 1.6 : core > .5 ? 2.2 : 14.);
   vec3 p = mix(mix(A, B, k), rib, smoothstep(0., .35, m));
   float t = uT + aSeed * 40.;
-  float still = ((aKf == 1. && k < .05) || (aKt == 1. && k > .95)) ? 0. : 1.;
+  float still = ((aKf > 4.5 && k < .05) || (aKt > 4.5 && k > .95)) ? 0. : 1.;
   p += vec3(sin(t * .7), cos(t * .9), sin(t * .5)) * .8 * uCalm * still;
   vec2 d = p.xy - uMouse; float r = length(d);
   p.xy += d / max(r, 1.) * 20. * exp(-r * r / (2. * 46. * 46.)) * (1. - m);
@@ -574,10 +628,10 @@ void main(){
   float carry = h(aSeed * 3.1) < .42 ? 1. : 1. - m;
   float a = mix(kA(aKf), kA(aKt), k) * carry * (uGlow > .5 ? mix(kG(aKf), kG(aKt), k) : 1.);
   a *= mix(1., spine > .5 ? 1.35 : core > .5 ? .8 : .45, m);
-  // points that have not left yet, or have already arrived, step back while the ribbon is in the air, so the
-  // two figures never show as loose fragments at either end of it
-  float parked = (k <= 0. || k >= 1.) ? 1. : 0.;
-  a *= 1. - parked * .6 * sin(3.14159265 * clamp(uF, 0., 1.));
+  // quiet while it leaves the figure and while it crosses the column of writing on its way to the margin
+  if (uMorph > .5) a *= (k < .5 ? .2 + .8 * smoothstep(.1, .6, m) : 1.) * (1. - 2.4 * side * (1. - side));
+  // a figure that has been built stays: it is drawn on its own, so here points show only once they set off
+  if (uMorph > .5 && k <= 0.) a = 0.;
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
@@ -586,7 +640,7 @@ uniform float uLight, uGlow;
 varying float vA; varying vec3 vCol;
 void main(){
   float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d);
-  a = uGlow > 1.5 ? a * a * .075 : (uGlow > .5 ? a * a * .3 : pow(a, 2.2) * 1.3);
+  a = uGlow > 1.5 ? a * a * .065 : (uGlow > .5 ? a * a * .24 : pow(a, 2.2) * 1.1);
   if (uLight > .5) gl_FragColor = vec4(vCol, a * vA);
   else gl_FragColor = vec4(vCol * a * vA, a * vA);
 }`;
@@ -598,7 +652,7 @@ function setup(){
   canvas = document.createElement('canvas'); canvas.id = 'lite'; canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
   R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true });
-  R.setPixelRatio(DPR); R.setClearColor(0, 0);
+  R.setPixelRatio(DPR); R.setClearColor(0, 0); R.autoClear = false;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(30, 1, 10, 20000);
   geo = new THREE.BufferGeometry();
   const seed = new Float32Array(N); for (let i = 0; i < N; i++) seed[i] = rnd();
@@ -609,7 +663,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 } });
+    uLight: { value: 0 }, uGlow: { value: g }, uMargin: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uMorph: { value: 0 } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -624,10 +678,13 @@ function isLight(el){
   const m = getComputedStyle(s).backgroundColor.match(/[\d.]+/g); if (!m) return false;
   return (.2126 * m[0] + .7152 * m[1] + .0722 * m[2]) / 255 > .5;
 }
-function place(el){
-  const r = el.getBoundingClientRect();
-  const s = Math.min(r.height / 2.3, r.width / 3.6);
-  return { c: new THREE.Vector3(r.left + r.width / 2, -(r.top + r.height / 2), 0), s };
+// a figure belongs to an edge of its band: it stands on the heading below it (the default), hangs from the
+// text above it (top), or sits flush right and level with the title of its entry (side)
+function place(el, i){
+  const r = el.getBoundingClientRect(), T = targets[i], a = el.dataset.anchor || 'bottom', side = a === 'side' && r.width < W * .6;
+  const s = Math.min(r.height / 2.1, r.width / 3.4), hh = T.hh * s, hw = T.hw * s;
+  const x = side ? r.right - hw : r.left + r.width / 2, y = a === 'bottom' ? r.bottom - hh : r.top + hh;
+  return { c: new THREE.Vector3(x, -y, 0), s, e: hh, side };
 }
 function setSeg(i){
   if (i === seg) return; seg = i;
@@ -635,6 +692,35 @@ function setSeg(i){
   geo.attributes.aFrom.array.set(A.p); geo.attributes.aTo.array.set(B.p);
   geo.attributes.aKf.array.set(A.k); geo.attributes.aKt.array.set(B.k);
   ['aFrom', 'aTo', 'aKf', 'aKt'].forEach((a) => { geo.attributes[a].needsUpdate = true; });
+}
+// a built figure keeps its own geometry, so it stays whole while the stream goes on to the next one
+function builtGeo(T){
+  if (T.g) return T.g;
+  const g = T.g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(T.p, 3), k = new THREE.BufferAttribute(T.k, 1);
+  g.setAttribute('position', p); g.setAttribute('aFrom', p); g.setAttribute('aTo', p); g.setAttribute('aKf', k); g.setAttribute('aKt', k);
+  g.setAttribute('aSeed', new THREE.BufferAttribute(geo.attributes.aSeed.array, 1));
+  return g;
+}
+function draw(g, A, B, f, morph, t, turn){
+  pts.geometry = mid.geometry = glow.geometry = g;
+  const inset = W < 700 ? 3 : Math.max(12, (W - 1112) / 4), right = A.side || B.side || seg % 2;
+  [mat, matMid, matGlow].forEach((m) => {
+    const u = m.uniforms;
+    u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
+    u.uE0.value = A.e; u.uE1.value = B.e; u.uMorph.value = morph; u.uMargin.value = right ? document.documentElement.clientWidth - inset : inset;
+    // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
+    u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
+    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
+    u.uMouse.value.set(mouse.x, -mouse.y);
+  });
+  R.render(scene, cam);
+}
+// on a slower machine the widest glow goes first
+let slow = 0, seen = 0, lastT = 0, plain = false;
+function watch(now){
+  const dt = now - lastT; lastT = now; if (plain || dt > 200) return;
+  slow += dt; if (++seen < 90) return;
+  if (slow / seen > 25) plain = true; slow = seen = 0;
 }
 let idle = false;
 function frame(){
@@ -648,40 +734,36 @@ function frame(){
   if (r0.top > h * 1.25 || r1.bottom < -h * .25){ if (!idle){ idle = true; canvas.style.opacity = 0; R.clear(); } return; }
   if (idle){ idle = false; canvas.style.opacity = 1; }
   if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); }
-  // which two figures are we between? the reading line sits a little above the middle of the screen
-  const P = bands.map(place), L = -(H * .42);
+  // which two figures are we between? a figure is whole by the time it reaches two thirds of the way down the screen
+  const P = bands.map(place), L = -(H * .68);
   let i = 0; while (i < P.length - 1 && P[i + 1].c.y >= L) i++;
   let f = 0;
   if (i < P.length - 1){ const a = P[i].c.y, b = P[i + 1].c.y; f = (a - L) / Math.max(1, a - b); f = Math.min(1, Math.max(0, f)); }
   const left = document.documentElement.scrollHeight - (scrollY + H);
   if (i === P.length - 2 && left < H * .5) f = Math.max(f, 1 - left / (H * .5));
-  f = Math.min(1, Math.max(0, (f - .15) / .7)); if (REDUCE) f = f < .5 ? 0 : 1;
+  f = Math.min(1, Math.max(0, (f - .08) / .87)); if (REDUCE) f = f < .5 ? 0 : 1;
   setSeg(i);
   const A = P[i], B = P[Math.min(i + 1, P.length - 1)], t = performance.now() / 1000 - t0;
   const lightNow = isLight(f < .5 ? bands[i] : bands[Math.min(i + 1, bands.length - 1)]) ? 1 : 0;
   if (lightNow !== lightMode){
     lightMode = lightNow; const C = lightNow ? PAL.light : PAL.dark;
     [mat, matMid, matGlow].forEach((m) => { const u = m.uniforms; m.blending = lightNow ? THREE.NormalBlending : THREE.AdditiveBlending; u.uLight.value = lightNow; u.uMain.value.set(C.main); u.uWord.value.set(C.word); u.uSec.value.set(C.sec); u.uAtm.value.set(C.atm); m.needsUpdate = true; });
-    glow.visible = mid.visible = !lightNow;
   }
-  const sway = REDUCE ? 0 : Math.sin(t * .22) * .22;
-  const mx = mouse.x > -9000 ? (mouse.x / W - .5) * .35 : 0;
-  [mat, matMid, matGlow].forEach((m) => {
-    const u = m.uniforms;
-    u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
-    // each figure turns a little as it passes through the screen, so its depth shows
-    u.uR0.value = sway + mx + (A.c.y / H + .5) * .4; u.uR1.value = sway + mx + (B.c.y / H + .5) * .4; u.uD.value = D;
-    u.uSwing.value = (seg % 2 ? 1 : -1) * Math.min(W * .14, 200);
-    u.uSize.value = (m === matGlow ? 20 : m === matMid ? 8 : 3.2) * DPR * (LOW ? 1.25 : 1);
-    u.uMouse.value.set(mouse.x, -mouse.y);
-  });
-  R.render(scene, cam);
+  watch(performance.now());
+  mid.visible = !lightNow; glow.visible = !lightNow && !plain;
+  const sway = REDUCE ? 0 : Math.sin(t * .22) * .05, mx = mouse.x > -9000 ? (mouse.x / W - .5) * .12 : 0;
+  const turn = (q) => sway + mx + Math.max(-.5, Math.min(.5, q.c.y / H + .5)) * .12;
+  R.clear();
+  const last = f >= 1 ? Math.min(i + 1, P.length - 1) : i;
+  for (let j = 0; j <= last; j++){ const y = -P[j].c.y; if (y + P[j].e > -60 && y - P[j].e < H + 60) draw(builtGeo(targets[j]), P[j], P[j], 0, 0, t, turn); }
+  if (f > 0 && f < 1) draw(geo, A, B, f, 1, t, turn);
 }
 function mount(v){
   bands = [...document.querySelectorAll('#v-' + v + ' .lite[data-fig]')];
   if (!bands.length){ if (canvas) canvas.style.opacity = 0; return; }
   if (!R) setup();
   canvas.style.opacity = 1;
+  targets.forEach((T) => { if (T.g) T.g.dispose(); });
   targets = bands.map(figureFor); seg = -1;
   if (!raf) raf = requestAnimationFrame(frame);
 }
