@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T14:49:48.111Z",
+ "updated": "2026-12-25T13:56:14.837Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -1697,6 +1697,28 @@
    "skills": "Academic Research, Academic Writing, Islamic Studies, AI Ethics, Research Collaboration",
    "tools": "Microsoft Word, Google Drive, Gmail",
    "org": "AYAH Research & Training Center"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Technical",
+   "ach": "Moved the IBT Accounts System from direct sheet editing to a controlled, login-based web app that records who did what, strengthening financial control and traceability.",
+   "action": "Took a full backup of the IBT Account Mgt sheet before go-live; developed the web app on Google Apps Script with user sign-in and password change; created a dedicated system data sheet for logs and controls; set up daily automatic backups of the accounts and requisitions sheets; and recorded the November 2026 statement balance in the app.",
+   "metric": "",
+   "skills": "Application Development, Google Apps Script, Accounting System Design, Access Control, Internal Control, Process Automation",
+   "tools": "Google Apps Script, Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Technical",
+   "ach": "Turned a scattered collection of book files into a searchable, access-controlled digital library that team members can use and contribute to.",
+   "action": "Catalogued the books into a single library catalogue sheet with search by title, author, category, language and format; corrected book names and categories (with a backup taken first); built the RIWAQ app and API on Google Apps Script; created member accounts with admin, uploader and reader roles; and added page indexes, reader notes and an activity log.",
+   "metric": "",
+   "skills": "Application Development, Google Apps Script, Information Management, Cataloguing, Access Control, Data Management",
+   "tools": "Google Apps Script, Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
   }
  ],
  "programmes": {
