@@ -1,14 +1,13 @@
 # Engr. Sk Nayem Uddin
 
-> Operations & Management Professional. Manager, Administration and Operations at Imam Bukhari Trust. Based in Dhaka, Bangladesh.
+> Operations & Administration Leader. Manager, Administration and Operations at Imam Bukhari Trust. Based in Dhaka, Bangladesh.
 
-I focus on building structured management systems, improving operational efficiency, strengthening teams and turning organisational priorities into coordinated action and measurable outcomes.
-Since November 2023 I have managed administration and operations at Imam Bukhari Trust, an educational and social-welfare institution in Dhaka. My engineering degree and my MBA in Supply Chain Management give me an analytical, systems-first way of working.
+I am an engineer with an MBA in Supply Chain Management. I turn manual, scattered work into clear procedures and simple digital systems.
+Since November 2023 I have run administration and operations at Imam Bukhari Trust, an educational and social-welfare institution in Dhaka, between its Management Committee, its staff, and the contractors and partners it works with.
 Named Best Employee of 2025 at Imam Bukhari Trust.
 
-I am an operations and management professional with 4+ years of experience, an engineering background and an MBA in Supply Chain Management. My work spans institutional operations, administration, procurement and supply chain, project coordination, digital transformation, financial monitoring and organisational development.
-As Manager, Administration and Operations at Imam Bukhari Trust, I work across these functions to make operations more efficient, improve internal processes and support the Management Committee in carrying out its plans. I lead a team of 8 to 10 and report to the Management Committee.
-The roles I am looking for next are in operations, administration and operations, project and operations, and supply chain and procurement management. Over the longer term I want to lead operations as a head of operations or operations director. Alongside this, I co-author research on Islamic education and keep studying the Islamic sciences and Arabic.
+At Imam Bukhari Trust I work across administration, procurement, projects, financial monitoring and digital systems, and help the Management Committee turn its plans into finished work. Before that I worked in industrial automation sales, IT support and MIS.
+Alongside operations I co-author research on Islamic education and AI, and keep studying the Islamic sciences and Arabic.
 
 ## Career
 - Manager, Administration and Operations — Imam Bukhari Trust — Nov 2023 to present — 3 years 1 months
@@ -20,12 +19,29 @@ The roles I am looking for next are in operations, administration and operations
 ## Education
 - MBA, Supply Chain Management — International Islamic University Chittagong (IIUC). Completed, with the thesis Impact of Procurement Efficiency on Project Performance in Infrastructure Development Projects — 2023–2026
 - B.Sc. Engineering, Electronics and Telecommunication — International Islamic University Chittagong (IIUC) — 2018–2022
+- Islamic Sciences, two-year programme — Zad Academy. Completed
+- Talimul Quran, advanced programme — Taibah Academy
+- Diploma in Islamic Studies — Taibah Academy
+- Arabic, Level 3 certificate — Online Arabic Language Institute
 
 ## Certifications
 - Google Project Management Professional Certificate — Google, via Coursera. Completed; the programme included Agile project management
 - Six Sigma White Belt — Council for Six Sigma Certification. Completed
 - Budgeting and Methods of Budgeting — Workshop by Imam Bukhari Trust and Taibah Academy. Completed
 - KPI Development and Analysis — Professional training. Completed
+- Supply Chain Analytics, Professional Certificate — Rutgers University, via Coursera — In progress
+- SAP Business Analytics — Currently learning — In progress
+- AgentX AI skilling: Generative AI, Microsoft Copilot and prompt engineering — AgentX AI Skilling — In progress
+- Industrial automation series — Omron Automation: factory automation, safety, sensors, relays, power supplies, electricity — 2022-23
+- Computer Office Applications, National Skill Standard — BTEB, 360-hour programme, Grade A
+- Introduction to Cybersecurity — Cisco Networking Academy
+- Cyber Threat Hunting, Level 1 — Active Countermeasures
+- Splunk 7.x Fundamentals — Splunk
+- Linux Unhatched — NDG and Cisco Networking Academy
+- Information Security: Context and Introduction — University of London (Royal Holloway), via Coursera
+- The Bits and Bytes of Computer Networking — Google, via Coursera
+- Programming for Everybody (Python) — University of Michigan, via Coursera
+- Fundamentals of Digital Marketing — Google
 
 ## Research
 - Impact of Procurement Efficiency on Project Performance in Infrastructure Development Projects — MBA thesis, IIUC. Status: completed. A quantitative Likert-scale survey analysed in SPSS
