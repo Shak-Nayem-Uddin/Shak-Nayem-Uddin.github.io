@@ -18,11 +18,11 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 const LOW = Q.get('tier') === 'C' || (COARSE && Math.min(screen.width, screen.height) < 820);
 const N = LOW ? 9000 : 22000;
 const DPR = Math.min(devicePixelRatio || 1, LOW ? 1.5 : 2);
-const MAIN = 0, WORD = 1, GROUND = 2, TRACE = 3, SEC = 4, TYPE = 5;
+const MAIN = 0, WORD = 1, GROUND = 2, TRACE = 3, SEC = 4, TYPE = 5, HEAD = 6;
 const PITCH = .38;   // every figure is seen from slightly above; written type faces the reader
 
 let R, canvas, scene, cam, pts, glow, mid, geo, mat, matGlow, matMid, W = 0, H = 0, D = 1;
-let bands = [], targets = [], seg = -1, lightMode = -1, raf = 0;
+let bands = [], targets = [], seg = -1, lightMode = -1, raf = 0, arr = -1;
 const mouse = { x: -9999, y: -9999 };
 const t0 = performance.now() / 1000;
 
@@ -561,6 +561,65 @@ const FIG = {
   },
   mark(S, word){ text(S, word, 0, 0, .3, N * .45); ring(S, [0, -.4, 0], 1.6, .3, N * .15, SEC); traces(S, N * .04); }
 };
+// a section heading written in light: the words of the real heading (the <h2> right after the band), in the
+// heading's own typeface, broken into the lines that let the type be largest. The light takes the place of the
+// heading, so its points are set evenly, a clean contour first and the inside after it, and hold still once
+// written. Coordinates are in hundreds of pixels: one unit is always 100 px and nothing is rescaled.
+const HF = '"Inria Sans", system-ui, sans-serif';
+function headWords(h){
+  const out = []; let open = false;
+  const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) n.nodeValue.split(/(\s+)/).forEach((t) => {
+    if (!t) return; if (/^\s+$/.test(t)){ open = false; return; }
+    const run = [t, !!n.parentNode.closest('strong, b')]; if (open) out[out.length - 1].push(run); else out.push([run]); open = true;
+  });
+  return out;
+}
+function headLayout(el){
+  const h = el.nextElementSibling, w = el.clientWidth, ws = headWords(h), g = document.createElement('canvas').getContext('2d');
+  const thin = 300, sp = .03, font = (b, px) => (b ? 700 : thin) + ' ' + px + 'px ' + HF;
+  const wide = (t, b) => { g.font = font(b, 100); return g.measureText(t).width / 100 + sp * t.length; };
+  ws.forEach((x) => { x.w = x.reduce((a, q) => a + wide(q[0], q[1]), 0); });
+  const gap = wide(' ', false) + .03, W1 = (a, b) => { let t = 0; for (let i = a; i < b; i++) t += ws[i].w + (i > a ? gap : 0); return t - sp; };
+  const LH = 1.14, cap = w < 620 ? w * .152 : Math.min(92, w * .125), room = 2.35 * Math.max(92, w * .2);
+  let best = null;
+  const go = (a, cuts) => {
+    const all = [...cuts, ws.length]; let m = 0, p = 0; all.forEach((c) => { m = Math.max(m, W1(p, c)); p = c; });
+    const px = Math.min(cap, w * .985 / m, room / (all.length * LH));
+    // the largest type wins; between equals, fewer lines, then the evenest ones
+    const q = px - all.length * .5 - m * .1; if (!best || q > best.q) best = { q, px, cuts: all };
+    if (cuts.length < 3) for (let c = a + 1; c < ws.length; c++) go(c, [...cuts, c]);
+  };
+  if (ws.length) go(0, []);
+  return { ws, best, gap, sp, font, LH, w, W1 };
+}
+function headFigure(el){
+  const L = headLayout(el); if (!L.best) return null;
+  const { ws, best: { px, cuts }, gap, sp, font, LH } = L, K = 3, lh = px * LH, hh = cuts.length * lh, PAD = 8;
+  const c = document.createElement('canvas'); c.width = Math.ceil((L.w + PAD * 2) * K); c.height = Math.ceil((hh + PAD * 2) * K);
+  const g = c.getContext('2d', { willReadFrequently: true }); g.scale(K, K); g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  let a = 0;
+  cuts.forEach((b, i) => {
+    let x = PAD + (L.w - L.W1(a, b) * px) / 2; const y = PAD + (i + .5) * lh + px * .33;
+    for (let j = a; j < b; j++){ ws[j].forEach(([t, bold]) => { g.font = font(bold, px); if ('letterSpacing' in g) g.letterSpacing = (sp * px) + 'px'; g.fillText(t, x, y); x += g.measureText(t).width + ('letterSpacing' in g ? 0 : sp * px * t.length); }); x += gap * px; }
+    a = b;
+  });
+  const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h).data, ink = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
+  // the contour, thinned to one point for every small cell
+  const edge = [], full = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (ink(x, y)){ full.push(x, y); if (!ink(x - 1, y) || !ink(x + 1, y) || !ink(x, y - 1) || !ink(x, y + 1)) edge.push(x, y); }
+  if (!full.length) return null;
+  const thinned = (src, cell) => { const seen = new Set(), o = []; for (let i = 0; i < src.length; i += 2){ const q = Math.floor(src[i] / cell) * 65536 + Math.floor(src[i + 1] / cell); if (seen.has(q)) continue; seen.add(q); o.push(src[i], src[i + 1]); } return o; };
+  let cell = K * .8, E = thinned(edge, cell); while (E.length / 2 > N * .5) E = thinned(edge, cell *= 1.12);
+  // the inside, on an even triangular grid just fine enough to use the rest of the light
+  const inside = (q) => { const o = []; for (let r = 0, y = q / 2; y < h; y += q * .866, r++) for (let x = (r % 2) * q / 2; x < w; x += q){ const X = Math.round(x), Y = Math.round(y); if (ink(X, Y)) o.push(x + (rnd() - .5) * q * .12, y + (rnd() - .5) * q * .12); } return o; };
+  let q = Math.sqrt(full.length / 2 / Math.max(1, N - E.length / 2)) * 1.07, I = inside(q); while (I.length / 2 > N - E.length / 2) I = inside(q *= 1.03);
+  const S = P(), at = (o) => { for (let i = 0; i < o.length; i += 2) put(S, (o[i] - w / 2) / K / 100, (h / 2 - o[i + 1]) / K / 100, 0, HEAD); };
+  at(E); at(I);
+  const T = fill(S); T.head = true; T.w = L.w; T.hw = L.w / 200; T.hh = hh / 200; T.dot = Math.max(3., q / K * 3.1);
+  el.style.height = Math.round(hh + (L.w < 900 ? 58 : 46)) + 'px';   // room above the first line for the thread of light that leads in
+  return T;
+}
 function fill(S){
   // every figure has exactly N points: repeat or trim, so each point always has a place to go
   const n = S.k.length, p = new Float32Array(N * 3), k = new Float32Array(N);
@@ -570,6 +629,7 @@ function fill(S){
   return { p, k };
 }
 function figureFor(el){
+  if (el.dataset.fig === 'heading') return headFigure(el) || fill(P());
   const S = P(), kind = el.dataset.fig, arg = el.dataset.arg || '';
   S.noWord = el.dataset.word === 'none';
   try {
@@ -588,17 +648,18 @@ function figureFor(el){
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn, uGhost;
-uniform vec3 uC0, uC1; uniform vec2 uMouse;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn, uGhost, uArr, uDot, uTop, uLight;
+uniform vec3 uC0, uC1; uniform vec2 uMouse, uView;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 float h(float n){ return fract(sin(n) * 43758.5453); }
-float kA(float k){ return k > 4.5 ? 1. : k < .5 ? .8 : k < 1.5 ? 1. : k < 2.5 ? .42 : k < 3.5 ? .12 : .45; }
-float kS(float k){ return k > 4.5 ? .82 : k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
-float kG(float k){ return k > 4.5 ? .45 : k < .5 ? 1. : k < 1.5 ? .45 : .12; }
-vec3 kC(float k){ return k > 4.5 ? uWord : k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
+float kA(float k){ return k > 5.5 ? (.74 + .8 * pow(h(aSeed * 19.), 3.)) * (uLight > .5 ? 1.25 : 1.) : k > 4.5 ? 1. : k < .5 ? .8 : k < 1.5 ? 1. : k < 2.5 ? .42 : k < 3.5 ? .12 : .45; }
+float kS(float k){ return k > 5.5 ? uDot : k > 4.5 ? .82 : k < .5 ? 1.15 : k < 1.5 ? .82 : k < 2.5 ? .9 : k < 3.5 ? .8 : .85; }
+float fly = 0.;
+float kG(float k){ return k > 5.5 ? (uGlow > 1.5 ? 2. : .8) : k > 4.5 ? .45 : k < .5 ? 1. : k < 1.5 ? .45 : .12; }
+vec3 kC(float k){ return k > 5.5 ? mix(uWord, uMain, .75) : k > 4.5 ? uWord : k < .5 ? uMain : k < 1.5 ? uWord : k < 3.5 ? uAtm : uSec; }
 float late(float k){ return k < .5 ? 1. : k < 1.5 ? .7 : k > 4.5 ? .6 : 0.; }     // fine detail leaves first, the main lines last
 float fine(float k){ return k < .5 ? 0. : k < 1.5 ? .8 : k > 4.5 ? 1. : .5; }      // the main lines arrive first, the writing last
 void main(){
@@ -610,6 +671,19 @@ void main(){
   vec3 la = rotX(rotY(aFrom, aKf > 4.5 ? uR0 * .2 : ra), aKf > 4.5 ? 0. : .38);
   vec3 lb = rotX(rotY(aTo, aKt > 4.5 ? uR1 * .2 : rb), aKt > 4.5 ? 0. : .38);
   vec3 A = la * uS0 * (1. + k * .5) + uC0, B = lb * uS1 * (1. + (1. - k) * .5) + uC1;
+  // a heading gathers out of the whole page: rays of light, one for each stretch of the words, and loose sparks
+  // between them come down from above and in from every side as the reader scrolls, and settle into the letters
+  if (uArr < .9999 && aKf > 5.5){
+    float ray = floor(aFrom.x * 1.9) + 37. * step(0., aFrom.y), loose = step(.7, h(aSeed * 7.3));
+    float th = loose > .5 ? 6.2831853 * h(aSeed * 17.) : 3.14159265 * mix(-.16, 1.16, h(ray * 1.73 + .37));
+    vec3 from = vec3(uView.x * .5 + cos(th) * uView.x * .66, -uView.y * .5 + sin(th) * uView.y * .72, (h(ray * 3.1) - .5) * 420.);
+    from += (vec3(h(aSeed * 31.), h(aSeed * 37.), h(aSeed * 41.)) - .5) * (loose > .5 ? 260. : 16.);
+    float e = clamp((uArr - h(aSeed * 9.1) * .55) / .45, 0., 1.); e = e * e * (3. - 2. * e);
+    fly = sin(3.14159265 * e);
+    vec3 bend = vec3(cos(th + 1.57), sin(th + 1.57), .6) * (h(ray * 5.7) - .5) * uView.y * .5;
+    A = mix(from, A, e) + bend * fly * (1. - e);
+    fly = 1. - smoothstep(.8, 1., e);
+  }
   // the ribbon: filaments twisting round one spine, down an S-curve through the middle of the composition;
   // while the reader pauses, the points keep moving slowly along it
   float q = clamp(k + m * .035 * uCalm * sin(uT * .7 + aSeed * 60.), 0., 1.);
@@ -629,12 +703,13 @@ void main(){
   gl_Position = projectionMatrix * mv;
   float z = mix(la.z, lb.z, k), vZ = clamp(.5 + z * .8, 0., 1.);
   float ks = mix(kS(aKf), kS(aKt), k);
-  gl_PointSize = uSize * ks * (.75 + h(aSeed * 13.) * .5) * (uD / -mv.z) * (.85 + vZ * .35);
+  gl_PointSize = uSize * ks * (1. + fly * (uGlow > .5 ? .9 : .35)) * (aKf > 5.5 && k < .02 && fly < .01 ? 1.08 : .75 + h(aSeed * 13.) * .5) * (uD / -mv.z) * (.85 + vZ * .35);
   // the ribbon carries part of the light; the rest dims while it travels, so the stream stays a ribbon
   float carry = h(aSeed * 3.1) < .5 ? 1. : 1. - m;
   float a = mix(kA(aKf), kA(aKt), k) * carry * (uGlow > .5 ? mix(kG(aKf), kG(aKt), k) : 1.);
   a *= mix(1., (spine > .5 ? 1.3 : core > .5 ? .85 : .5) * uFlow, m);   // on a phone the ribbon has to pass behind the text, so it is softer there
   a *= (1. + uPulse) * uGhost;
+  a *= 1. + fly * (aKf > 5.5 ? .9 : 0.); a *= 1. - fly * (h(aSeed * 3.7) < .6 ? .1 : .65) * mix(1., .6, smoothstep(uTop - 30., uTop + 60., p.y));
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
@@ -666,7 +741,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 }, uArr: { value: 1 }, uDot: { value: .8 }, uTop: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -675,6 +750,9 @@ function setup(){
   addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
   document.body.classList.add('lite-on');
+  // if the light goes out, the ordinary heading comes back
+  canvas.addEventListener('webglcontextlost', () => document.body.classList.remove('lite-words'));
+  canvas.addEventListener('webglcontextrestored', () => heads(true));
 }
 function isLight(el){
   const s = el.closest('.sec'); if (!s) return false;
@@ -684,7 +762,9 @@ function isLight(el){
 // a figure belongs to an edge of its band: it stands on the heading below it (the default), hangs from the
 // text above it (top), or sits flush right and level with the title of its entry (side)
 function place(el, i){
-  const r = el.getBoundingClientRect(), T = targets[i], a = el.dataset.anchor || 'bottom', side = a === 'side' && r.width < W * .6;
+  const r = el.getBoundingClientRect(), T = targets[i];
+  if (T.head) return { c: new THREE.Vector3(r.left + r.width / 2, -(r.bottom - T.hh * 100), 0), s: 100, e: T.hh * 100, side: false };
+  const a = el.dataset.anchor || 'bottom', side = a === 'side' && r.width < W * .6;
   const s = Math.min(r.height / 2.1, r.width / 3.4), hh = T.hh * s, hw = T.hw * s;
   const x = side ? r.right - hw : r.left + r.width / 2, y = a === 'bottom' ? r.bottom - hh : r.top + hh;
   return { c: new THREE.Vector3(x, -y, 0), s, e: hh, side };
@@ -699,7 +779,7 @@ function setSeg(i){
 // the outline of a figure: a third of its points, on a geometry of its own
 function outline(T){
   if (T.g) return T.g;
-  const g = T.g = new THREE.BufferGeometry(), n = Math.floor(N * .36), p = new THREE.BufferAttribute(T.p.slice(0, n * 3), 3), k = new THREE.BufferAttribute(T.k.slice(0, n), 1);
+  const g = T.g = new THREE.BufferGeometry(), n = T.head ? N : Math.floor(N * .36), p = new THREE.BufferAttribute(T.p.slice(0, n * 3), 3), k = new THREE.BufferAttribute(T.k.slice(0, n), 1);
   ['position', 'aFrom', 'aTo'].forEach((a) => g.setAttribute(a, p)); ['aKf', 'aKt'].forEach((a) => g.setAttribute(a, k));
   g.setAttribute('aSeed', new THREE.BufferAttribute(geo.attributes.aSeed.array.slice(0, n), 1));
   return g;
@@ -728,7 +808,7 @@ function frame(){
   const r0 = bands[0].getBoundingClientRect(), r1 = bands[bands.length - 1].getBoundingClientRect();
   if (r0.top > h * 1.25 || r1.bottom < -h * .25){ if (!idle){ idle = true; canvas.style.opacity = 0; R.clear(); } return; }
   if (idle){ idle = false; canvas.style.opacity = 1; }
-  if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); }
+  if (w !== W || h !== H){ W = w; H = h; R.setSize(W, H, false); D = H / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.aspect = W / H; cam.position.set(W / 2, -H / 2, D); cam.lookAt(W / 2, -H / 2, 0); cam.near = D * .2; cam.far = D * 3; cam.updateProjectionMatrix(); heads(); }
   // Which two figures are we between, and how far? In pixels of scroll: a figure is whole by the time it has come
   // up to 70% of the way down the screen, and starts to leave once it has risen to 27%. Between the two its light
   // is on the way, so the reader always sees it travel. The last figure is always finished at the end of the page.
@@ -736,7 +816,7 @@ function frame(){
   let goal = 0;
   for (let j = 0; j < P.length - 1; j++){
     const a = -P[j].c.y, b = -P[j + 1].c.y, d = Math.max(1, b - a);
-    let from = a - H * .27, to = b - H * .7;                           // how much scroll is left until each moment
+    let from = a - H * (targets[j].head ? .17 : .27), to = b - H * .7;                           // how much scroll is left until each moment
     if (to - from < d * .55){ const c = (a + b) / 2 - H * .48; from = c - d * .275; to = c + d * .275; }
     if (to > left - 30){ to = left - 30; from = Math.min(from, to - Math.min(d, H) * .5); }
     if (from <= 0) goal = j + pace(Math.min(1, -from / (to - from)));
@@ -748,8 +828,11 @@ function frame(){
   if (Math.abs(goal - pos) < .0015) pos = goal;
   const i = Math.max(0, Math.min(P.length - 2, Math.floor(pos))), f = P.length < 2 ? 0 : Math.min(1, pos - i);
   setSeg(i);
+  // a heading at the head of the page is written as it rises from the foot of the screen to just above the middle
+  let ag = 1; if (targets[0].head && !REDUCE) ag = Math.max(0, Math.min(1, (H * 1.04 + P[0].c.y) / (H * .5)));
+  if (arr < 0 || i > 0) arr = ag; else arr += (ag - arr) * (1 - Math.exp(-dt * 7)); if (Math.abs(ag - arr) < .002) arr = ag;
   // a soft swell of light at the moment a figure is complete
-  const whole = f < .004 || f > .996; if (whole && !wasWhole) pulseAt = now; wasWhole = whole;
+  const whole = (f < .004 && (i > 0 || arr > .985)) || f > .996; if (whole && !wasWhole) pulseAt = now; wasWhole = whole;
   const pulse = whole && !REDUCE ? .16 * Math.exp(-(now - pulseAt) / 260) : 0;
   const A = P[i], B = P[Math.min(i + 1, P.length - 1)], t = performance.now() / 1000 - t0;
   const lightNow = isLight(f < .5 ? bands[i] : bands[Math.min(i + 1, bands.length - 1)]) ? 1 : 0;
@@ -763,26 +846,37 @@ function frame(){
   const turn = (q) => sway + mx + Math.max(-.5, Math.min(.5, q.c.y / H + .5)) * .12;
   // an S through the middle of the page between centred figures; a narrower one inside the column beside the roles
   const swing = (seg % 2 ? 1 : -1) * W * (W < 700 ? .12 : A.side && B.side ? .05 : A.side || B.side ? .09 : .16);
+  // over the end of the story above, the arriving light is softer, so its last lines stay easy to read
+  const top = arr < 1 && targets[0].head ? -bands[0].closest('.sec').getBoundingClientRect().top : 0;
+  const dot = (targets.filter((T) => T.head)[0] || { dot: 3. }).dot;
   [mat, matMid, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
     u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .95; u.uIn.value = A.side && B.side ? W * .055 : 0;
+    u.uArr.value = i === 0 ? arr : 1; u.uView.value.set(W, H); u.uTop.value = top;
     // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
     u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
     u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);
     u.uMouse.value.set(mouse.x, -mouse.y);
+    u.uDot.value = m === mat ? dot / (3 * (LOW ? 1.25 : 1)) : m === matMid ? 1 : .8;
   });
   R.clear(); R.render(scene, cam);
   // where the light is not, a quiet outline of each figure keeps its place, so no part of the page stands empty:
   // the stream arrives and lights the drawing up, and leaves the drawing behind when it goes
-  mid.visible = glow.visible = false; const u = mat.uniforms; u.uF.value = 0; u.uPulse.value = 0;
+  mid.visible = glow.visible = false; const u = mat.uniforms; u.uF.value = 0; u.uPulse.value = 0; u.uArr.value = 1;
   P.forEach((q, j) => {
     const y = -q.c.y, g = j === i ? Math.min(1, f * 3) : j === i + 1 ? Math.min(1, (1 - f) * 3) : 1;
     if (g < .02 || y + q.e < -20 || y - q.e > H + 20) return;
-    pts.geometry = outline(targets[j]); u.uGhost.value = .4 * g; u.uC0.value.copy(q.c); u.uC1.value.copy(q.c); u.uS0.value = u.uS1.value = q.s; u.uR0.value = u.uR1.value = turn(q);
+    pts.geometry = outline(targets[j]); u.uGhost.value = (targets[j].head ? .8 : .4) * g; u.uC0.value.copy(q.c); u.uC1.value.copy(q.c); u.uS0.value = u.uS1.value = q.s; u.uR0.value = u.uR1.value = turn(q);
     R.render(scene, cam);
   });
   u.uGhost.value = 1; pts.geometry = geo;
+}
+// headings written in light are set again when the page changes width or the typeface arrives
+function heads(force){
+  const on = bands.filter((b) => b.dataset.fig === 'heading');
+  if (on.length && R && !R.getContext().isContextLost()) document.body.classList.add('lite-words');
+  on.forEach((b) => { const j = bands.indexOf(b), T = targets[j]; if (!T || (!force && T.w === b.clientWidth)) return; if (T.g) T.g.dispose(); targets[j] = figureFor(b); seg = -1; });
 }
 function mount(v){
   bands = [...document.querySelectorAll('#v-' + v + ' .lite[data-fig]')];
@@ -790,13 +884,15 @@ function mount(v){
   if (!R) setup();
   canvas.style.opacity = 1;
   targets.forEach((T) => { if (T.g) T.g.dispose(); });
+  if (bands.some((b) => b.dataset.fig === 'heading')) document.body.classList.add('lite-words');
   targets = bands.map(figureFor); seg = -1;
   if (!raf) raf = requestAnimationFrame(frame);
 }
 async function start(v){
-  try { await document.fonts.load('500 120px Newsreader'); } catch (e) {}
+  try { await Promise.all(['500 120px Newsreader', '300 90px "Inria Sans"', '400 90px "Inria Sans"', '700 90px "Inria Sans"'].map((q) => document.fonts.load(q))); } catch (e) {}
   mount(v);
 }
 window.LIGHT = { mount: start };
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', (e) => { if (R && [...(e.fontfaces || [])].some((q) => /Inria/.test(q.family))) heads(true); });
 const cur = document.querySelector('#app .view:not([hidden])');
 if (cur) start(cur.id.slice(2));
