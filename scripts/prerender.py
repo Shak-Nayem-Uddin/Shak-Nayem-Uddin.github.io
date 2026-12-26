@@ -97,6 +97,10 @@ for p in pages:
             continue
         li = []
         for l in lines(s.get("items")):
+            if l.startswith("---"):
+                c = cells(l)
+                li.append("<li><strong>" + " — ".join(e(x) for x in c[1:] if x) + "</strong></li>")
+                continue
             c = [x for x in cells(l) if x and not x.startswith("#") and not x.startswith("http")]
             if s.get("type") == "system":
                 c = c[:2]
@@ -151,7 +155,7 @@ for sid, title in (("exp-career", "Career"), ("pro-edu", "Education"), ("pro-cer
     s = next((x for x in secs if x["id"] == sid), None)
     if s:
         L.append(f"## {title}")
-        L += ["- " + " — ".join(clean(c) for c in cells(l) if c and not re.fullmatch(r"\d+|\{since:[^}]*\}", c)) for l in lines(s.get("items"))]
+        L += ["- " + " — ".join(clean(c) for c in cells(l) if c and not re.fullmatch(r"\d+|\{since:[^}]*\}", c)) for l in lines(s.get("items")) if not l.startswith("---")]
         L.append("")
 L += ["## Links", f"- Website: {SITE}", f"- LinkedIn: {S.get('linkedin', '')}", f"- CV: {S.get('cv_url', '')}", f"- Email: {S.get('email', '')}", ""]
 txt = "\n".join(L)
