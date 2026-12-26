@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T18:58:48.440Z",
+ "updated": "2026-12-26T19:06:12.614Z",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
   "role": "Manager, Administration and Operations",
@@ -1449,17 +1449,6 @@
   {
    "year": "2026",
    "date": "Nov 2026",
-   "cat": "Administration",
-   "ach": "Completed a Board-ready salary framework for the institution's first hires, comprising a Bangla policy document and a supporting calculation workbook.",
-   "action": "Designed a 20-grade scale with designations, minimum qualifications, basic pay ranges and increment rates per grade; defined salary components, annual increment rules, festival bonus, probation and deduction rules; reserved the profit-share percentage and distribution method for Board decision; built a formula-driven workbook with salary calculators, increment and bonus checks and a payroll cost projection; and produced the final Word and PDF policy.",
-   "metric": "",
-   "skills": "Compensation Design, HR Policy Development, Financial Modelling, Organizational Planning, Bangla Policy Writing",
-   "tools": "Google Sheets, MS Word, Google Drive",
-   "org": "AYAH Research & Training Center"
-  },
-  {
-   "year": "2026",
-   "date": "Nov 2026",
    "cat": "Operations",
    "ach": "Delivered a single, automatically updating people directory with search, a profession dashboard and geographic mapping, replacing the need to maintain separate sheets.",
    "action": "Linked the sheet live to the main donor master sheet and the Participants Data tab; matched records by mobile number so each person is counted once; built keyword mapping for profession, country and division; created a Profession Finder (search by profession, name, phone or area), a dashboard with a world map and Bangladesh division map, and an Add New Donor tab; and wrote a Bangla user guide for the team.",
@@ -1477,17 +1466,6 @@
    "metric": "",
    "skills": "Application Development, Google Apps Script, Access Control, Data Management, Process Automation",
    "tools": "Google Apps Script, Google Sheets, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Nov 2026",
-   "cat": "Administration",
-   "ach": "Delivered a clear, score-based hiring recommendation, identifying one candidate as the best overall fit for the institution.",
-   "action": "Assessed each candidate on a 25-point evaluation covering competency and experience, Islamic values and institutional alignment; weighed the results against salary expectations; and documented candidate-wise feedback and the final recommendation in Word and PDF.",
-   "metric": "",
-   "skills": "Recruitment & Selection, Candidate Assessment, Decision Making, Business Writing",
-   "tools": "MS Word, Google Drive",
    "org": "Imam Bukhari Trust"
   },
   {
@@ -1592,45 +1570,12 @@
   {
    "year": "2026",
    "date": "Nov 2026",
-   "cat": "Administration",
-   "ach": "Delivered a complete, evidence-based briefing pack that gave the Management Committee a single view of finance, construction, programs, donors and relief work, and a clear status of every decision taken at the previous meeting.",
-   "action": "Consolidated data from the accounts, construction, program and donor records into a 23-slide presentation covering financial position, construction progress and budget versus spend, initiatives, digital reach, donor membership and collections, with appendices of the building budgets; reviewed each 20th-meeting decision against its responsible person and deadline and classified its status; prepared the agenda in Word and PDF.",
-   "metric": "",
-   "skills": "Reporting, Data Analysis, Data Visualization, Governance & Decision Tracking, Presentation Design, Bangla Business Writing",
-   "tools": "PowerPoint, MS Word, Google Sheets, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Nov 2026",
    "cat": "Professional Development",
    "ach": "Produced a ready-to-use awareness package, combining a presentation and a detailed FAQ guide grounded in the Qur'an and Sunnah, for students, parents, teachers and general internet users.",
    "action": "Structured the talk around six key online risks with relevant Qur'an and Hadith references and practical precautions at personal, family and institutional levels; developed a companion FAQ guide with sections on online fraud and cyber security, social media conduct, child safety and Islamic ethics, plus a quiz with answers and awareness slogans; delivered both in Word and PDF.",
    "metric": "",
    "skills": "Content Development, Research, Presentation Design, Bangla Writing, Awareness Programme Design",
    "tools": "PowerPoint, MS Word, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Nov 2026",
-   "cat": "Project Management",
-   "ach": "Turned participant feedback into an evidence-based report and a detailed action plan, giving the Board clear decisions to approve ahead of the 4th Get-Together.",
-   "action": "Analysed the Google Form responses from the 3rd Get-Together by theme and compared them with the previous year's feedback to identify recurring issues; carried out a root-cause analysis of a guest-service failure; recommended an accountable Lead model, a restructured food and token system and a fully planned women's section; built an action plan with owners, deadlines and completion criteria, a timeline and a risk register; prepared a donor follow-up list; delivered the report in Word and PDF.",
-   "metric": "",
-   "skills": "Data Analysis, Feedback Analysis, Root-Cause Analysis, Event Planning, Risk Management, Report Writing, Bangla Business Writing",
-   "tools": "Google Forms, Google Sheets, MS Word, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Nov 2026",
-   "cat": "Administration",
-   "ach": "Produced a complete and accountable record of the 21st MC Meeting in which every decision is assigned an owner and a timeline, enabling structured follow-up and implementation tracking.",
-   "action": "Documented attendance and the discussions under five agenda items (approval of the previous minutes, implementation review, accounts statement, departmental management and miscellaneous); recorded each decision with its responsible person and deadline; finalised the minutes in Word and PDF for signature by the Secretary and the Chairman.",
-   "metric": "",
-   "skills": "Minute Writing, Governance & Decision Tracking, Bangla Business Writing, Attention to Detail",
-   "tools": "MS Word, Zoom, Google Drive",
    "org": "Imam Bukhari Trust"
   },
   {
@@ -1680,17 +1625,6 @@
   {
    "year": "2026",
    "date": "Dec 2026",
-   "cat": "Administration",
-   "ach": "Produced a single, complete record of the two-part 21st MC Meeting, with every decision documented for follow-up and implementation.",
-   "action": "Prepared the Part 2 meeting agenda; drafted the Part 2 minutes from the meeting proceedings following the established MoM format; merged both parts into one document with attendance, discussions and decisions for each part.",
-   "metric": "",
-   "skills": "Minute Writing, Governance Documentation, Board Coordination, Bangla Business Writing",
-   "tools": "Microsoft Word, Zoom, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Dec 2026",
    "cat": "Professional Development",
    "ach": "Delivered a ready-to-run, 3-hour institutional training package that grounds academic management in Islamic principles and modern practice, including AI-assisted management.",
    "action": "Structured the training around three sessions (concepts and the PDCA framework; planning, delegation and coordination; evaluation, quality control, KPIs and digital tools), added a module on Prophetic management, designed participant activities, and wrote the facilitator notes, preparation, evaluation and follow-up guidance with Qur'an and Sunnah references.",
@@ -1718,17 +1652,6 @@
    "action": "Took a full backup of the IBT Account Mgt sheet before go-live; developed the web app on Google Apps Script with user sign-in and password change; created a dedicated system data sheet for logs and controls; set up daily automatic backups of the accounts and requisitions sheets; and recorded the November 2026 statement balance in the app.",
    "metric": "",
    "skills": "Application Development, Google Apps Script, Accounting System Design, Access Control, Internal Control, Process Automation",
-   "tools": "Google Apps Script, Google Sheets, Google Drive",
-   "org": "Imam Bukhari Trust"
-  },
-  {
-   "year": "2026",
-   "date": "Dec 2026",
-   "cat": "Technical",
-   "ach": "Turned a scattered collection of book files into a searchable, access-controlled digital library that team members can use and contribute to.",
-   "action": "Catalogued the books into a single library catalogue sheet with search by title, author, category, language and format; corrected book names and categories (with a backup taken first); built the RIWAQ app and API on Google Apps Script; created member accounts with admin, uploader and reader roles; and added page indexes, reader notes and an activity log.",
-   "metric": "",
-   "skills": "Application Development, Google Apps Script, Information Management, Cataloguing, Access Control, Data Management",
    "tools": "Google Apps Script, Google Sheets, Google Drive",
    "org": "Imam Bukhari Trust"
   }
