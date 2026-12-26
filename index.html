@@ -824,7 +824,7 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .hero2-in::before{display:none}
 
 /* ---------- the operations story ---------- */
-.story{--ink:#0E0B0D;--pink:#D6A9C0;--pink-50:#F4E9EE;--rose-hi:#F2CDB9;--fg:#F4EFF2;--fg-soft:#BFB2B9;--fg-mute:#8E8189;--line:rgba(255,255,255,.08);--glass:rgba(22,14,19,.46);--f-display:"Inria Sans",ui-sans-serif,system-ui,sans-serif;--f-body:"Nunito",ui-sans-serif,system-ui,sans-serif;--f-voice:"Newsreader",Georgia,serif;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--r-md:14px;--r-pill:999px;--ease:cubic-bezier(.2,.7,.2,1);position:relative;height:1300vh;background:var(--ink);color:var(--fg);font-family:var(--f-body)}
+.story{--ink:#0E0B0D;--pink:#D6A9C0;--pink-50:#F4E9EE;--rose-hi:#F2CDB9;--fg:#F4EFF2;--fg-soft:#BFB2B9;--fg-mute:#8E8189;--line:rgba(255,255,255,.08);--glass:rgba(22,14,19,.46);--f-display:"Inria Sans",ui-sans-serif,system-ui,sans-serif;--f-body:"Nunito",ui-sans-serif,system-ui,sans-serif;--f-voice:"Newsreader",Georgia,serif;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--r-md:14px;--r-pill:999px;--ease:cubic-bezier(.2,.7,.2,1);position:relative;height:650vh;background:var(--ink);color:var(--fg);font-family:var(--f-body)}
 .story-pin{position:sticky;top:var(--hh,72px);height:calc(100vh - var(--hh,72px));height:calc(100svh - var(--hh,72px));overflow:hidden}
 .story-pin{background:var(--ink) url(story/still-01.webp) center/cover no-repeat}
 .story-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .6s var(--ease)}
@@ -913,8 +913,11 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .story.still .story-step .still-img{display:block;width:100%;height:auto;border-radius:var(--r-md);order:2}
 @media (max-width:900px){.story.still .story-step{grid-template-columns:1fr}}
 /* the story fills the width of the page, edge to edge */
-/* phones: a shorter story (the same five stages, less scrolling) */
-@media (max-width:700px){.story{height:1000vh}}
+/* a way past the story for readers who want the rest of the page first */
+.story-skip{position:absolute;z-index:4;right:clamp(16px,3vw,40px);top:var(--s5);padding:10px 18px;border:1px solid rgba(214,169,192,.45);border-radius:var(--r-pill);background:rgba(22,14,19,.6);color:var(--fg);font:600 14px/1.3 var(--f-body);cursor:pointer;transition:background .3s var(--ease)}
+.story-skip:hover{background:rgba(126,58,94,.55)}
+.story.still .story-skip{display:none}
+@media (max-width:900px),(max-aspect-ratio:9/10){.story-skip{top:14px}.story-tip.dock{top:66px;bottom:auto}.story-end{top:70px}}
 /* the story's rising light carries on as a thin vertical line into the portrait section */
 .type-system + .type-meet{position:relative}
 .type-system + .type-meet::before{content:"";position:absolute;left:50%;top:0;width:1px;height:clamp(56px,10vh,110px);background:linear-gradient(180deg,rgba(255,214,196,.85),rgba(214,169,192,0));pointer-events:none}
@@ -1370,6 +1373,12 @@ function loadPeak(){
   document.body.appendChild(sc);
 }
 // the operations story (story/story3d.js): its own module, loaded once. Without WebGL, the still frames show instead.
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.story-skip'), s = b && b.closest('.sec'), n = s && s.nextElementSibling;
+  if (!n) return;
+  n.setAttribute('tabindex', '-1'); n.focus({ preventScroll: true });
+  scrollTo({ top: n.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight, behavior: 'instant' });
+});
 function loadSystem3d(){
   var el = document.querySelector('.story');
   if (!el) return;
@@ -1433,7 +1442,7 @@ function loadLight(v){
   if (window.LIGHT) return window.LIGHT.mount(v);
   if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/light.js?v=8'; sc.id = 'lit';
+  sc.type = 'module'; sc.src = 'world/light.js?v=9'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 // phones: the menu button opens the page list; choosing a page, Escape or a tap outside closes it
@@ -1545,7 +1554,7 @@ function storyHTML(h){
   function hint(m, t){ return '<span class="hint-mouse">' + m + '</span><span class="hint-touch">' + t + '</span>'; }
   return '<div class="story" id="story" aria-label="How an institution runs" data-src="data.json"><div class="story-pin">' +
     '<canvas class="story-gl" aria-hidden="true"></canvas><div class="story-scrim" aria-hidden="true"></div><div class="story-grain" aria-hidden="true"></div>' +
-    '<div class="story-copy">' + (h ? '<h2 class="story-h">' + esc(plain(h)) + '</h2>' : '') +
+    '<button type="button" class="story-skip">Skip the story <span aria-hidden="true">\u2193</span></button><div class="story-copy">' + (h ? '<h2 class="story-h">' + esc(plain(h)) + '</h2>' : '') +
     '<ol class="story-rail" aria-label="Steps"><li class="on"><b>01</b><span>Information</span></li><li><b>02</b><span>Intelligence</span></li><li><b>03</b><span>People</span></li><li><b>04</b><span>Execution</span></li><li><b>05</b><span>Impact</span></li></ol><div class="story-steps">' +
     step('01', 'Information', 'Every institution runs on information: registers, receipts, files.',
       'They hold what an institution knows, but only one person at a time can read them, and nothing connects one record to the next.',
