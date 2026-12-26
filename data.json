@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T19:37:19.019Z",
+ "updated": "2026-12-26T19:54:53.053Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -143,42 +143,6 @@
    "heading": "Latest from my *journal*",
    "body": "3",
    "items": "",
-   "show": true
-  },
-  {
-   "id": "home-years",
-   "page": "home",
-   "order": 52,
-   "type": "years",
-   "tone": "light",
-   "column": "full",
-   "heading": "Achievements *by year*",
-   "body": "",
-   "items": "",
-   "show": true
-  },
-  {
-   "id": "home-edu",
-   "page": "home",
-   "order": 62,
-   "type": "preview",
-   "tone": "white",
-   "column": "full",
-   "heading": "Education and *certifications*",
-   "body": "",
-   "items": "pro-edu, pro-cert\nView full profile | #profile",
-   "show": true
-  },
-  {
-   "id": "home-research",
-   "page": "home",
-   "order": 64,
-   "type": "preview",
-   "tone": "light",
-   "column": "full",
-   "heading": "Research and *publications*",
-   "body": "",
-   "items": "pro-research\nSee all research and training | #profile",
    "show": true
   },
   {
