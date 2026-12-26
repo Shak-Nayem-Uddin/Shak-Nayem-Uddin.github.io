@@ -581,7 +581,7 @@ function headLayout(el){
   const wide = (t, b) => { g.font = font(b, 100); return g.measureText(t).width / 100 + sp * t.length; };
   ws.forEach((x) => { x.w = x.reduce((a, q) => a + wide(q[0], q[1]), 0); });
   const gap = wide(' ', false) + .03, W1 = (a, b) => { let t = 0; for (let i = a; i < b; i++) t += ws[i].w + (i > a ? gap : 0); return t - sp; };
-  const LH = 1.14, cap = w < 620 ? w * .152 : Math.min(92, w * .125), room = 2.35 * Math.max(92, w * .2);
+  const LH = 1.14, cap = w < 620 ? Math.min(34, w * .1) : Math.min(50, w * .052), room = 2.35 * Math.max(92, w * .2);
   let best = null;
   const go = (a, cuts) => {
     const all = [...cuts, ws.length]; let m = 0, p = 0; all.forEach((c) => { m = Math.max(m, W1(p, c)); p = c; });
@@ -648,7 +648,7 @@ function figureFor(el){
 // kinds: 0 main structure, 1 written word, 2 ground, 3 trace, 4 secondary link
 const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
-uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uEdge, uE0, uE1, uPulse, uFlow, uGhost, uArr, uDot, uTop, uLight;
+uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn, uGhost, uArr, uDot, uTop, uLight;
 uniform vec3 uC0, uC1; uniform vec2 uMouse, uView;
 uniform vec3 uMain, uWord, uSec, uAtm;
 varying float vA; varying vec3 vCol;
@@ -688,10 +688,10 @@ void main(){
   // while the reader pauses, the points keep moving slowly along it
   float q = clamp(k + m * .035 * uCalm * sin(uT * .7 + aSeed * 60.), 0., 1.);
   vec3 s0 = uC0 - vec3(0., uE0 * .6, 0.), s1 = uC1 + vec3(0., uE1 * .6, 0.);
-  vec3 axis = mix(s0, s1, q); axis.x = mix(axis.x, uEdge, smoothstep(0., .10, q) * (1. - smoothstep(.90, 1., q)));
+  vec3 axis = mix(s0, s1, q); axis.x += sin(6.2831853 * q) * uSwing - sin(3.14159265 * q) * uIn;
   float hh = h(aSeed * 5.), spine = hh < .3 ? 1. : 0., core = hh < .78 ? 1. : 0.;
   float fil = floor(h(aSeed * 11.) * 3.), tw = q * 9. + uT * .5 + fil * 2.094;
-  float rad = spine > .5 ? 1.5 : (4. + 4. * m) * (core > .5 ? 1. : 2.4);
+  float rad = spine > .5 ? 1.5 : (15. + 15. * m) * (core > .5 ? 1. : 2.4);
   vec3 rib = axis + vec3(cos(tw) * rad, 0., sin(tw) * rad) + (vec3(h(aSeed * 21.), h(aSeed * 23.), h(aSeed * 29.)) - .5) * (spine > .5 ? 1.6 : core > .5 ? 2.2 : 14.);
   vec3 p = mix(mix(A, B, k), rib, smoothstep(0., .35, m));
   float t = uT + aSeed * 40.;
@@ -741,7 +741,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uEdge: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uGhost: { value: 1 }, uArr: { value: 1 }, uDot: { value: .8 }, uTop: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 }, uArr: { value: 1 }, uDot: { value: .8 }, uTop: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -844,15 +844,15 @@ function frame(){
   mid.visible = !lightNow; glow.visible = !lightNow && !plain;
   const sway = REDUCE ? 0 : Math.sin(t * .22) * .05, mx = mouse.x > -9000 ? (mouse.x / W - .5) * .12 : 0;
   const turn = (q) => sway + mx + Math.max(-.5, Math.min(.5, q.c.y / H + .5)) * .12;
-  // between two figures the ribbon runs down the right edge of the page, clear of the text
-  const edge = document.documentElement.clientWidth - (W < 700 ? 8 : 24);
+  // an S through the middle of the page between centred figures; a narrower one inside the column beside the roles
+  const swing = (seg % 2 ? 1 : -1) * W * (W < 700 ? .12 : A.side && B.side ? .05 : A.side || B.side ? .09 : .16);
   // over the end of the story above, the arriving light is softer, so its last lines stay easy to read
   const top = arr < 1 && targets[0].head ? -bands[0].closest('.sec').getBoundingClientRect().top : 0;
   const dot = (targets.filter((T) => T.head)[0] || { dot: 3. }).dot;
   [mat, matMid, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
-    u.uE0.value = A.e; u.uE1.value = B.e; u.uEdge.value = edge; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .7;
+    u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .95; u.uIn.value = A.side && B.side ? W * .055 : 0;
     u.uArr.value = i === 0 ? arr : 1; u.uView.value.set(W, H); u.uTop.value = top;
     // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
     u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
