@@ -33,11 +33,17 @@ def prog(m):
     return f"{v:,}"
 
 
+def months(n):
+    """The same wording as the page: "3 years 1 month", "4 months"."""
+    y, r = divmod(int(n), 12)
+    return " ".join(f"{v} {u}{'' if v == 1 else 's'}" for v, u in ((y, "year"), (r, "month")) if v)
+
+
 def since(m):
     y, mo = int(m.group(1)), int(m.group(2))
     t = datetime.date.today()
     n = (t.year - y) * 12 + t.month - mo
-    return f"{n // 12} years {n % 12} months" if n >= 12 else f"{n} months"
+    return months(n)
 
 
 ENTRIES = str(len([i for i in D.get("items", []) if i.get("ach")]))
@@ -104,6 +110,8 @@ for p in pages:
             c = [x for x in cells(l) if x and not x.startswith("#") and not x.startswith("http")]
             if s.get("type") == "system":
                 c = c[:2]
+            if s.get("type") == "career":  # the last cell is a bare number of months
+                c = [months(x) if x.isdigit() else x for x in c]
             if not c:
                 continue
             if s.get("type") in ("roles", "projects"):
