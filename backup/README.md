@@ -8,7 +8,7 @@ The site has three parts. Each one is kept in two places.
 | Content (Web Settings, Web Sections, Web Photos, Achievement Journal) | The Google Sheet | `data.json` in this repository, refreshed every hour, so the Git history holds a copy of every past version; a full copy of the sheet is in the Drive backup folder |
 | Apps Script (the feed and the admin panel) | The script attached to the Google Sheet | `backup/apps-script/` here; the Drive backup folder has the same files and a sheet copy that carries the script with it |
 
-Last full backup: 18 November 2026. Apps Script updated 6 December 2026 (version 14: programme totals from the Program Participate Data sheet).
+Last full backup: 18 November 2026. Apps Script updated 27 December 2026 (version 15: a journal entry, section or photo is public only when its Show column says Yes; blank means private).
 
 ## If the Apps Script is lost or broken
 

@@ -379,7 +379,7 @@ function doGet(e) {
 function buildFeed_() {
   const cms = readCms_();
   return {
-    updated: new Date().toISOString(),
+    updated: new Date().toISOString(), rule: 'yes-only',
     site: cms.site,
     pages: cms.pages,
     sections: cms.sections.filter(function (s) { return s.show; }),
@@ -409,7 +409,7 @@ function getAchievements_() {
   rows.forEach(function (r) {
     const ach = get(r, c.ach);
     if (!ach) return;
-    if (get(r, c.show).toLowerCase() === 'no') return;
+    if (get(r, c.show).toLowerCase() !== 'yes') return; // only an explicit Yes is public
     out.push({
       year: get(r, c.year), date: get(r, c.date),
       cat: get(r, c.cat).replace(/^Admistration$/i, 'Administration'),
@@ -436,7 +436,7 @@ function rows_(name) {
   });
 }
 
-function yes_(v) { return !/^(no|false|0|hide|hidden)$/i.test(String(v).trim()); }
+function yes_(v) { return /^(yes|true|1|show)$/i.test(String(v).trim()); }
 
 function parsePages_(s) {
   return String(s || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {

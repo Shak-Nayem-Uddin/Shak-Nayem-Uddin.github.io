@@ -29,6 +29,15 @@ jobs:
           import json, os
           new = json.load(open("feed.tmp"))
           assert isinstance(new.get("items"), list) and new["items"], "feed returned no entries"
+          # Privacy, second check. The feed itself publishes only entries marked Yes; refuse a feed that
+          # does not say so, and stop if an entry still reads like internal work.
+          assert new.get("rule") == "yes-only", "the feed does not use the Yes-only rule; snapshot left as it was"
+          import re
+          private = re.compile(r"salar(y|ies)|payroll|\bminutes\b|recruitment|candidate|hiring|certificate (no|number)|\+?8801\d{9}|[\w.]+@[\w.]+|\b(?=[A-Z0-9]*\d)[A-Z]{2}[A-Z0-9]{6,}\b", re.I)
+          held = [i for i in new["items"] if private.search(" ".join(str(v) for v in i.values()))]
+          if held:
+              print("::warning::", len(held), "entries held back by the privacy check; mark them No or reword them in the journal")
+              new["items"] = [i for i in new["items"] if i not in held]
           old = json.load(open("data.json")) if os.path.exists("data.json") else {}
           strip = lambda d: {k: v for k, v in d.items() if k != "updated"}
           if strip(old) == strip(new):

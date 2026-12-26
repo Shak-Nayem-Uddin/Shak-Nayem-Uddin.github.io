@@ -258,7 +258,7 @@ function pageRow(p, i){
 function drawJournal(){
   $('app').innerHTML = '<h2>Achievement journal</h2><p class="hint">The Journal sections (year chart, latest entries, full record, work areas) read your Achievement Journal sheet live. Add a row there and it appears on the site the next time someone opens it.</p>' +
     '<div class="card"><p style="margin-top:0"><b>' + S.meta.journalCount + '</b> entries are public right now.</p>' +
-    '<p>To keep an entry off the site, write <b>No</b> in its <b>Show on Portfolio</b> column. Only these columns are published: year, date, category, achievement, how it was done, skills, tools and organisation.</p>' +
+    '<p>An entry appears on the site only when its <b>Show on Portfolio</b> column says <b>Yes</b>. Blank or anything else stays private. Only these columns are published: year, date, category, achievement, how it was done, skills, tools and organisation.</p>' +
     '<a class="btn" href="' + esc(S.meta.sheetUrl) + '">Open the journal sheet</a></div>';
 }
 
