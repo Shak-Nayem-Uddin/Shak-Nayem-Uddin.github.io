@@ -2,7 +2,7 @@
 // work, fed by four streams of light from the plaza (03). Packages travel each deck in its own rhythm; on the
 // procurement deck each one stops at the four checkpoints of the SOP (RFQ, comparative statement, purchase
 // order, delivery) and the gate lifts to let it through. Each deck ends in its result: delivered goods, the
-// structural floors of the seven- and eleven-storey buildings, the residential blocks (90 units, 70 lit as
+// structural floors of the six- and ten-storey buildings, the residential blocks (90 units, 70 lit as
 // sold), and the 32 campaign markers. Every arrival sends a pulse on along that deck's channel to the terraces
 // (05). The numbers come from the experience page (data.json); nothing here is invented.
 import { THREE, ss, clamp } from '../engine/util.js';
@@ -18,7 +18,7 @@ export const XC = 30;                 // the decks' centre
 const X0 = 23.2, X1 = 36.4, L = X1 - X0;
 const LANES = [
   { name: 'Procurement', text: 'RFQ, comparative statement, purchase order and delivery, written down in one SOP. Each package stops at the four checkpoints.', z: 2.5, y: .42, end: X1 - 1.25, cyc: 6.2, n: 2 },
-  { name: 'Building works', text: 'The operations side of a seven-storey mosque and an eleven-storey academic building. Engineers and contractors lead the technical work.', z: .85, y: .95, end: X1 - 3.1, cyc: 7.0, n: 3 },
+  { name: 'Building works', text: 'The operations side of a six-storey mosque and a ten-storey academic building. Engineers and contractors lead the technical work.', z: .85, y: .95, end: X1 - 3.1, cyc: 7.0, n: 3 },
   { name: 'Residential project', text: 'Sales managed for the Trust\'s 90-unit residential project: 70 units recorded as sold.', z: -.85, y: 1.48, end: X1 - 2.45, cyc: 6.4, n: 2 },
   { name: 'Fundraising', text: 'Fundraising coordinated across 32 campaigns, one marker for each.', z: -2.5, y: 2.0, end: X1 - .45, cyc: 5.6, n: 3 }
 ];
@@ -64,10 +64,10 @@ export const execution = {
     // results at the end of each deck. Procurement: delivered goods on a dock.
     const dock = [], l0 = LANES[0];
     [[0, 0, 0], [.42, 0, .12], [.2, .17, .05]].forEach(([dx, dy, dz]) => dock.push(new RoundedBoxGeometry(.38, .16, .3, 2, .03).translate(X1 - .7 + dx, l0.y + .11 + dy, l0.z - .1 + dz)));
-    // building works: two partial structural assemblies, seven and eleven floors (slabs, columns, the top one unfinished)
+    // building works: two partial structural assemblies, six and ten floors (slabs, columns, the top one unfinished)
     const slabs = [], cols = [];
     const FL = .24;   // storey height
-    E.asm = [[7, X1 - 2.55], [11, X1 - 1.3]];
+    E.asm = [[6, X1 - 2.55], [10, X1 - 1.3]];
     E.asm.forEach(([n, x]) => {
       const l = LANES[1], z = l.z, y0 = l.y + .03, W = .66, D = .5;
       for (let f = 1; f <= n; f++){

@@ -1327,7 +1327,7 @@ function loadSystem3d(){
   window._story = el;
   if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'story/story3d.js?v=1'; sc.id = 'st3d';
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=2'; sc.id = 'st3d';
   sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
@@ -1382,7 +1382,7 @@ function loadLight(v){
   if (window.LIGHT) return window.LIGHT.mount(v);
   if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/light.js?v=7'; sc.id = 'lit';
+  sc.type = 'module'; sc.src = 'world/light.js?v=8'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 // phones: the menu button opens the page list; choosing a page, Escape or a tap outside closes it
@@ -1498,7 +1498,7 @@ function storyHTML(h){
       'I lead a team of 8 to 10 staff and report to the Management Committee, coordinating programme managers, scholars, accounts, media and volunteers inside the Trust, and contractors, suppliers, partner institutions and donors outside it.',
       'One role at the centre, ten connections. ' + hint('Point at a hub to see who it links.', 'Tap a hub to see who it links.'), 'A plaza of slender bronze and glass columns, with hubs of light joined by bridges of light') +
     step('04', 'Execution', 'Decisions turn into work that moves, step by step.',
-      'I wrote the Trust\'s procurement SOP, from RFQ and comparative statement to purchase order and delivery. I coordinate the operations side of a seven-storey mosque and an eleven-storey academic building, and managed sales for its 90-unit residential project.',
+      'I wrote the Trust\'s procurement SOP, from RFQ and comparative statement to purchase order and delivery. I coordinate the operations side of a six-storey mosque and a ten-storey academic building, and managed sales for its 90-unit residential project.',
       'Four streams of work. ' + hint('Point at a lane to see what moves on it.', 'Tap a lane to see what moves on it.'), 'Four raised lanes carry small blocks of light past gates, floor plates and rows of lit units') +
     step('05', 'Impact', 'Together they keep an institution serving its community.',
       'Since November 2023 Imam Bukhari Trust has held <span data-prog="count">' + n('count', '150+') + '</span> programmes and sessions, with <span data-prog="attendance">' + n('attendance', 'thousands of') + '</span> recorded attendances: <span data-prog="inperson">' + n('inperson', 'many') + '</span> in person and <span data-prog="online">' + n('online', 'more') + '</span> online. I coordinate them within my operations role.',

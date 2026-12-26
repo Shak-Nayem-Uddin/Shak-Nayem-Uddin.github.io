@@ -172,7 +172,7 @@ const FIG = {
     [[-1.75, String(a0)], [1.75, String(a1)]].forEach(([x, yr]) => { line(S, [x, -.42, .3], [x, .25, .3], N * .02, MAIN); ball(S, [x, .27, .3], .04, N * .008, MAIN); text(S, yr, x, -.68, .11, N * .035); });
     traces(S, N * .02);
   },
-  // Imam Bukhari Trust: two buildings of seven and eleven storeys on one substantial podium, ordered windows
+  // Imam Bukhari Trust: two buildings of six and ten storeys on one substantial podium, ordered windows
   towers(S, word){
     boxEdges(S, [0, -.74, 0], 2.7, .16, 1.25, N * .07, MAIN);
     face(S, [0, -.66, 0], 2.7, 1.25, N * .018, SEC, 'xz');
@@ -183,7 +183,7 @@ const FIG = {
       [-.33, .33].forEach((q) => line(S, [cx + q * w / 2, y0, d / 2], [cx + q * w / 2, y0 + n * fh, d / 2], N * .006 * k, SEC, .003));
       for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) face(S, [cx - w * .375 + c * w * .25, y0 + i * fh + fh * .5, d / 2 + .004], w * .14, fh * .42, N * .0011 * k, SEC);
     };
-    t(-.66, 7, .84, .72, .13, 1); t(.62, 11, .7, .6, .14, .9);
+    t(-.66, 6, .84, .72, .13, 1); t(.62, 10, .7, .6, .14, .9);
     text(S, word || 'Imam Bukhari Trust', 0, WORD_Y - .2, EM_LONG, N * .2);
     traces(S, N * .02);
   },
