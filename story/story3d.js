@@ -21,7 +21,7 @@ import { flow } from './stages/flow.js';
 import { core } from './stages/core.js';
 import { people } from './stages/people.js';
 import { execution } from './stages/execution.js';
-import { impact } from './stages/impact.js';
+import { impact } from './stages/impact.js?v=2';
 
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const month = (ym) => { const [y, m] = String(ym || '').split('-'); const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]; return M ? M + ' ' + y : ''; };

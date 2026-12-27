@@ -281,7 +281,7 @@ export const impact = {
     const P = E.prog, want = on && hit && P ? 1 : 0;
     E.hov5 = (E.hov5 || 0) + (want - (E.hov5 || 0)) * (1 - Math.exp(-(dt || .016) * 6));
     if (want){
-      E.wantTip('Imam Bukhari Trust, Nov 2023 to ' + month(P.through),
+      E.wantTip('Imam Bukhari Trust, Jan 2024 to ' + month(P.through),
         fmt(P.count) + ' programmes and sessions, ' + fmt(P.attendance) + ' recorded attendances: ' + fmt(P.inperson) + ' in person, ' + fmt(P.online) + ' online. The Trust\'s results, coordinated within my operations role. One lantern for each programme or session.',
         null, true);
       return true;

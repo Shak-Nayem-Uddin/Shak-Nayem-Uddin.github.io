@@ -79,7 +79,7 @@ pages = D.get("pages", [])
 secs = [s for s in D.get("sections", []) if str(s.get("show", "Yes")).strip().lower() != "no"]
 order = {p["id"]: i for i, p in enumerate(pages)}
 secs.sort(key=lambda s: (order.get(s.get("page"), 99), float(s.get("order") or 0)))
-SKIP_ITEMS = {"preview", "featured", "latest", "years", "record", "stats", "gallery", "photo", "meet", "message", "contact"}
+SKIP_ITEMS = {"preview", "featured", "latest", "years", "record", "stats", "gallery", "photo", "meet", "message", "contact", "card"}
 
 out = []
 name = S.get("name") or "Sk Nayem Uddin"

@@ -307,6 +307,10 @@ h1{font-family:var(--d);font-weight:700;font-size:clamp(40px,5.4vw,76px);line-he
 .ways a{color:inherit;text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:1.5px;text-underline-offset:5px}
 .ways a:hover{color:var(--sub)}
 .vcbox .depth{width:min(100%,440px);margin:0 auto}
+.keep .vcbox .depth{width:min(100%,360px)}
+.reachgrid .ways{margin:0}
+.ways .copy{margin-left:14px;padding:4px 12px;min-height:32px;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--soft);font:600 14px var(--d);cursor:pointer}
+.ways .copy:hover{color:var(--strong);border-color:currentColor}
 .vc{display:block;width:100%;aspect-ratio:7/4;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1);cursor:pointer;border-radius:14px}
 .vc[aria-pressed=true]{transform:rotateY(180deg)}
 .vc-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:14px;padding:7% 8%;display:flex;flex-direction:column;font-family:var(--d);overflow:hidden;box-shadow:0 34px 60px -26px rgba(4,10,20,.6)}
@@ -1205,7 +1209,7 @@ h1 strong,.sec h2 strong{font-weight:500;font-style:italic}
 .fold .badges{margin-bottom:20px}
 /* achievements: the kinds of record, each on its own line */
 .chips{display:grid;gap:12px}
-.kind{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 12px;align-items:start}
+.kind{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px 12px;align-items:start}
 .kind>div{display:flex;flex-wrap:wrap;gap:8px}
 .kind>b{padding-top:7px;font-family:var(--d);font-size:14.5px;font-weight:700;letter-spacing:.02em;color:var(--soft)}
 @media (max-width:820px){.kind{grid-template-columns:1fr;gap:6px}.kind>b{padding:0}}
@@ -1491,7 +1495,7 @@ function loadSystem3d(){
   window._story = el;
   if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'story/story3d.js?v=5'; sc.id = 'st3d';
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=6'; sc.id = 'st3d';
   sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
@@ -1672,8 +1676,8 @@ function storyHTML(h){
       'I developed the Trust\'s procurement SOP, coordinate infrastructure projects from the operations side, and manage sales for its 90-unit residential development.',
       'Four streams of work. ' + hint('Point at a lane to see what moves on it.', 'Tap a lane to see what moves on it.'), 'Four raised lanes carry small blocks of light past gates, floor plates and rows of lit units') +
     step('05', 'Impact', 'Connected information, capable people and disciplined execution help institutions deliver lasting value to their communities.',
-      'Since November 2023 Imam Bukhari Trust has held <span data-prog="count">' + n('count', '150+') + '</span> programmes and sessions, with <span data-prog="attendance">' + n('attendance', 'thousands of') + '</span> recorded attendances, including <span data-prog="inperson">' + n('inperson', 'many') + '</span> in person and <span data-prog="online">' + n('online', 'more') + '</span> online. I coordinate them within my operations role.',
-      'The Trust\'s programme records, Nov 2023 to <span data-prog="through">' + thru + '</span>. One lantern for each programme. ' + hint('Point at the pavilion for the totals.', 'Tap the pavilion for the totals.'), 'Stepped terraces and slender columns around an open pavilion in a pool, with a line of light rising into the night') +
+      'Since January 2024 Imam Bukhari Trust has held <span data-prog="count">' + n('count', '150+') + '</span> programmes and sessions, with <span data-prog="attendance">' + n('attendance', 'thousands of') + '</span> recorded attendances, including <span data-prog="inperson">' + n('inperson', 'many') + '</span> in person and <span data-prog="online">' + n('online', 'more') + '</span> online. I coordinate them within my operations role.',
+      'The Trust\'s programme records, Jan 2024 to <span data-prog="through">' + thru + '</span>. One lantern for each programme. ' + hint('Point at the pavilion for the totals.', 'Tap the pavilion for the totals.'), 'Stepped terraces and slender columns around an open pavilion in a pool, with a line of light rising into the night') +
     '</div></div><div class="story-tip" role="status"><b>Data core</b><span>Income, expenses, KPIs, inventory, attendance and tasks in one connected system.</span></div></div></div>';
 }
 function inner(s){
@@ -1800,16 +1804,17 @@ function inner(s){
           (c[3] ? '<p>' + esc(c[3]) + '</p>' : '') + (pts.length ? '<ul>' + pts.map(function(p){ var m = p.match(/^([^:]{2,60}):\s+(.+)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + ':</b> ' + esc(m[2]) : esc(p)) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
       }).join('');
     case 'gallery':
-      // Items "grid | tag, tag" shows a two-column grid of large photos instead of the slideshow
+      // Items "grid | tag, tag | leave out" shows a two-column grid of large photos instead of the slideshow;
+      // "slides | tag" keeps the slideshow but only for the photos with that tag
       var gopt = cells(lines(s.items)[0] || '');
       if (/^grid$/i.test(gopt[0] || '')){
-        var gt = parts(gopt[1] || 'gallery'), seen = {}, gg = (F.photos || []).filter(function(p){ return (p.tags || []).some(function(t){ return gt.indexOf(t) > -1; }) && !seen[p.url] && (seen[p.url] = 1); });
+        var gt = parts(gopt[1] || 'gallery'), gx = parts(gopt[2]), seen = {}, gg = (F.photos || []).filter(function(p){ return !(p.tags || []).some(function(t){ return gx.indexOf(t) > -1; }) && (p.tags || []).some(function(t){ return gt.indexOf(t) > -1; }) && !seen[p.url] && (seen[p.url] = 1); });
         if (!gg.length) return '';
         return (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + '<div class="pgrid">' + gg.map(function(p, i){
           return '<figure' + (i > 3 ? ' class="extra"' : '') + '><div class="pg-img"><img src="' + esc(p.url) + '" loading="lazy" alt="' + esc(p.caption || 'Photo') + '" style="object-position:' + esc(p.position || '50% 50%') + '"></div>' + (p.caption ? '<figcaption>' + esc(p.caption) + '</figcaption>' : '') + '</figure>';
         }).join('') + '</div>' + (gg.length > 4 ? '<div class="feat-all"><button class="btn outline js-more" type="button">Show more photos</button></div>' : '');
       }
-      var g = photos('gallery').map(function(p, i){ var c = pcat(p); return {p: p, c: c, i: i}; }).sort(function(a, b){ return a.c.k - b.c.k || a.i - b.i; }).map(function(x){ x.p._cat = x.c.label; return x.p; });
+      var g = photos(/^slides$/i.test(gopt[0] || '') && photos(gopt[1] || '').length ? gopt[1] : 'gallery').map(function(p, i){ var c = pcat(p); return {p: p, c: c, i: i}; }).sort(function(a, b){ return a.c.k - b.c.k || a.i - b.i; }).map(function(x){ x.p._cat = x.c.label; return x.p; });
       if (!g.length) return '';
       return (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') +
         '<div class="show" aria-roledescription="carousel" aria-label="' + esc(h || 'Photos') + '"><div class="stage">' + g.map(function(p, i){
@@ -1882,7 +1887,7 @@ function inner(s){
       var tot = cr.reduce(function(a, r){ return a + r.m; }, 0), yy = Math.floor(tot / 12), mm = tot % 12;
       var dur = function(m){ var y = Math.floor(m / 12), r = m % 12; return (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && r ? ' ' : '') + (r ? r + (r === 1 ? ' month' : ' months') : ''); };
       var old = cr.slice().reverse();
-      return (h ? '<h2>' + md(h) + '</h2>' : '') + '<div class="career"><div class="career-top"><div><b class="career-n">' + yy + '<i class="plus" aria-hidden="true">+</i></b><span class="career-u">years of professional experience</span></div>' +
+      return (h ? '<h2>' + md(h) + '</h2>' : '') + '<div class="career"><div class="career-top"><div><b class="career-n">' + yy + '<i class="plus">+</i></b><span class="career-u">years of professional experience</span></div>' +
         '<p>' + esc(b || '') + ' In total: ' + dur(tot) + ' across ' + cr.length + ' roles.</p></div>' +
         '<div class="cbar js-cbar" role="img" aria-label="Career length by role">' + old.map(function(r, i){ return '<span class="seg' + (i === old.length - 1 ? ' cur' : '') + '" style="--w:' + (r.m / tot * 100).toFixed(2) + ';--i:' + i + '" title="' + esc(r.t + ', ' + r.o + ': ' + dur(r.m)) + '"><em>' + (r.m / tot > .12 ? esc(r.o) : '') + '</em></span>'; }).join('') + '</div>' +
         '<ol class="clist">' + cr.map(function(r, i){ return '<li' + (i === 0 ? ' class="cur"' : '') + '><i></i><div><b>' + esc(r.t) + '</b><span>' + esc(r.o) + (r.w ? ', ' + esc(r.w) : '') + '</span></div><time>' + dur(r.m) + '</time></li>'; }).join('') + '</ol></div>';
@@ -1923,7 +1928,7 @@ function inner(s){
       return (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + '<div class="nums" style="--n:' + Math.min(4, ns.length) + '">' + ns.map(function(l){
         // number | title | short note (the note is optional); a trailing + is drawn in brass
         var c = cells(l), v = token(c[0]).replace(/(\d),(?=\d{3})/g, '$1'), m = v.match(/^(\D*)(\d+)(.*)$/);
-        var num = m ? esc(m[1]) + '<span class="js-num" data-v="' + m[2] + '">' + (+m[2]).toLocaleString('en-US') + '</span>' + (m[3] === '+' ? '<i class="plus" aria-hidden="true">+</i><span class="sr">+</span>' : esc(m[3])) : esc(v);
+        var num = m ? esc(m[1]) + '<span class="js-num" data-v="' + m[2] + '">' + (+m[2]).toLocaleString('en-US') + '</span>' + (m[3] === '+' ? '<i class="plus">+</i>' : esc(m[3])) : esc(v);
         var title = c.length > 2 ? c[1] : '', note = c.length > 2 ? c[2] : c[1];
         return '<div><b>' + num + '</b>' + (title ? '<strong>' + esc(title) + '</strong>' : '') + (note ? '<span>' + esc(note) + '</span>' : '') + '</div>';
       }).join('') + '</div>';
@@ -1936,20 +1941,23 @@ function inner(s){
       var cb = lines(s.items).map(function(l, i){ var c = cells(l); return link(c[0], c[1], i ? 'outline' : ''); }).join('');
       return '<div class="cta"><div>' + (h ? '<h2>' + md(h) + '</h2>' : '') + blocks(b).map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' + (cb ? '<div class="acts">' + cb + '</div>' : '') + '</div>';
     case 'contact':
-      var si = F.site, ways = '', acts = '';
-      if (si.email){ ways += '<dt>Email</dt><dd><a href="mailto:' + esc(si.email) + '">' + esc(si.email) + '</a></dd>'; acts += '<a class="btn deep" href="mailto:' + esc(si.email) + '">Send an email</a><button class="btn outline" id="copy-email" type="button">Copy email address</button>'; }
-      if (si.location) ways += '<dt>Location</dt><dd>' + esc(si.location) + '</dd>';
-      if (si.phone) ways += '<dt>Phone</dt><dd><a href="tel:' + esc(si.phone.replace(/[^\d+]/g, '')) + '">' + esc(si.phone) + '</a></dd>';
+      // the ways to reach me, in the order people use them; the CV and the visiting card come after the form (type "card")
+      var si = F.site, ways = '';
+      if (si.email) ways += '<dt>Email</dt><dd><a href="mailto:' + esc(si.email) + '">' + esc(si.email) + '</a><button class="copy" id="copy-email" type="button" aria-label="Copy email address">Copy</button></dd>';
       if (si.work_email) ways += '<dt>Work email</dt><dd><a href="mailto:' + esc(si.work_email) + '">' + esc(si.work_email) + '</a></dd>';
+      if (si.phone) ways += '<dt>Phone</dt><dd><a href="tel:' + esc(si.phone.replace(/[^\d+]/g, '')) + '">' + esc(si.phone) + '</a></dd>';
       var wp = parts(si.work_phone);
       if (wp.length) ways += '<dt>Work phone</dt><dd>' + wp.map(function(n){ return '<a href="tel:' + esc(n.replace(/[^\d+]/g, '')) + '">' + esc(n) + '</a>'; }).join('<span class="sep"> | </span>') + '</dd>';
-      if (si.office_address) ways += '<dt>Office</dt><dd>' + esc(si.office_address) + '</dd>';
-      if (si.office_website) ways += '<dt>Website</dt><dd><a href="' + esc(si.office_website) + '" target="_blank" rel="noopener">' + esc(si.office_website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></dd>';
       if (si.linkedin) ways += '<dt>LinkedIn</dt><dd><a href="' + esc(si.linkedin) + '" target="_blank" rel="noopener">' + esc(si.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a></dd>';
-      acts += cv('outline');
-      if (si.email || si.phone) acts += '<a class="btn outline" id="vcard" href="' + vcard() + '" download="' + esc((si.name || 'contact').replace(/\s+/g, '-')) + '.vcf">Save contact</a>';
-      return '<div class="reachgrid"><div>' + kin(h) + (b ? '<p class="reach">' + esc(b) + '</p>' : '') + ((si.name || si.degrees) ? '<p class="card-id"><b>' + esc(si.name || '') + '</b>' + (si.degrees ? '<span>' + esc(si.degrees) + '</span>' : '') + '</p>' : '') + (ways ? '<dl class="ways">' + ways + '</dl>' : '') + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' +
-        card3d() + '</div>';
+      if (si.office_website) ways += '<dt>Website</dt><dd><a href="' + esc(si.office_website) + '" target="_blank" rel="noopener">' + esc(si.office_website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></dd>';
+      if (si.office_address) ways += '<dt>Office</dt><dd>' + esc(si.office_address) + '</dd>';
+      if (si.location) ways += '<dt>Location</dt><dd>' + esc(si.location) + '</dd>';
+      return '<div class="reachgrid"><div>' + kin(h) + (b ? '<p class="reach">' + esc(b) + '</p>' : '') + '</div>' + (ways ? '<dl class="ways">' + ways + '</dl>' : '') + '</div>';
+    case 'card':
+      // the CV and the contact file to keep, beside a small visiting card
+      var ss = F.site;
+      return '<div class="reachgrid keep"><div>' + (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + '<div class="acts">' + cv('') +
+        (ss.email || ss.phone ? '<a class="btn outline" id="vcard" href="' + vcard() + '" download="' + esc((ss.name || 'contact').replace(/\s+/g, '-')) + '.vcf">Save contact</a>' : '') + '</div></div>' + card3d() + '</div>';
   }
   return '';
 }
@@ -2259,8 +2267,8 @@ document.addEventListener('click', function(e){
   if (e.target.id === 'clr'){ st.year = 0; drawRecord(); return; }
   if (e.target.id === 'copy-email'){
     var b = e.target, email = F.site.email;
-    var done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Copy email address'; }, 2200); };
-    try { navigator.clipboard.writeText(email).then(function(){ done('Copied'); }, function(){ done(email); }); } catch (err) { done(email); }
+    var done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Copy'; }, 2200); };
+    try { navigator.clipboard.writeText(email).then(function(){ done('Copied'); }, function(){ done('Press and hold to copy'); }); } catch (err) { done('Press and hold to copy'); }
   }
 });
 // Bring a part of the page to the top. The parts above it can still change height while they load,
@@ -2332,10 +2340,10 @@ function drawRecord(){
   var inC = function(c, d){ return c === 'Everything' || (c === 'Highlights' ? (HL ? d.hl > -1 : d.g !== GROUPS[6] && d.g !== GROUPS[7] && d.y >= 2023) : d.g === c); };
   var cnt = {}; cats.forEach(function(c){ cnt[c] = DATA.filter(function(d){ return inC(c, d); }).length; });
   // three kinds of record, kept apart: major achievements, contributions by area of work, and learning; then the whole journal
-  var kinds = [['Major achievements', ['Highlights']], ['Contributions', ['Operations', 'Procurement', 'Project management', 'Digital transformation', 'Administration', 'Leadership']], ['Learning', ['Professional development', 'Technical development']], ['Work journal', ['Everything']]];
+  var kinds = [['Major Achievements', ['Highlights']], ['Professional Contributions', ['Operations', 'Procurement', 'Project management', 'Digital transformation', 'Administration', 'Leadership']], ['Learning & Development', ['Professional development', 'Technical development']], ['Work Journal', ['Everything']]];
   $('chips').innerHTML = kinds.map(function(k){
     var cs = k[1].filter(function(c){ return cnt[c] || c === st.cat; });
-    return cs.length ? '<div class="kind" role="group" aria-label="' + k[0] + '"><b>' + k[0] + '</b><div>' + cs.map(function(c){ return '<button data-c="' + esc(c) + '" aria-pressed="' + (c === st.cat) + '">' + esc(c === 'Everything' ? 'Every entry' : c) + '<small>' + cnt[c] + '</small></button>'; }).join('') + '</div></div>' : '';
+    return cs.length ? '<div class="kind" role="group" aria-label="' + esc(k[0]) + '"><b>' + esc(k[0]) + '</b><div>' + cs.map(function(c){ return '<button data-c="' + esc(c) + '" aria-pressed="' + (c === st.cat) + '">' + esc(c === 'Everything' ? 'Every entry' : c) + '<small>' + cnt[c] + '</small></button>'; }).join('') + '</div></div>' : '';
   }).join('');
   $('yearnote').innerHTML = st.year ? '<button id="clr">Showing ' + st.year + ' only. Show every year</button>' : '';
   if ($('q').value.trim().toLowerCase() !== st.q) $('q').value = st.q;
