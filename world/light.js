@@ -650,7 +650,7 @@ const VS = `
 attribute vec3 aFrom; attribute vec3 aTo; attribute float aSeed; attribute float aKf; attribute float aKt;
 uniform float uF, uT, uS0, uS1, uR0, uR1, uSize, uD, uCalm, uGlow, uSwing, uE0, uE1, uPulse, uFlow, uIn, uGhost, uArr, uDot, uTop, uLight;
 uniform vec3 uC0, uC1; uniform vec2 uMouse, uView;
-uniform vec3 uMain, uWord, uSec, uAtm;
+uniform vec3 uMain, uWord, uSec, uAtm; uniform vec4 uBox[24]; uniform float uBoxes;
 varying float vA; varying vec3 vCol;
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
@@ -711,6 +711,16 @@ void main(){
   a *= (1. + uPulse) * uGhost;
   a *= 1. + fly * (aKf > 5.5 ? .9 : 0.); a *= 1. - fly * (h(aSeed * 3.7) < .6 ? .1 : .65) * mix(1., .6, smoothstep(uTop - 30., uTop + 60., p.y));
   a *= 1. + .05 * uCalm * still * sin(uT * 1.6 + aSeed * 50.);
+  // light that is on its way fades where it passes behind words and brightens again beyond them; a figure that
+  // stands complete keeps all of its light
+  vec2 sp = vec2(gl_Position.x / gl_Position.w * .5 + .5, .5 - gl_Position.y / gl_Position.w * .5) * uView;
+  float cover = 0.;
+  for (int i = 0; i < 24; i++){
+    if (float(i) >= uBoxes) break;
+    vec4 b = uBox[i]; vec2 o = max(max(b.xy - sp, sp - b.zw), 0.);
+    cover = max(cover, 1. - smoothstep(6., 40., length(o)));
+  }
+  a *= 1. - cover * max(smoothstep(0., .15, m), fly) * (uLight > .5 ? .88 : .76);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
 const FS = `
@@ -726,6 +736,33 @@ const PAL = {
   dark: { main: 0xfbe2ec, word: 0xe6c1d2, sec: 0xcfa08e, atm: 0x8e4a6c },
   light: { main: 0x4d2238, word: 0x6a2e4c, sec: 0x9a6a78, atm: 0xc7a6b6 }
 };
+// where the words are: the box round each piece of text, neighbours in one column joined, in page coordinates.
+// Read again twice a second, because folds open, lists are filtered and pictures push the text down
+const BOX = Array.from({ length: 24 }, () => new THREE.Vector4()); let words = [], wordsAt = -1e9;
+function readWords(now){
+  if (now - wordsAt < 500) return; wordsAt = now;
+  const v = bands[0].closest('.view') || document.body, X = scrollX, Y = scrollY, g = document.createRange(), o = [];
+  const tw = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let n;
+  while ((n = tw.nextNode())){
+    if (!n.nodeValue.trim()) continue;
+    g.selectNodeContents(n); const q = g.getBoundingClientRect();
+    if (q.width < 4 || q.height < 4 || q.bottom < -H || q.top > H * 2 || n.parentNode.closest('.meet-h') && document.body.classList.contains('lite-words')) continue;
+    o.push([q.left + X, q.top + Y, q.right + X, q.bottom + Y]);
+  }
+  o.sort((a, b) => a[1] - b[1]); words = [];
+  o.forEach((q) => {
+    const c = words.find((e) => q[1] - e[3] < 30 && q[0] < e[2] + 24 && q[2] > e[0] - 24 && (Math.abs(q[0] - e[0]) < 40 || (q[0] >= e[0] && q[2] <= e[2])));
+    if (c){ c[0] = Math.min(c[0], q[0]); c[2] = Math.max(c[2], q[2]); c[3] = Math.max(c[3], q[3]); } else words.push(q);
+  });
+}
+function wordBoxes(){
+  let n = 0;
+  for (const q of words){
+    const y0 = q[1] - scrollY, y1 = q[3] - scrollY; if (y1 < -40 || y0 > H + 40) continue;
+    BOX[n++].set(q[0] - scrollX, y0, q[2] - scrollX, y1); if (n === 24) break;
+  }
+  return n;
+}
 function setup(){
   canvas = document.createElement('canvas'); canvas.id = 'lite'; canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
@@ -741,7 +778,7 @@ function setup(){
   const U = (g) => ({ uF: { value: 0 }, uT: { value: 0 }, uS0: { value: 100 }, uS1: { value: 100 }, uR0: { value: 0 }, uR1: { value: 0 }, uSize: { value: 3 }, uD: { value: 1 },
     uCalm: { value: REDUCE ? 0 : 1 }, uC0: { value: new THREE.Vector3() }, uC1: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector2(-9999, -9999) },
     uMain: { value: new THREE.Color() }, uWord: { value: new THREE.Color() }, uSec: { value: new THREE.Color() }, uAtm: { value: new THREE.Color() },
-    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 }, uArr: { value: 1 }, uDot: { value: .8 }, uTop: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) } });
+    uLight: { value: 0 }, uGlow: { value: g }, uSwing: { value: 0 }, uE0: { value: 0 }, uE1: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 1 }, uIn: { value: 0 }, uGhost: { value: 1 }, uArr: { value: 1 }, uDot: { value: .8 }, uTop: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) }, uBox: { value: BOX }, uBoxes: { value: 0 } });
   const M = (g) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U(g), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
   mat = M(0); matMid = M(1); matGlow = M(2);
   pts = new THREE.Points(geo, mat); mid = new THREE.Points(geo, matMid); glow = new THREE.Points(geo, matGlow);
@@ -848,12 +885,13 @@ function frame(){
   const swing = (seg % 2 ? 1 : -1) * W * (W < 700 ? .12 : A.side && B.side ? .05 : A.side || B.side ? .09 : .16);
   // over the end of the story above, the arriving light is softer, so its last lines stay easy to read
   const top = arr < 1 && targets[0].head ? -bands[0].closest('.sec').getBoundingClientRect().top : 0;
+  readWords(now); const boxes = wordBoxes();
   const dot = (targets.filter((T) => T.head)[0] || { dot: 3. }).dot;
   [mat, matMid, matGlow].forEach((m) => {
     const u = m.uniforms;
     u.uF.value = f; u.uT.value = t; u.uC0.value.copy(A.c); u.uC1.value.copy(B.c); u.uS0.value = A.s; u.uS1.value = B.s;
     u.uE0.value = A.e; u.uE1.value = B.e; u.uSwing.value = swing; u.uPulse.value = pulse; u.uFlow.value = W < 700 ? .42 : .95; u.uIn.value = A.side && B.side ? W * .055 : 0;
-    u.uArr.value = i === 0 ? arr : 1; u.uView.value.set(W, H); u.uTop.value = top;
+    u.uArr.value = i === 0 ? arr : 1; u.uView.value.set(W, H); u.uBoxes.value = boxes; u.uTop.value = top;
     // figures face the reader, square to the line of type they stand on, with only a slight turn for depth
     u.uR0.value = turn(A); u.uR1.value = turn(B); u.uD.value = D;
     u.uSize.value = (m === matGlow ? 20 : m === matMid ? 7.5 : 3.0) * DPR * (LOW ? 1.25 : 1);

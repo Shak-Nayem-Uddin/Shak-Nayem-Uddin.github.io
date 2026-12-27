@@ -1239,7 +1239,7 @@ var GROUPS = ['Operations', 'Administration', 'Procurement', 'Project management
 function grp(d){
   var a = String(d.ach || '').toLowerCase(), c = String(d.cat || '').toLowerCase().trim();
   if (/appointed|founding member|helped build|transform|fundrais|donation|best employee/.test(a)) return GROUPS[5];
-  if (/^(led|delivered|organised) .*\b(session|training)\b/.test(a)) return GROUPS[5];
+  if (/^(led|delivered|organised|designed and facilitated) .*\b(session|training)\b|^developed .*\btraining package\b/.test(a)) return GROUPS[5];
   if (/construction|mosque/.test(a)) return GROUPS[3];
   if (/\berp\b/.test(a)) return GROUPS[4];
   if (/procure|comparative statement|vendor|purchas|supplier|audit firm/.test(a)) return GROUPS[2];
@@ -1449,7 +1449,7 @@ function loadLight(v){
   if (window.LIGHT) return window.LIGHT.mount(v);
   if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/light.js?v=10'; sc.id = 'lit';
+  sc.type = 'module'; sc.src = 'world/light.js?v=11'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 // phones: the menu button opens the page list; choosing a page, Escape or a tap outside closes it
