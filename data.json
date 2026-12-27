@@ -1,0 +1,1474 @@
+{
+ "updated": "2026-12-27T16:16:37.953Z",
+ "rule": "yes-only",
+ "site": {
+  "name": "Engr. Sk Nayem Uddin",
+  "role": "Manager, Administration and Operations",
+  "location": "Dhaka, Bangladesh",
+  "email": "shak.nayem.97@gmail.com",
+  "phone": "+880 1882 020679",
+  "linkedin": "https://www.linkedin.com/in/sk-nayem",
+  "pages": "home=Home; experience=Experience; projects=Projects; record=Impact & Journal; profile=Profile; contact=Contact",
+  "rotate_seconds": "5",
+  "degrees": "B.Sc. Engg. (ETE) · MBA (Supply Chain Management)",
+  "work_email": "",
+  "work_phone": "",
+  "office_address": "",
+  "office_website": "",
+  "current": "Manager, Administration and Operations at Imam Bukhari Trust",
+  "hide_tags": "Communication, Attention to Detail, Time Management, Analytical Thinking, Problem Solving, WhatsApp, Phone Communication, Mobile Devices, Physical, Computer System, Receipt Printer, Email, Facebook, YouTube, Excell, Offce Suite, Google sheet, Communication Platforms (WhatsApp",
+  "cv_url": "https://shak-nayem-uddin.github.io/cv/Sk-Nayem-Uddin-CV.pdf",
+  "positioning": "Operations & Supply Chain Manager",
+  "org_links": "Imam Bukhari Trust | https://www.imambukharitrust.com\nInternational Islamic University Chittagong | https://www.iiuc.ac.bd\nIIUC | https://www.iiuc.ac.bd\nSajeeb Group | https://sajeebgroup.com.bd\nTaibah Academy | https://taibahacademy.com\nZad Academy | https://zad-academy.com/en\nKulliyatul Quran Model Madrasha | https://www.kulliyatulquran.com\nAYAH Research & Training Center | https://ayahrtc.org\nForum for Strategic Dialogue | https://fsdbd.org\nICKIEL 2026 | https://unb.com.bd/category/Bangladesh/academics-urge-education-reforms-integrating-technology-at-aust-conference/198137",
+  "highlights": "Selected and appointed Manager\nEstablished a formal procurement SOP\nReplaced separate, manual income and expense\nDelivered a decision-ready comparative statement\nCoordinated contractors, engineers and suppliers\nSet up a 32-initiative annual fundraising plan\nPlanned and coordinated three consecutive\nManaged the full online training programme\nManaged the Dawah Skills Training\nDelivered the paper presentation\nEarned an MBA in Supply Chain\nGoogle Project Management Professional"
+ },
+ "pages": [
+  {
+   "id": "home",
+   "label": "Home"
+  },
+  {
+   "id": "experience",
+   "label": "Experience"
+  },
+  {
+   "id": "projects",
+   "label": "Projects"
+  },
+  {
+   "id": "record",
+   "label": "Impact & Journal"
+  },
+  {
+   "id": "profile",
+   "label": "Profile"
+  },
+  {
+   "id": "contact",
+   "label": "Contact"
+  }
+ ],
+ "sections": [
+  {
+   "id": "home-hero",
+   "page": "home",
+   "order": 10,
+   "type": "hero",
+   "tone": "dark",
+   "column": "full",
+   "heading": "I build the *systems* that keep *institutions* running.",
+   "body": "I turn organisational vision into structured operations, effective systems and measurable progress.\n\nBuilding systems. Strengthening operations. Enabling growth.",
+   "items": "View experience | #experience\nExplore projects | #projects",
+   "show": true
+  },
+  {
+   "id": "home-numbers",
+   "page": "home",
+   "order": 11,
+   "type": "numbers",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Management *at a glance*",
+   "body": "",
+   "items": "4+ | Years of Professional Experience | Across operations, administration, technology and project coordination.\n8–10 | Team Members | Leading and coordinating day-to-day team operations.\n{prog:count|155} | Programmes & Sessions | January 2024 to {prog:through|December 2026}, coordinated through my operations role at Imam Bukhari Trust.\n70+ | Residential Units Sold | Sales managed for the Trust's 90-unit residential development.",
+   "show": true
+  },
+  {
+   "id": "home-system",
+   "page": "home",
+   "order": 12,
+   "type": "system",
+   "tone": "dark",
+   "column": "full",
+   "heading": "How I drive *operational excellence*",
+   "body": "Five pillars of my work. As you scroll, the same points of light rebuild into each one.",
+   "items": "Institutional Operations | Day-to-day administration, procedures and reporting that keep a multi-programme trust running | The institution stands on its columns; the gears are the daily routines that keep it running.\nProcurement & Supply Chain | A written SOP covering every step from RFQ and comparative statement to purchase order and delivery | From the factory to the customer: made, stored, shipped and delivered, with every handover planned.\nProject Coordination | The operations side of a six-storey mosque and a ten-storey academic building | Two buildings rising on one site, with engineers, contractors and suppliers kept moving together.\nDigital Transformation | Income, expense, KPI, inventory and attendance systems, and planning for an ERP | Data flows from the server to a live dashboard, so decisions rest on current figures, not paper.\nPeople & Organisational Development | A team of 8 to 10, with clear roles, staff training and HR policy | One lead, three teams, six members: clear roles and clear reporting lines.",
+   "show": true
+  },
+  {
+   "id": "home-meet",
+   "page": "home",
+   "order": 13,
+   "type": "meet",
+   "tone": "light",
+   "column": "full",
+   "heading": "Meet the *person* behind the *systems*",
+   "body": "Assalamu alaikum,\n\nI am an engineer and operations professional with an MBA in Supply Chain Management. My work focuses on strengthening institutional operations, developing practical management systems and bringing people, processes and projects together.\n\nSince November 2023, I have been serving as Manager, Administration and Operations at Imam Bukhari Trust in Dhaka, working across institutional administration, procurement, infrastructure coordination, digital systems and programme management.\n\nI believe strong institutions are built through capable people, well-defined processes and consistent execution.\n\nRecognition: Best Employee of 2025, Imam Bukhari Trust",
+   "items": "portrait",
+   "show": true
+  },
+  {
+   "id": "home-featured",
+   "page": "home",
+   "order": 40,
+   "type": "featured",
+   "tone": "white",
+   "column": "full",
+   "heading": "Featured *projects*",
+   "body": "3",
+   "items": "Procurement | Procurement and supply chain system | procurement | Establishing a structured procurement process that supports transparent evaluation and informed purchasing decisions. | Replaced ad-hoc purchasing practices with a documented procurement procedure. In 2026, the framework was applied to the selection of the Trust's external auditor through a comparative evaluation of three firms.\nInfrastructure | Imam Bukhari Jame Masjid Complex and academic building | infrastructure | Coordinating the operational requirements of two major institutional developments. | I coordinate the operational side of the Trust's six-storey mosque and ten-storey academic building, supporting management visibility across project progress, coordination and expenditure.\nDigital systems | Digital operations and management systems | digital-systems | Transforming fragmented operational records into digital management systems. | Built using Google Sheets and Apps Script, these systems support financial reporting, KPI tracking, inventory, attendance and task management, reducing repetitive data entry and improving reporting workflows.",
+   "show": true
+  },
+  {
+   "id": "home-exp",
+   "page": "home",
+   "order": 46,
+   "type": "preview",
+   "tone": "white",
+   "column": "full",
+   "heading": "Professional *experience*",
+   "body": "Over three years of institutional operations and administration leadership at Imam Bukhari Trust, complemented by earlier experience in industrial automation, IT support and management information systems.",
+   "items": "exp-career\nView full experience | #experience",
+   "show": true
+  },
+  {
+   "id": "home-latest",
+   "page": "home",
+   "order": 50,
+   "type": "latest",
+   "tone": "light",
+   "column": "full",
+   "heading": "Latest from my *journal*",
+   "body": "3",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "home-ground",
+   "page": "home",
+   "order": 66,
+   "type": "gallery",
+   "tone": "dark",
+   "column": "full",
+   "heading": "On the *ground*",
+   "body": "Beyond dashboards and systems, meaningful operations happen through people, conversations and work on the ground.",
+   "items": "slides | home",
+   "show": true
+  },
+  {
+   "id": "home-cta",
+   "page": "home",
+   "order": 70,
+   "type": "cta",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Let's build something that works better.",
+   "body": "I welcome conversations about operations and supply chain leadership, institutional development and strategic management. I am particularly interested in working with organisations that value structured systems, capable teams and purposeful execution.",
+   "items": "Get in touch | #contact\nDownload CV | https://shak-nayem-uddin.github.io/cv/Sk-Nayem-Uddin-CV.pdf\nLinkedIn | https://www.linkedin.com/in/sk-nayem",
+   "show": true
+  },
+  {
+   "id": "exp-title",
+   "page": "experience",
+   "order": 10,
+   "type": "title",
+   "tone": "light",
+   "column": "full",
+   "heading": "Professional *experience*",
+   "body": "Operations, procurement, projects, people and systems: what I have been responsible for, and where.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "exp-career",
+   "page": "experience",
+   "order": 15,
+   "type": "career",
+   "tone": "white",
+   "column": "full",
+   "heading": "Career *at a glance*",
+   "body": "Over four years of combined professional experience across institutional operations, administration, project coordination, industrial automation and information systems. Since November 2023, I have been leading administrative and operational functions at Imam Bukhari Trust.",
+   "items": "Manager, Administration and Operations | Imam Bukhari Trust | Nov 2023 to present | {since:2023-11}\nAssistant Manager, Sales and Service | TecTesla Technologies Ltd | Jul to Nov 2023 | 4\nIT Executive | YouthBees | Feb to Jun 2023 | 5\nMIS Executive (contract) | Sajeeb Group | Feb to Apr 2018 | 3\nPoint of Sale Executive (contract) | Dot BD Solutions Ltd | Feb to Apr 2017 | 3",
+   "show": true
+  },
+  {
+   "id": "exp-results",
+   "page": "experience",
+   "order": 18,
+   "type": "numbers",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Results *so far*",
+   "body": "These are Imam Bukhari Trust's institutional results. Each one states my part in it.",
+   "items": "2 | Buildings Under Construction | a six-storey mosque and a ten-storey academic building; I coordinate the operations side\n90 | Residential Units | the Trust's housing project; I manage its sales, with 70+ sold so far\n32 | Fundraising Initiatives Planned | set out in the Trust's annual fundraising plan, which I coordinate with the team",
+   "show": true
+  },
+  {
+   "id": "exp-jobs",
+   "page": "experience",
+   "order": 20,
+   "type": "roles",
+   "tone": "light",
+   "column": "full",
+   "heading": "",
+   "body": "",
+   "items": "--- | Current position\nNov 2023 to present | Manager, Administration and Operations | Imam Bukhari Trust · Dhaka, Bangladesh | I oversee administration and operations at Imam Bukhari Trust, working closely with the Management Committee to translate institutional priorities into structured plans, coordinated teams and measurable execution. My responsibilities span operational management, procurement, infrastructure coordination, financial monitoring, people management, digital systems and institutional programmes. | Operations & Administration: Lead day-to-day administrative and operational activities, establish management procedures, coordinate institutional priorities, monitor budgets and expenditure, and oversee operational reporting.; Procurement & Supply Chain: Developed the Trust's procurement SOP and coordinate the procurement cycle, including RFQs, vendor evaluation, comparative statements, purchase orders, approvals and delivery follow-up. Apply total-cost-of-ownership analysis to high-value purchasing decisions.; Projects & Institutional Development: Coordinate the operational aspects of a six-storey mosque and ten-storey academic building, working with engineers, contractors and management. Also oversee sales activities for the Trust's 90-unit residential development and coordinate institutional programmes and events.; People & Performance: Supervise an 8–10-member team, delegate responsibilities, monitor task progress and attendance, support staff development, and design and deliver internal training.; Digital Systems & Process Improvement: Designed and developed digital management systems using Google Sheets and Apps Script to strengthen financial reporting, performance monitoring, inventory control, attendance management and task coordination. Also lead the planning process for an institutional ERP.\n--- | Previous experience\nJul to Nov 2023 | Assistant Manager, Sales and Service | TecTesla Technologies Ltd · Chattogram | Managed industrial automation sales and service activities, coordinating technical requirements, engineering teams, suppliers and clients. | Coordinated industrial automation projects from initial scoping through implementation and handover.; Translated client requirements into practical technical solutions in collaboration with engineering and service teams.; Supported customer relationship management and sales operations.\nFeb to Jun 2023 | IT Executive | YouthBees · Remote, part-time | Supported IT operations, system monitoring and technology planning in a remote, part-time capacity. | Provided technical support and monitored IT systems.; Contributed to technology strategy, market research and planning for IT initiatives.\n2017 to 2018 | Early career: MIS and point of sale | Sajeeb Group and Dot BD Solutions Ltd | Early professional experience in management information systems, inventory data and point-of-sale operations. | MIS Executive, Sajeeb Group (2018): Maintained MIS and inventory records to support operational reporting and supply-chain decisions.; Point of Sale Executive, Dot BD Solutions Ltd (2017): Managed POS transactions and cash handling during a major international trade fair, maintaining accurate daily reconciliation.",
+   "show": true
+  },
+  {
+   "id": "exp-scope",
+   "page": "experience",
+   "order": 22,
+   "type": "badges",
+   "tone": "white",
+   "column": "full",
+   "heading": "Management *scope*",
+   "body": "",
+   "items": "Team Leadership | 8–10 team members\nGovernance & Reporting | Management Committee\nInternal Stakeholder Coordination | Programme managers, scholars, accounts, media teams and volunteers\nExternal Stakeholder Management | Contractors, engineers, suppliers, partner institutions and donors\nFunctional Oversight | Administration, procurement, financial coordination and HR\nStrategic & Operational Initiatives | Construction, ERP planning, fundraising and institutional programmes",
+   "show": true
+  },
+  {
+   "id": "exp-side",
+   "page": "experience",
+   "order": 30,
+   "type": "roles",
+   "tone": "light",
+   "column": "full",
+   "heading": "Affiliations and institutional responsibilities",
+   "body": "",
+   "items": "Since Dec 2025 | Strategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | Contribute to curriculum, academic planning and institutional policy.\nSince Oct 2026 | Treasurer | AYAH Research & Training Center | Responsible for financial management, finance SOPs and procurement policy.\nSince Jan 2025 | Founding Member | Forum for Strategic Dialogue | Contribute to policy and research discussions on national and global issues.",
+   "show": true
+  },
+  {
+   "id": "proj-title",
+   "page": "projects",
+   "order": 10,
+   "type": "title",
+   "tone": "light",
+   "column": "full",
+   "heading": "Selected *Projects*",
+   "body": "Turning operational challenges into structured solutions.\n\nA selection of projects through which I have contributed to institutional development, strengthened operational processes, built digital management systems and coordinated people, resources and execution.\n\nMy work brings together strategic planning, operational management, procurement, project coordination and practical technology to help organisations function more effectively.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "proj-overview",
+   "page": "projects",
+   "order": 15,
+   "type": "work",
+   "tone": "white",
+   "column": "full",
+   "heading": "Selected *Work*",
+   "body": "A closer look at the systems, projects and institutional initiatives I have helped develop and coordinate.",
+   "items": "01 | Procurement & Supply Chain System | Procurement | Establishing structured procurement procedures, vendor evaluation and transparent purchasing decisions. | #projects/pj-procurement\n02 | Institutional Infrastructure Development | Project Coordination | Coordinating the operational requirements of a major mosque complex and academic building development. | #projects/pj-infrastructure\n03 | Digital Operations & Management Systems | Digital Transformation | Building integrated digital systems to improve institutional visibility, reporting and operational control. | #projects/pj-digital-systems\n04 | Programmes, Training & Events | Programme Management | Coordinating institutional programmes, training initiatives, event operations and multi-stakeholder participation. | #projects/pj-programmes\n05 | Fundraising & Institutional Development | Institutional Development | Supporting fundraising operations, donor engagement, residential project sales and institutional governance. | #projects/pj-institutional-development",
+   "show": true
+  },
+  {
+   "id": "exp-projects",
+   "page": "projects",
+   "order": 20,
+   "type": "projects",
+   "tone": "white",
+   "column": "full",
+   "heading": "",
+   "body": "",
+   "items": "Project 01 | procurement\nTitle: Procurement & Supply Chain System\nCategory: Procurement & Supply Chain Management\nOverview: Developing a structured procurement framework to strengthen purchasing discipline, vendor evaluation and institutional accountability at Imam Bukhari Trust.\nThe Challenge: Procurement activities required a documented and repeatable process to ensure consistent evaluation, transparent comparisons and informed purchasing decisions.\nMy Role: Developed the procurement SOP and coordinate the procurement cycle, supporting management decisions through structured documentation and comparative analysis. The Management Committee makes the final decision.\nKey Contributions:\n- Developed a documented procurement SOP.\n- Structured the process for Request for Quotations (RFQs) and vendor evaluation.\n- Introduced comparative statements to support objective purchasing decisions.\n- Coordinated purchase orders, approvals and delivery follow-ups.\n- Applied total-cost-of-ownership analysis to high-value purchasing decisions.\n- Applied the evaluation framework in the 2026 selection of the Trust's external auditor, comparing three firms.\nOutcome: Established a more structured and documented procurement process, improving the consistency of vendor evaluation and management review.\nEvidence: The written procurement SOP and the 2026 comparative statement of three audit firms with cost analysis, both kept in the Trust's records.\nSkills Applied: Procurement Management · Vendor Evaluation · Supply Chain Coordination · Cost Analysis · SOP Development · Financial Accountability\n\nProject 02 | infrastructure\nTitle: Institutional Infrastructure Development\nCategory: Infrastructure & Project Coordination\nProject: Imam Bukhari Jame Masjid Complex and Academic Building\nOverview: Coordinating the operational requirements of two major institutional infrastructure developments: a six-storey mosque complex and a ten-storey academic building.\nThe Challenge: Simultaneous infrastructure developments require consistent coordination among engineers, contractors, suppliers and institutional management, alongside regular visibility into progress, expenditure and resource requirements.\nMy Role: Coordinate the operational side of both developments and provide progress and expenditure updates to the Management Committee. Design and engineering remain with the project's engineers and contractors.\nKey Contributions:\n- Coordinate communication and follow-ups with engineers, contractors and suppliers.\n- Monitor construction progress and operational requirements.\n- Follow up on material supply and project-related services.\n- Track project timelines and expenditure for management reporting.\n- Coordinate site requirements, including separate three-phase electricity connections for the buildings.\n- Prepare updates to support management oversight and decision-making.\nOutcome: Supported more coordinated project operations and management visibility across two concurrent institutional developments. Both buildings are still under construction.\nProject Evidence: Construction site photographs, project coordination activities and architectural visualisations.\nSkills Applied: Project Coordination · Contractor Management · Cost Monitoring · Stakeholder Management · Operational Planning · Risk Follow-up\n\nProject 03 | digital-systems\nTitle: Digital Operations & Management Systems\nCategory: Digital Transformation & Process Improvement\nOverview: Designed and developed an integrated set of digital management systems for Imam Bukhari Trust, transforming fragmented records and manual workflows into connected operational tools.\nThe Challenge: Financial records, inventory, performance indicators, attendance and staff tasks were maintained across separate files and paper-based registers. This limited management visibility and required repetitive manual reporting.\nMy Role: Personally designed and developed the digital systems using Google Sheets and Google Apps Script, prepared user guidance and initiated planning for a broader institutional ERP.\nKey Contributions:\n- Developed digital income and expense management systems.\n- Integrated financial entries to generate automated monthly Receipts and Payments reports.\n- Built KPI monitoring and management reporting tools.\n- Developed inventory management and tracking systems.\n- Introduced attendance and leave management aligned with institutional HR policies.\n- Created task monitoring dashboards and a participant directory.\n- Developed a login-based data application for the programme team.\n- Initiated ERP planning across finance, HR, procurement, inventory and donor management.\nOutcome: Established connected digital management systems that improved reporting workflows, reduced repetitive data entry and strengthened institutional visibility across key operational functions.\nTechnology: Google Sheets · Google Apps Script · Workflow Automation · Digital Dashboards · ERP Planning\nEvidence & Data Privacy: The displayed dashboard visual is illustrative. Actual operational systems contain confidential institutional, donor and staff information and are therefore not publicly displayed.\n\nProject 04 | programmes\nTitle: Programmes, Training & Events\nCategory: Programme Management & Event Operations\nOverview: Coordinating educational programmes, training initiatives, conferences and institutional events at Imam Bukhari Trust, working with scholars, programme teams, staff, volunteers and partner organisations.\nThe Challenge: Delivering institutional programmes requires structured planning, role allocation, resource coordination, participant management and reliable event-day execution across multiple stakeholders.\nMy Role: Coordinate programme operations and logistics, support programme planning and design and deliver internal staff training.\nKey Contributions:\n- Prepare programme execution plans and operational arrangements.\n- Coordinate staff, volunteers and partner institutions.\n- Develop role allocation and volunteer coordination plans.\n- Manage event logistics and on-site operational follow-up.\n- Support participant registration and programme communication.\n- Design and deliver staff training on professional ethics, teamwork, communication and task management.\n- Facilitate interactive learning sessions using digital engagement tools.\nSelected Programme Highlights:\n- Family Get-together — 2024, 2025 and 2026.\n- Online Training for Female Da'is — December 2026.\n- Dawah Skills Training Programme — 2026.\n- Teacher Training Workshops — 2026.\n- Hajj 360° — Special Hajj Training.\n- Weekly institutional learning sessions.\nOutcome: Contributed to the planning and coordination of {prog:count|155} institutional programmes and sessions between January 2024 and {prog:through|December 2026}, with {prog:attendance|16,055} recorded attendances. These are institutional figures, not individual participant counts attributable to me; a person who came more than once is counted each time.\nEvidence: The Trust's programme list with dates and attendance, training and event photographs, and the related entries in my work journal.\nSkills Applied: Programme Management · Event Operations · Volunteer Coordination · Training Design · Stakeholder Engagement · Digital Facilitation\n\nProject 05 | institutional-development\nTitle: Fundraising & Institutional Development\nCategory: Fundraising, Governance & Institutional Development\nOverview: Supporting Imam Bukhari Trust's institutional development through fundraising coordination, donor engagement, residential project sales and management reporting.\nThe Challenge: Long-term institutional initiatives require consistent fundraising coordination, donor communication, transparent records and structured reporting to support management decisions.\nMy Role: Coordinate fundraising operations, supervise campaign follow-ups and support the Management Committee through operational reporting and institutional development activities.\nKey Contributions:\n- Coordinate fundraising campaign planning and follow-up.\n- Support donor engagement and communication.\n- Monitor donation records across banking and mobile financial channels.\n- Prepare fundraising and operational reports for management.\n- Coordinate sales activities for the Trust's 90-unit residential development.\n- Support institutional governance, policy documentation and partner engagement.\nSelected Outcomes:\n- A written annual fundraising plan of 32 initiatives, which I coordinate. This is the number planned, not the number completed.\n- More than 70 residential units sold from the Trust's 90-unit development under my sales coordination, based on institutional records.\n- Improved structure for campaign follow-up, donation recording and management reporting.\nEvidence: The written annual fundraising plan and the Trust's donation and residential sales records. These hold donor and buyer information, so they are not published.\nSkills Applied: Fundraising Coordination · Donor Relations · Institutional Reporting · Residential Project Sales · Governance Support · Stakeholder Management",
+   "show": true
+  },
+  {
+   "id": "proj-capabilities",
+   "page": "projects",
+   "order": 25,
+   "type": "work",
+   "tone": "light",
+   "column": "full",
+   "heading": "Capabilities *Demonstrated*",
+   "body": "",
+   "items": "Strategic & Institutional Operations | Translating organisational priorities into coordinated processes, management systems and accountable execution.\nProcurement & Supply Chain | Establishing procurement procedures, evaluating suppliers and supporting cost-conscious purchasing decisions.\nDigital Transformation | Developing practical management systems, automated workflows and reporting tools that strengthen organisational visibility.\nProject & Programme Coordination | Coordinating infrastructure activities, institutional programmes, resources and multiple stakeholders.\nPeople & Stakeholder Management | Bringing teams, management, external partners and institutional stakeholders together to achieve shared objectives.",
+   "show": true
+  },
+  {
+   "id": "proj-closing",
+   "page": "projects",
+   "order": 60,
+   "type": "cta",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Building Systems. Enabling Progress.",
+   "body": "I believe meaningful institutional development comes from the alignment of people, processes, resources and purpose.\n\nMy work focuses on building that alignment through structured operations, practical systems and disciplined execution.\n\nI welcome opportunities to contribute to organisations seeking stronger operations, sustainable development and effective management.",
+   "items": "Let's connect. | #contact",
+   "show": true
+  },
+  {
+   "id": "rec-title",
+   "page": "record",
+   "order": 10,
+   "type": "title",
+   "tone": "light",
+   "column": "full",
+   "heading": "Impact & *Journal*",
+   "body": "What I have delivered, and the work journal behind it. Selected contributions come first, then the journal: major achievements, contributions by area, learning, and every entry.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "rec-contrib",
+   "page": "record",
+   "order": 15,
+   "type": "work",
+   "tone": "white",
+   "column": "full",
+   "heading": "Selected *Contributions*",
+   "body": "Six pieces of work, each with its result.",
+   "items": "Dawah Skills Training | Managed the full-day event end to end: 20 sessions, 4 mock runs and 103 participants (November 2026).\nProcurement SOP | Wrote the Trust's procurement procedure, from quotation request and vendor evaluation to purchase order and delivery.\nExternal Audit Evaluation | Compared three audit firms by total cost of ownership and gave the Management Committee a decision-ready statement (2026).\nAutomated Financial Reporting | Replaced separate income and expense records with one entry sheet and an automatic monthly Receipts and Payments report.\nMBA Research | Surveyed how procurement efficiency affects infrastructure projects: 177 responses, 167 analysed in SPSS.\nTeacher and Da'i Training | Led a participatory session for 37 teachers (November 2026) and an interactive training session for female da'is (December 2026).",
+   "show": true
+  },
+  {
+   "id": "rec-list",
+   "page": "record",
+   "order": 20,
+   "type": "record",
+   "tone": "light",
+   "column": "full",
+   "heading": "",
+   "body": "",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "rec-photos",
+   "page": "record",
+   "order": 30,
+   "type": "gallery",
+   "tone": "white",
+   "column": "full",
+   "heading": "More *photos*",
+   "body": "Training rooms, partner visits and time with colleagues.",
+   "items": "grid | gallery | home",
+   "show": true
+  },
+  {
+   "id": "pro-intro",
+   "page": "profile",
+   "order": 10,
+   "type": "intro",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Engr. Sk Nayem Uddin",
+   "body": "Engineer by education. Operations leader by practice. Systems thinker by approach.\n\nI am an operations and administration professional with a background in Electronic and Telecommunication Engineering and an MBA in Supply Chain Management. My work focuses on strengthening institutional operations, developing practical management systems and translating organisational priorities into coordinated execution.",
+   "items": "Based in | Dhaka, Bangladesh\nCurrent Position | Manager, Administration and Operations — Imam Bukhari Trust\nProfessional Experience | 4+ years\nEducation | B.Sc. Engineering (ETE) · MBA (Supply Chain Management)",
+   "show": true
+  },
+  {
+   "id": "pro-about",
+   "page": "profile",
+   "order": 15,
+   "type": "text",
+   "tone": "light",
+   "column": "full",
+   "heading": "Professional Profile",
+   "body": "I work at the intersection of institutional operations, administration, procurement, project coordination and digital process improvement.\n\nAs Manager, Administration and Operations at Imam Bukhari Trust, I work closely with the Management Committee to translate institutional priorities into structured plans, coordinated teams and practical outcomes. My responsibilities span administrative management, procurement systems, financial monitoring, infrastructure coordination, people management and institutional programmes.\n\nWith an engineering foundation and an MBA in Supply Chain Management, I bring an analytical and systems-oriented approach to management. I am particularly interested in building processes that improve organisational visibility, strengthen accountability and help people work more effectively.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "pro-lead",
+   "page": "profile",
+   "order": 16,
+   "type": "text",
+   "tone": "dark",
+   "column": "full",
+   "heading": "How I Lead",
+   "body": "I believe effective leadership begins with purpose, clarity and trust.\n\nMy approach is to give people clear responsibilities, provide the systems and support they need, and establish accountability without compromising mutual respect. I value delegation, constructive feedback and continuous improvement because sustainable performance comes from capable people working within well-designed processes.\n\nI focus on aligning people, priorities and resources so that organisational decisions translate into meaningful execution.\n\n*People first. Systems that work. Purposeful execution.*",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "pro-expertise",
+   "page": "profile",
+   "order": 20,
+   "type": "groups",
+   "tone": "white",
+   "column": "full",
+   "heading": "Core *Capabilities*",
+   "body": "",
+   "items": "--- | 01 | Strategic Operations & Institutional Management\nOperations and administrative management\nInstitutional planning and coordination\nSOP and policy development\nPerformance monitoring and KPI frameworks\nManagement reporting and operational control\n--- | 02 | Procurement & Supply Chain\nProcurement planning and execution\nRFQ and vendor evaluation\nComparative statement and cost analysis\nPurchase order and delivery coordination\nSupplier relationship management\n--- | 03 | Digital Transformation & Process Improvement\nDigital management systems\nGoogle Sheets and Apps Script\nManagement dashboards and reporting automation\nProcess mapping and workflow improvement\nERP planning and digital documentation\n--- | 04 | Project, People & Stakeholder Management\nProject and infrastructure coordination\nTeam leadership and delegation\nProgramme and event operations\nStakeholder and partner coordination\nTraining design and facilitation",
+   "show": true
+  },
+  {
+   "id": "pro-edu",
+   "page": "profile",
+   "order": 50,
+   "type": "entries",
+   "tone": "light",
+   "column": "full",
+   "heading": "Education",
+   "body": "",
+   "items": "MBA in Supply Chain Management | International Islamic University Chittagong (IIUC) | 2023–2026 | Completed. | Thesis: *Impact of Procurement Efficiency on Project Performance in Infrastructure Development Projects.*\nB.Sc. Engineering in Electronic and Telecommunication Engineering | International Islamic University Chittagong (IIUC) | 2018–2022 | An engineering foundation that shaped my analytical thinking, technical understanding and systems-oriented approach to problem-solving.",
+   "show": true
+  },
+  {
+   "id": "pro-edu-extra",
+   "page": "profile",
+   "order": 52,
+   "type": "groups",
+   "tone": "light",
+   "column": "full",
+   "heading": "Islamic Studies & Additional Learning",
+   "body": "Alongside my professional education, I have pursued structured learning in Islamic sciences and Arabic.",
+   "items": "Islamic Sciences — Two-Year Programme, Zad Academy (Completed, 2026)\nAdvanced Talimul Quran Programme — Taibah Academy\nDiploma in Islamic Studies — Taibah Academy\nArabic Language — Level 3 Certificate, Online Arabic Language Institute",
+   "show": true
+  },
+  {
+   "id": "pro-cert",
+   "page": "profile",
+   "order": 54,
+   "type": "groups",
+   "tone": "white",
+   "column": "full",
+   "heading": "Professional *Certifications*",
+   "body": "",
+   "items": "--- | Completed\nGoogle Project Management Professional Certificate — Google, Coursera (2025)\nSix Sigma White Belt — Council for Six Sigma Certification (2025)\nKPI Development and Analysis\nBudgeting and Methods of Budgeting\n--- | Currently Learning\nSAP Business Analytics\nAgentX AI Skilling — Generative AI, Microsoft Copilot and Prompt Engineering",
+   "show": true
+  },
+  {
+   "id": "pro-research",
+   "page": "profile",
+   "order": 60,
+   "type": "rows",
+   "tone": "light",
+   "column": "full",
+   "heading": "Research & *Publications*",
+   "body": "My research interests include institutional development, supply chain management, Islamic education and the ethical governance of emerging technologies.",
+   "items": "--- | Selected Research\nImpact of Procurement Efficiency on Project Performance in Infrastructure Development Projects | MBA Thesis · International Islamic University Chittagong · 2026 | | Completed.\nA Qur'an and Sunnah-Based Framework of Knowledge, Skills and Human Values for Developing a Balanced Pre-University Student | Co-author and Presenter · ICKIEL 2026 International Conference · 2026\nArtificial Intelligence: An Islamic Analysis of Its Nature, Development Trajectories, Ethical Challenges and Governance through the Qur'an and Sunnah | Co-author · Full paper submitted to ICFMUCC 2027 · December 2026\nThe Authenticity of the Sunnah in the Light of the Qur'an and Related Doubts: An Analytical Review | Co-author and Presenter · International Academic Conference · 2024",
+   "show": true
+  },
+  {
+   "id": "pro-awards",
+   "page": "profile",
+   "order": 66,
+   "type": "badges",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Awards & *Recognition*",
+   "body": "",
+   "items": "Best Employee of 2025 | Imam Bukhari Trust | 2025\nCertificate of Paper Presentation — ICKIEL 2026 | Universiti Sains Islam Malaysia, BIIT and AUST | 2026\nCertificate of Appreciation — Sunnah Conference Bangladesh | Kulliyatul Quranil Kareem and Daffodil Islamic Center | 2024",
+   "show": true
+  },
+  {
+   "id": "pro-affil",
+   "page": "profile",
+   "order": 68,
+   "type": "rows",
+   "tone": "white",
+   "column": "full",
+   "heading": "Affiliations & Institutional *Engagement*",
+   "body": "",
+   "items": "Treasurer | AYAH Research & Training Center | October 2026–Present\nStrategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | December 2025–Present\nFounding Member | Forum for Strategic Dialogue | January 2025–Present",
+   "show": true
+  },
+  {
+   "id": "pro-closing",
+   "page": "profile",
+   "order": 90,
+   "type": "cta",
+   "tone": "dark",
+   "column": "full",
+   "heading": "Purposeful Work. Sustainable Impact.",
+   "body": "I am interested in contributing to organisations that value strategic thinking, capable people, structured operations and continuous improvement.\n\nWhether strengthening institutional systems, leading operational teams or coordinating complex initiatives, my goal remains the same: to turn organisational priorities into effective and sustainable outcomes.",
+   "items": "Let's connect and build something meaningful. | #contact",
+   "show": true
+  },
+  {
+   "id": "con-main",
+   "page": "contact",
+   "order": 10,
+   "type": "contact",
+   "tone": "light",
+   "column": "full",
+   "heading": "Let's connect",
+   "body": "I welcome conversations about operations, procurement, supply chain and project leadership, and collaborations with institutions that want to run better. Write to me by email or on LinkedIn.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "con-message",
+   "page": "contact",
+   "order": 20,
+   "type": "message",
+   "tone": "white",
+   "column": "full",
+   "heading": "Send a message",
+   "body": "Tell me a little about the role or project. The button opens your email app with the message ready for you to send.",
+   "items": "",
+   "show": true
+  },
+  {
+   "id": "con-card",
+   "page": "contact",
+   "order": 30,
+   "type": "card",
+   "tone": "light",
+   "column": "full",
+   "heading": "Keep my *details*",
+   "body": "Download my CV, or save my contact to your phone in one step.",
+   "items": "",
+   "show": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ph-hero",
+   "url": "img/hero.jpg",
+   "caption": "Studio portrait",
+   "tags": [
+    "portrait",
+    "profile"
+   ],
+   "position": "50% 12%"
+  },
+  {
+   "id": "ph-scarf",
+   "url": "img/portrait-2.jpg",
+   "caption": "Portrait",
+   "tags": [
+    "portrait"
+   ],
+   "position": "50% 18%"
+  },
+  {
+   "id": "ph-contact",
+   "url": "img/contact.jpg",
+   "caption": "Portrait on the steps",
+   "tags": [
+    "portrait",
+    "contact"
+   ],
+   "position": "50% 15%"
+  },
+  {
+   "id": "ph-profile",
+   "url": "img/profile.jpg",
+   "caption": "Portrait in a suit",
+   "tags": [
+    "portrait",
+    "meet"
+   ],
+   "position": "50% 20%"
+  },
+  {
+   "id": "ph-dawah-poll",
+   "url": "img/dawah-training-poll.jpg",
+   "caption": "Running a live poll at a dawah training session, December 2026",
+   "tags": [
+    "gallery",
+    "big",
+    "training",
+    "programmes",
+    "home"
+   ],
+   "position": ""
+  },
+  {
+   "id": "ph-dawah-speaking",
+   "url": "img/dawah-training-speaking.jpg",
+   "caption": "Speaking at a dawah training session, December 2026",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes"
+   ],
+   "position": ""
+  },
+  {
+   "id": "ph-cert",
+   "url": "img/certificate.jpg",
+   "caption": "Receiving the Certificate of Paper Presentation from Prof. Madya Dr. Mohd Rushdan Mohd Jailani, USIM, October 2026",
+   "tags": [
+    "gallery",
+    "big",
+    "training",
+    "home"
+   ],
+   "position": "15% 30%"
+  },
+  {
+   "id": "ph-tb-present",
+   "url": "img/teambuilding-present.jpg",
+   "caption": "Presenting our group's work at Imam Bukhari Trust's team-building training",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes",
+    "home"
+   ],
+   "position": "30% 35%"
+  },
+  {
+   "id": "ph-tb-room",
+   "url": "img/teambuilding-room.jpg",
+   "caption": "Staff training on communication, coordination and team building",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes"
+   ],
+   "position": "50% 45%"
+  },
+  {
+   "id": "ph-podcast",
+   "url": "img/podcast-education.jpg",
+   "caption": "Podcast on education and parenting, with the principal of Kulliyatul Quran Model Madrasha",
+   "tags": [
+    "gallery",
+    "stakeholders"
+   ],
+   "position": "50% 30%"
+  },
+  {
+   "id": "ph-training",
+   "url": "img/training.jpg",
+   "caption": "Leading a staff session on task, time and SMART planning",
+   "tags": [
+    "gallery",
+    "big",
+    "training",
+    "programmes",
+    "home"
+   ],
+   "position": "30% 25%"
+  },
+  {
+   "id": "ph-site-chairman",
+   "url": "img/site-visit-chairman.jpg",
+   "caption": "Reviewing construction progress with the Chairman and the site engineer",
+   "tags": [
+    "gallery",
+    "projects",
+    "infrastructure",
+    "home"
+   ],
+   "position": "50% 30%"
+  },
+  {
+   "id": "ph-site",
+   "url": "img/site.jpg",
+   "caption": "On site with the project team during construction",
+   "tags": [
+    "gallery",
+    "projects",
+    "infrastructure",
+    "home"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "ph-team",
+   "url": "img/team.jpg",
+   "caption": "With colleagues at the conference venue",
+   "tags": [
+    "gallery",
+    "team",
+    "training"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "ph-mou",
+   "url": "img/mou.jpg",
+   "caption": "MoU signing between partner institutions",
+   "tags": [
+    "gallery",
+    "stakeholders",
+    "institutional-development",
+    "home"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "ph-expo-2024",
+   "url": "img/muslim-expo-2024.jpg",
+   "caption": "With Dr. Abdul Bashir Madani at our joint stall, Muslim Expo 2024",
+   "tags": [
+    "gallery",
+    "stakeholders",
+    "institutional-development"
+   ],
+   "position": "50% 56%"
+  },
+  {
+   "id": "ph-football",
+   "url": "img/football-match.jpg",
+   "caption": "After a friendly football match with friends and colleagues",
+   "tags": [
+    "gallery",
+    "team"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "ph-walton",
+   "url": "img/walton.jpg",
+   "caption": "Touring Walton's factory and offices with my supervisor and the Walton team",
+   "tags": [
+    "gallery",
+    "stakeholders",
+    "institutional-development",
+    "home"
+   ],
+   "position": "50% 40%"
+  },
+  {
+   "id": "ph-procurement-illus",
+   "url": "img/procurement-illustration.jpg",
+   "caption": "Illustration: how a comparative statement sets quotations side by side before the committee decides",
+   "tags": [
+    "procurement"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "ph-digital-illus",
+   "url": "img/digital-systems-illustration.jpg",
+   "caption": "Illustration: an operations dashboard of the kind I build in Google Sheets and Apps Script",
+   "tags": [
+    "digital-systems"
+   ],
+   "position": "50% 50%"
+  },
+  {
+   "id": "c4fc1c7d",
+   "url": "https://lh3.googleusercontent.com/d/1bCsTiZuOTiFGnql6B2_t35umvCiwQHL2=w1400",
+   "caption": "Running a live poll with 37 teachers, Teacher Training Workshop, November 2026",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes"
+   ],
+   "position": "50% 30%"
+  },
+  {
+   "id": "e7a4d3d9",
+   "url": "https://lh3.googleusercontent.com/d/1niRiwORAnPOIKkCLXevMzqhWVJQojgY2=w1400",
+   "caption": "Participatory session at the Teacher Training Workshop, November 2026",
+   "tags": [
+    "gallery",
+    "training",
+    "programmes"
+   ],
+   "position": "50% 30%"
+  },
+  {
+   "id": "81989de4",
+   "url": "https://lh3.googleusercontent.com/d/1XaHD2Mv37aQ-5HOK7-z23mSr5ks4irJb=w1400",
+   "caption": "Knowledge-sharing session on AI in institutional operations",
+   "tags": [
+    "gallery",
+    "training"
+   ],
+   "position": "50% 30%"
+  },
+  {
+   "id": "7e38b105",
+   "url": "https://lh3.googleusercontent.com/d/161VvsHeEo12bfQnkgyK-XQsPuTGzHbio=w1400",
+   "caption": "Architectural visualisation of Imam Bukhari Trust's upcoming building",
+   "tags": [
+    "projects",
+    "infrastructure"
+   ],
+   "position": "50% 30%"
+  }
+ ],
+ "items": [
+  {
+   "year": "2017",
+   "date": "Feb 2017",
+   "cat": "Operations",
+   "ach": "Ran POS billing and cash handling at a busy international trade fair, with no discrepancies in the records.",
+   "action": "",
+   "metric": "",
+   "skills": "POS Operations, Cash Handling, Attention to Detail, Customer Service, Time Management",
+   "tools": "POS Software (Dot BD Solutions), Computer System, Excel, Receipt Printer",
+   "org": "Dot Bd Solutions Ltd"
+  },
+  {
+   "year": "2023",
+   "date": "Nov 2023",
+   "cat": "Leadership",
+   "ach": "Selected and appointed Manager, Administration and Operations at Imam Bukhari Trust, taking responsibility for institutional administration, procurement, project coordination and operational development.",
+   "action": "Successfully cleared the interview and selection process.",
+   "metric": "",
+   "skills": "Operations Management, Administration",
+   "tools": "Operations Management, Administration",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2023",
+   "date": "Mar 2023",
+   "cat": "Technical",
+   "ach": "Certified in Industrial Safety standards.",
+   "action": "Completed Omron Automation eLearning (A063).",
+   "metric": "",
+   "skills": "Safety, Compliance",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2022",
+   "date": "Dec 2022",
+   "cat": "Technical",
+   "ach": "Certified in Factory Automation (A009).",
+   "action": "Completed Omron Automation training for industrial systems.",
+   "metric": "",
+   "skills": "Automation, PLC basics",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2022",
+   "date": "",
+   "cat": "Professional Development",
+   "ach": "Earned B.Sc. in Electronic and Telecommunication Engineering.",
+   "action": "Completed a four-year engineering programme at IIUC.",
+   "metric": "",
+   "skills": "Electronics, Telecommunications",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2023",
+   "date": "",
+   "cat": "Technical",
+   "ach": "Certified in Industrial Sensor & Power Systems.",
+   "action": "Completed Omron Automation courses for Photoelectric/Proximity Sensors, Relays, and Power Supplies.",
+   "metric": "",
+   "skills": "Sensors, Relays, Power Systems",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2022",
+   "date": "",
+   "cat": "Professional Development",
+   "ach": "Achieved Level 3 Arabic Language Certification.",
+   "action": "Successfully completed sequential Level 2 and Level 3 programmes at the Online Arabic Language Institute.",
+   "metric": "",
+   "skills": "Arabic Language",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2019",
+   "date": "",
+   "cat": "Professional Development",
+   "ach": "Certified in Computer Office Applications (BTEB).",
+   "action": "Completed a 360-hour National Skill Standard Basic Course with Grade A.",
+   "metric": "",
+   "skills": "MS Office, Computer Applications",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2023",
+   "date": "Jun 2023",
+   "cat": "Leadership",
+   "ach": "Completed tenure as IT Executive at YouthBees.",
+   "action": "Devised tech strategies, conducted market research, and collaborated on IT initiatives.",
+   "metric": "",
+   "skills": "Strategy, Market Research",
+   "tools": "",
+   "org": "Youthbees"
+  },
+  {
+   "year": "2022",
+   "date": "Jan 2022",
+   "cat": "Professional Development",
+   "ach": "Data Center & Professional Career Workshop.",
+   "action": "Completed training at IIUC Telecom Club led by Felicity IDC experts.",
+   "metric": "",
+   "skills": "Data Centers, Telecom",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2020",
+   "date": "May 2020",
+   "cat": "Technical",
+   "ach": "Information Security Certification (Univ. of London).",
+   "action": "Studied security context and risk management frameworks via Royal Holloway.",
+   "metric": "",
+   "skills": "InfoSec, Risk Analysis",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2025",
+   "date": "Dec 2025",
+   "cat": "Project Management",
+   "ach": "Google Project Management Professional Certificate.",
+   "action": "Completed 7-course specialization including Agile, Waterfall, and Capstone.",
+   "metric": "",
+   "skills": "Agile, Scrum, Waterfall",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Jul 2021",
+   "cat": "Technical",
+   "ach": "Completed a six-hour Cyber Threat Hunting course (Level 1).",
+   "action": "Completed technical training with Active Countermeasures.",
+   "metric": "",
+   "skills": "Threat Hunting, InfoSec",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Jun 2021",
+   "cat": "Professional Development",
+   "ach": "Earned Diploma in Islamic Studies.",
+   "action": "Successfully completed the comprehensive programme at Taibah Academy.",
+   "metric": "",
+   "skills": "Ethical Leadership",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2020",
+   "date": "Dec 2020",
+   "cat": "Sales and Marketing",
+   "ach": "Fundamentals of Digital Marketing (Google).",
+   "action": "Completed IAB Europe-endorsed programme covering 26 core modules.",
+   "metric": "",
+   "skills": "SEO, SEM, Analytics",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "May 2021",
+   "cat": "Technical",
+   "ach": "Completed a network security course, PSTU.",
+   "action": "Completed an intensive webinar course via Patuakhali Science and Technology University.",
+   "metric": "",
+   "skills": "Network Security, InfoSec",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Mar 2021",
+   "cat": "Technical",
+   "ach": "Linux Command Line Mastery (NDG/Cisco).",
+   "action": "Successfully completed the NDG Linux Unhatched course.",
+   "metric": "",
+   "skills": "Linux, CLI",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Mar 2021",
+   "cat": "Technical",
+   "ach": "Global Cyber Threat Literacy (Cisco).",
+   "action": "Completed Cisco Networking Academy course on threat detection and defense.",
+   "metric": "",
+   "skills": "Threat Detection",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Mar 2021",
+   "cat": "Linguistics",
+   "ach": "Started Arabic Language Track (Level 1).",
+   "action": "Initiated a formal Arabic study programme at the Online Arabic Language Institute.",
+   "metric": "",
+   "skills": "Arabic Language",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2022",
+   "date": "Feb 2022",
+   "cat": "Technical",
+   "ach": "Built a Server Load Balancing System (IIUC).",
+   "action": "Developed a Python-based system for server maintenance and traffic distribution.",
+   "metric": "",
+   "skills": "Python, Load Balancing",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2022",
+   "date": "Feb 2022",
+   "cat": "Personal Education",
+   "ach": "Certified in Talimul Quran.",
+   "action": "Completed the advanced programme at Taibah Academy.",
+   "metric": "",
+   "skills": "Communication, Ethics",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2021",
+   "date": "Jun 2021",
+   "cat": "Technical",
+   "ach": "Certified in Splunk 7.x Fundamentals.",
+   "action": "Completed technical training in machine data analysis and visualisation.",
+   "metric": "",
+   "skills": "Splunk, Data Analytics",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2020",
+   "date": "May 2020",
+   "cat": "Technical",
+   "ach": "Certified in Python Programming.",
+   "action": "Completed the \"Programming for Everybody\" course (Univ. of Michigan).",
+   "metric": "",
+   "skills": "Python 3, Automation",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2020",
+   "date": "May 2020",
+   "cat": "Technical",
+   "ach": "Certified in Computer Networking (Google).",
+   "action": "Mastered the \"Bits and Bytes\" of the TCP/IP model and network layers.",
+   "metric": "",
+   "skills": "TCP/IP, DNS, DHCP",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Jan 2026",
+   "cat": "Operations",
+   "ach": "Established the Trust's first organised digital expense tracking system, giving management a clear, regular view of spending.",
+   "action": "Analysed existing expense recording practices, designed categorised sheets and formulas, implemented validation and summaries, and trained relevant staff on proper data entry and usage.",
+   "metric": "",
+   "skills": "Process Improvement, Financial Tracking, Data Organisation, Basic Accounting, Analytical Thinking",
+   "tools": "Google Sheets, Google Drive, Google Workspace",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2024",
+   "date": "Jan 2024",
+   "cat": "Operations",
+   "ach": "Established a central digital income tracking system, improving the transparency and accuracy of financial reporting.",
+   "action": "Reviewed existing income recording methods, designed categorised sheets with formulas and summaries, implemented validation checks, and coordinated with relevant personnel to ensure consistent and timely data entry.",
+   "metric": "",
+   "skills": "Financial Management, Data Analysis, Process Design, Record Keeping, Attention to Detail",
+   "tools": "Google Sheets, Google Drive, Google Workspace",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Jan 2026",
+   "cat": "Administration",
+   "ach": "Established a structured KPI monitoring framework that made staff and departmental performance visible and evaluated consistently.",
+   "action": "Identified relevant KPIs aligned with organisational goals, designed automated sheets with scoring logic and summaries, standardised reporting formats, and guided team members on KPI reporting and updates.",
+   "metric": "",
+   "skills": "Performance Management, KPI Design, Data Analysis, Process Improvement, Organisational Planning",
+   "tools": "Google Sheets, Google Drive, Google Workspace",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Feb 2026",
+   "cat": "Leadership",
+   "ach": "Planned and coordinated three consecutive large annual events (2024 to 2026), from planning and volunteers to on-the-day delivery.",
+   "action": "Led end-to-end event planning including budgeting, scheduling, venue coordination, programme design, volunteer management, guest coordination, and on-ground supervision, ensuring alignment with organisational goals and timelines.",
+   "metric": "",
+   "skills": "Event Management, Leadership, Operations Management, Team Coordination, Time Management, Problem Solving",
+   "tools": "Google Sheets, Google Docs, WhatsApp, Google Calendar, Phone Communication, Trello",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Jun 2026",
+   "cat": "Operations",
+   "ach": "Established a formal procurement SOP, making purchasing more transparent, consistent and compliant.",
+   "action": "Reviewed existing procurement practices, identified gaps and risks, drafted step-by-step procurement workflows, defined approval authority and documentation requirements, and coordinated with management for review and implementation.",
+   "metric": "",
+   "skills": "Procurement Management, Policy Development, Process Design, Risk Control, Analytical Thinking",
+   "tools": "Google Docs, Google Sheets, Google Drive, Google Workspace, Office Suite",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "",
+   "cat": "Leadership",
+   "ach": "Helped build the operating structure of a young trust as it grew into an active institution.",
+   "action": "Developed operational plans, set up financial, administrative and performance-tracking systems, and coordinated teams, scholars and volunteers across the Trust's programmes.",
+   "metric": "",
+   "skills": "Organisational Leadership, Strategic Planning, Program Management, Operations Management, Community Development, Data-Driven Decision Making, Dawah Communication",
+   "tools": "Google Sheets, Google Docs, Google Drive, WhatsApp, Facebook, YouTube, Digital Content Platforms",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2025",
+   "date": "Dec 2025",
+   "cat": "Project Management",
+   "ach": "Coordinated contractors, engineers and suppliers through completion of the mosque's first floor.",
+   "action": "Coordinated with contractors, engineers, and suppliers; monitored construction progress; ensured material availability; supervised on-site activities; and maintained alignment with timelines, budget, and quality standards.",
+   "metric": "",
+   "skills": "Project Management, Construction Coordination, Vendor Management, Budget Monitoring, Problem Solving, Site Supervision",
+   "tools": "Google Sheets, Google Docs, WhatsApp, Phone Communication, Site Records",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2025",
+   "date": "Dec 2025",
+   "cat": "Leadership",
+   "ach": "Appointed to Kulliyatul Quran Model Madrasha's Strategic Planning and R&D Committee, contributing to its curriculum, academic planning and long-term development.",
+   "action": "Reviewed existing curriculum and teaching methods\n\nProvided recommendations for academic enhancement and programme structuring\n\nAdvised on institutional policies and long-term development strategies",
+   "metric": "",
+   "skills": "Advisory & Consulting, Strategic Planning, Academic Development, Curriculum Design, Stakeholder Collaboration",
+   "tools": "Google Docs, Google Sheets, Communication Platforms (WhatsApp, Email, Phone), Meeting Documentation",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2025",
+   "date": "Jan 2025",
+   "cat": "Leadership",
+   "ach": "Founding member of the Forum for Strategic Dialogue, a policy and research forum set up by IBT's Management Committee.",
+   "action": "Participated in research and analysis of socio-political, economic, and religious issues\n\nContributed insights and recommendations for strategic decision-making\n\nCollaborated with scholars, professionals, and committee members to shape organisational policies",
+   "metric": "",
+   "skills": "Strategic Analysis, Research, Policy Advisory, Intellectual Collaboration, Critical Thinking, Communication",
+   "tools": "Google Docs, Google Sheets, WhatsApp/Email, Research Databases",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Jun 2026",
+   "cat": "Personal Education",
+   "ach": "Completed the two-year Islamic Sciences programme at Zad Academy.",
+   "action": "Consistently attended classes, completed coursework, assessments, and academic requirements over two years",
+   "metric": "",
+   "skills": "Islamic Studies, Research, Time Management, Self-Learning",
+   "tools": "LMS, Online Learning Platforms",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Apr 2026",
+   "cat": "Professional Development",
+   "ach": "Supervised the Trust's fundraising team, with structured plans, performance monitoring and regular donor engagement.",
+   "action": "Developed fundraising plans, monitored team performance, coordinated donor engagement, and tracked progress regularly",
+   "metric": "",
+   "skills": "Fundraising, Team Leadership, Donor Relations, Project Management, Communication",
+   "tools": "CRM, Excel, Reporting Tools, Call Management Systems",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "",
+   "cat": "Operations",
+   "ach": "Leading the planning of an ERP to cover finance, HR, procurement, inventory, donors and reporting.",
+   "action": "Analysed requirements, evaluated ERP options, coordinated stakeholders and mapped business processes as the base for the plan.",
+   "metric": "",
+   "skills": "Project Management, Business Process Analysis, Change Management, ERP Planning, Stakeholder Management",
+   "tools": "Excel, Process Flow Diagrams, Project Plans",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "",
+   "cat": "Leadership",
+   "ach": "Set up a 32-initiative annual fundraising plan, designed to broaden how the Trust reaches donors.",
+   "action": "Planned 32 fundraising initiatives, covering donor meetings, digital campaigns, events, appeals, memberships, sponsorships, and community engagement activities",
+   "metric": "",
+   "skills": "Fundraising Strategy, Project Management, Team Leadership, Donor Relations, Communication, Event Management, Monitoring & Evaluation",
+   "tools": "Excel, CRM, Call Tracking Systems, Social Media Platforms, Reporting Dashboards",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Professional Development",
+   "ach": "Paper accepted at an international conference; final full paper and presentation deck completed for the 17 Oct 2026 session.",
+   "action": "Built the Quran KSA database and evidence register/codebook, drafted the full manuscript and a 6-page short version, produced the final Word/PDF paper, and designed the conference slide deck (PPTX + PDF) with AYAH branding.",
+   "metric": "",
+   "skills": "Academic Research, Academic Writing, Qur'an & Sunnah-based Analysis, Data Coding, Presentation Design",
+   "tools": "Google Drive, Google Sheets, MS Word, PowerPoint, Excel",
+   "org": "AYAH Research & Training Center"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Operations",
+   "ach": "Delivered a decision-ready comparative statement with Total Cost of Ownership (TCO) analysis for the MC to select the audit firm.",
+   "action": "Collected and compared quotations from 3 audit firms, analysed total cost of ownership beyond the quoted fee, and compiled the comparative statement (Word + PDF) for MC review.",
+   "metric": "",
+   "skills": "Procurement Management, Cost Analysis (TCO), Vendor Evaluation, Financial Compliance",
+   "tools": "MS Word, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Professional Development",
+   "ach": "Completed a full, fully referenced lecture deck with speaker notes for the opening class of the course.",
+   "action": "Structured the lecture around the Islamic sources of knowledge and their limits, integrated Qur'anic verses and authenticated hadith with Islamic psychology literature (e.g. Malik Badri, G. H. Rassool), wrote speaker notes for each slide, and compiled classical and modern references.",
+   "metric": "",
+   "skills": "Instructional Design, Islamic Studies, Academic Research, Presentation Design, Referencing",
+   "tools": "PowerPoint, Google Drive",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Professional Development",
+   "ach": "Delivered the paper presentation at an international academic conference and received an official Certificate of Paper Presentation.",
+   "action": "Prepared and rehearsed the conference presentation from the finalised paper and slide deck, presented the framework and its Qur'an- and Sunnah-based evidence base to the conference session, and engaged with the academic audience.",
+   "metric": "",
+   "skills": "Academic Presentation, Public Speaking, Academic Research, Qur'an & Sunnah-based Analysis",
+   "tools": "PowerPoint, Google Drive",
+   "org": "AYAH Research & Training Center"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Leadership",
+   "ach": "Delivered an in-house staff training session supported by a complete, source-graded training package: a reference compilation, a formatted article and a presentation deck, with participation certificates issued by the Trust.",
+   "action": "Scheduled and coordinated the session; compiled Qur'anic verses, hadith and athar on team building with their sources and authenticity grading; identified commonly quoted weak or baseless narrations and supplied authentic alternatives; structured the article around Qur'anic principles, key hadith, lessons from the Salaf and practical implementation steps; and produced the final Word, PDF and PPTX files.",
+   "metric": "",
+   "skills": "Training Design & Delivery, Team Building, Leadership, Islamic Research, Hadith Referencing, Presentation Design",
+   "tools": "MS Word, PowerPoint, Google Drive, Google Calendar",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Professional Development",
+   "ach": "Produced a submission-ready proposed abstract (full and short versions) backed by a structured literature review, scored research gaps, research questions and a desk-based qualitative methodology.",
+   "action": "Built a literature review matrix across seven outline topics; mapped AI's opportunities and risks against the five Maqasid; analysed stakeholder views and duties; drafted proposed Shari'ah principles for AI regulation and responsibilities for ulama and Muslim engineers; scored research gaps for novelty, feasibility and relevance; designed a four-strand methodology (integrative review, PRISMA-guided review, thematic exegesis with hadith authentication, and document analysis against IIFA Resolution 258, UNESCO, the EU AI Act and Bangladesh's draft AI policy); and wrote the abstract with three title options and a Bangla summary.",
+   "metric": "",
+   "skills": "Academic Research, Literature Review, Research Design, Academic Writing, Qur'an & Sunnah-based Analysis, Policy Analysis",
+   "tools": "Google Sheets, Google Drive",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Operations",
+   "ach": "Delivered a single, automatically updating people directory with search, a profession dashboard and geographic mapping, replacing the need to maintain separate sheets.",
+   "action": "Combined separate records into one directory with search, a dashboard and a map view, and wrote a Bangla user guide for the team.",
+   "metric": "",
+   "skills": "Data Integration, Dashboard Design, Process Automation, Data Cleaning, Documentation",
+   "tools": "Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Technical",
+   "ach": "Delivered a team-facing data app that gives the programme team one shared, up-to-date source on phone and desktop.",
+   "action": "Developed the app on Google Apps Script with controlled access for the team, and tested it before the team started using it.",
+   "metric": "",
+   "skills": "Application Development, Google Apps Script, Access Control, Data Management, Process Automation",
+   "tools": "Google Apps Script, Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2025",
+   "date": "Oct 2025",
+   "cat": "Professional Development",
+   "ach": "Certified in Six Sigma (White Belt).",
+   "action": "Completed the Six Sigma White Belt programme and met the certification requirements in October 2025.",
+   "metric": "",
+   "skills": "Six Sigma, Process Improvement, Quality Management",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2025",
+   "date": "Sep 2025",
+   "cat": "Professional Development",
+   "ach": "Completed a workshop on budgeting principles and methods.",
+   "action": "Attended the workshop on 9 September 2025 on the principles, techniques and applications of budgeting in financial planning, and received a certificate of completion.",
+   "metric": "",
+   "skills": "Budgeting, Financial Planning",
+   "tools": "",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2024",
+   "date": "Nov 2024",
+   "cat": "Leadership",
+   "ach": "Received a Certificate of Appreciation for exceptional dedication and valuable contributions to Sunnah Conference Bangladesh 2024.",
+   "action": "Contributed to the two-day national conference as Manager, Admin & Operations of Imam Bukhari Trust; recognised by the conference organising committee.",
+   "metric": "",
+   "skills": "Event Management, Stakeholder Coordination, Operations Management",
+   "tools": "",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2022",
+   "date": "Dec 2022",
+   "cat": "Technical",
+   "ach": "Certified in Fundamentals of Electricity for Industrial Automation (A074).",
+   "action": "Completed the Omron Automation eLearning course A074 on 10 December 2022.",
+   "metric": "",
+   "skills": "Electrical Fundamentals, Industrial Automation",
+   "tools": "",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Professional Development",
+   "ach": "Led a participatory session for 37 teachers and prepared the slide deck for the Chairman's sessions at the workshop.",
+   "action": "Designed and facilitated an interactive session using live audience participation (Mentimeter) to engage teachers from the start; prepared the slide deck for Prof. Dr. Manzur-e-Elahi's sessions.",
+   "metric": "",
+   "skills": "Facilitation, Public Speaking, Training Delivery, Audience Engagement, Presentation Design",
+   "tools": "Mentimeter, PowerPoint, Google Drive",
+   "org": "Kulliyatul Quran Model Madrasha"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Leadership",
+   "ach": "Managed the Dawah Skills Training event end to end, from planning and volunteer mobilisation to on-the-day delivery for 103 participants.",
+   "action": "Built a structured event plan with a task tracker and a full-day schedule of 20 sessions; organised participants into discussion groups; mapped and assigned volunteers by team; ran 4 mock runs before the event; coordinated trainers, logistics and the programme on the day.",
+   "metric": "",
+   "skills": "Event Management, Leadership, Volunteer Management, Team Coordination, Operations Management, Planning",
+   "tools": "Google Sheets, Google Docs, WhatsApp, Phone Communication, Mentimeter",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Operations",
+   "ach": "Established an organised, easy-to-use digital accounting system for the institution, with clear fund-wise income, expense and balance tracking for each segment.",
+   "action": "Mapped how income and expenses flow across the institution's segments, designed fund-wise entry sheets with running balances, and set the system up in English with Bangla support.",
+   "metric": "",
+   "skills": "Accounting System Design, Financial Tracking, Process Design, Data Organisation, Documentation",
+   "tools": "Google Sheets, Google Drive",
+   "org": "Kulliyatul Quran Model Madrasha"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Operations",
+   "ach": "Replaced separate, manual income and expense records with a single entry sheet and automatic monthly reporting, improving accuracy, speed and financial transparency.",
+   "action": "Merged separate income and expense records into one entry sheet with dropdown lists, automated the monthly Receipts & Payments statement and management reports, and wrote a user guide for the team.",
+   "metric": "",
+   "skills": "Financial Reporting, Accounting System Design, Data Integration, Process Automation, Documentation",
+   "tools": "Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Oct 2026",
+   "cat": "Professional Development",
+   "ach": "Completed a full-day workshop on effective teaching that integrates modern and Islamic perspectives.",
+   "action": "Attended and completed the full-day teachers' training workshop on 10 October 2026.",
+   "metric": "",
+   "skills": "Teaching Methodology, Educational Leadership, Islamic Education",
+   "tools": "",
+   "org": "Kulliyatul Quran Model Madrasha"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Professional Development",
+   "ach": "Produced a ready-to-use awareness package, combining a presentation and a detailed FAQ guide grounded in the Qur'an and Sunnah, for students, parents, teachers and general internet users.",
+   "action": "Structured the talk around six key online risks with relevant Qur'an and Hadith references and practical precautions at personal, family and institutional levels; developed a companion FAQ guide with sections on online fraud and cyber security, social media conduct, child safety and Islamic ethics, plus a quiz with answers and awareness slogans; delivered both in Word and PDF.",
+   "metric": "",
+   "skills": "Content Development, Research, Presentation Design, Bangla Writing, Awareness Programme Design",
+   "tools": "PowerPoint, MS Word, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Leadership",
+   "ach": "Designed and facilitated an interactive training session for female da'is, combining structured programme materials, participant engagement and live digital interaction.",
+   "action": "Designed a time-bound half-day agenda (registration, interactive session, two lecture sessions, IBT documentary, quiz, Q&A); developed a referenced lecture outline and slide deck; wrote and delivered the Mentimeter facilitation script; set up the calendar invitation and online access.",
+   "metric": "",
+   "skills": "Event Management, Training Design, Facilitation, Public Speaking, Content Development, Stakeholder Coordination",
+   "tools": "Mentimeter, Microsoft PowerPoint, Microsoft Word, Google Calendar, Google Forms, Zoom",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Project Management",
+   "ach": "Developed an evidence-based needs assessment from live participant feedback to identify the challenges and support needs of female da'is.",
+   "action": "Designed the survey questions, collected anonymous responses through Mentimeter during the session, and compiled the results into a one-page summary with counts, percentages and a word-cloud analysis of challenges.",
+   "metric": "",
+   "skills": "Data Analysis, Survey Design, Report Writing, Needs Assessment",
+   "tools": "Mentimeter, Microsoft Word",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Sales and Marketing",
+   "ach": "Produced a finished master plan video that gives supporters and prospective donors a clear visual picture of IBT's long-term development plan.",
+   "action": "Planned the video's structure and message, prepared the Bangla voice-over with Qur'anic and Hadith references, guided the visuals to follow the actual site layout, and refined the video through multiple iterations to the final version.",
+   "metric": "",
+   "skills": "Visual Storytelling, Fundraising Communication, Project Coordination, Content Development",
+   "tools": "ElevenLabs, AI video tools, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Nov 2026",
+   "cat": "Personal Education",
+   "ach": "Earned an MBA in Supply Chain Management from IIUC, completing an empirical dissertation on procurement efficiency and project performance.",
+   "action": "Completed the core business, supply chain and finance courses; designed and ran a structured 5-point Likert survey for the dissertation, collected 177 responses and analysed 167 usable ones in SPSS; passed the comprehensive viva-voce.",
+   "metric": "",
+   "skills": "Supply Chain Management, Procurement, Research Methodology, Quantitative Analysis, Strategic Management, Managerial Finance, Academic Writing",
+   "tools": "SPSS, Microsoft Word, Microsoft Excel, Microsoft PowerPoint",
+   "org": "Personal Development"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Professional Development",
+   "ach": "Developed a practical institutional management training package integrating Islamic principles, strategic planning, team coordination and AI-assisted management.",
+   "action": "Structured the 3-hour training around three sessions (concepts and the PDCA framework; planning, delegation and coordination; evaluation, quality control, KPIs and digital tools), added a module on Prophetic management, designed participant activities, and wrote the facilitator notes, preparation, evaluation and follow-up guidance with Qur'an and Sunnah references.",
+   "metric": "",
+   "skills": "Training Design, Academic Management, Content Development, Quality Management, KPI Development, Islamic Studies",
+   "tools": "Microsoft Word, Microsoft PowerPoint, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Professional Development",
+   "ach": "Completed and submitted a full conference paper proposing an Islamic AI governance framework grounded in the Qur'an and Sunnah.",
+   "action": "Contributed as Researcher to a six-stage desk-based methodology, building on a literature review, a Qur'an–Sunnah AI ethics database and related research files; finalised the manuscript in PDF and Word and submitted it to the conference.",
+   "metric": "",
+   "skills": "Academic Research, Academic Writing, Islamic Studies, AI Ethics, Research Collaboration",
+   "tools": "Microsoft Word, Google Drive, Gmail",
+   "org": "AYAH Research & Training Center"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Technical",
+   "ach": "Moved the Trust's accounts from direct sheet editing to a controlled web app, strengthening financial control and traceability.",
+   "action": "Developed the web app on Google Apps Script with controlled access and an activity log, and set up regular backups.",
+   "metric": "",
+   "skills": "Application Development, Google Apps Script, Accounting System Design, Access Control, Internal Control, Process Automation",
+   "tools": "Google Apps Script, Google Sheets, Google Drive",
+   "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Leadership",
+   "ach": "Managed the full online training programme for about 1,300 women joining from Bangladesh and abroad.",
+   "action": "Organised the event, managed the whole programme and led the live interactive Mentimeter session.",
+   "metric": "",
+   "skills": "Event Management, Programme Coordination, Facilitation, Public Speaking",
+   "tools": "Zoom, Mentimeter",
+   "org": "Imam Bukhari Trust"
+  }
+ ],
+ "programmes": {
+  "count": 155,
+  "attendance": 16055,
+  "inperson": 5837,
+  "online": 10218,
+  "through": "2026-12"
+ }
+}

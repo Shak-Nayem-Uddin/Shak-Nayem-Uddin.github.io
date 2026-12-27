@@ -1,0 +1,61 @@
+name: Refresh journal snapshot
+
+# Keeps data.json (the snapshot of the whole site: settings, pages, sections,
+# photos and the journal) in step with the live feed. A first-time visitor sees
+# this copy first, so it must follow every change made in the admin panel, not
+# only new journal entries.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [data.json]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the journal feed
+        env:
+          FEED: https://script.google.com/macros/s/AKfycbzWSjYxyV9uwzzUYLCOJSlAuK-STLZxU6yNzZ8cM9NR39qGfdW8mHBgnnc5yWqAKKHT/exec?format=json
+        run: |
+          curl -fsSL "$FEED" -o feed.tmp
+          python3 - <<'PY'
+          import json, os
+          new = json.load(open("feed.tmp"))
+          assert isinstance(new.get("items"), list) and new["items"], "feed returned no entries"
+          # Privacy, second check. The feed itself publishes only entries marked Yes; refuse a feed that
+          # does not say so, and stop if an entry still reads like internal work.
+          assert new.get("rule") == "yes-only", "the feed does not use the Yes-only rule; snapshot left as it was"
+          import re
+          private = re.compile(r"salar(y|ies)|payroll|\bminutes\b|recruitment|candidate|hiring|certificate (no|number)|\+?8801\d{9}|[\w.]+@[\w.]+|\b(?=[A-Z0-9]*\d)[A-Z]{2}[A-Z0-9]{6,}\b", re.I)
+          held = [i for i in new["items"] if private.search(" ".join(str(v) for v in i.values()))]
+          if held:
+              print("::warning::", len(held), "entries held back by the privacy check; mark them No or reword them in the journal")
+              new["items"] = [i for i in new["items"] if i not in held]
+          old = json.load(open("data.json")) if os.path.exists("data.json") else {}
+          strip = lambda d: {k: v for k, v in d.items() if k != "updated"}
+          if strip(old) == strip(new):
+              print("No change in the site content")
+          else:
+              json.dump(new, open("data.json", "w"), ensure_ascii=False, indent=1)
+              print("Snapshot updated:", len(new["items"]), "entries,", len(new.get("sections", [])), "sections")
+          PY
+          rm -f feed.tmp
+      - name: Write the static copy for search engines, llms.txt, sitemap and WebP photos
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow || true
+          python3 scripts/prerender.py
+      - name: Commit if changed
+        run: |
+          git add data.json index.html llms.txt sitemap.xml img/*.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "journal-bot"
+          git config user.email "journal-bot@users.noreply.github.com"
+          git commit -m "Refresh site snapshot and static copy"
+          git push
