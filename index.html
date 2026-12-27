@@ -1585,7 +1585,7 @@ function inner(s){
       var hb = lines(s.items).map(function(l, i){ var c = cells(l); return link(c[0], c[1], i ? 'outline' : ''); }).join('') + (F.site.cv_url ? cv('outline') : '');
       var motto = ps.length > 1 && ps[ps.length - 1].length < 90 ? ps[ps.length - 1] : '';
       return '<div class="peak"><div class="peak-pin"><canvas class="peak-sky" aria-hidden="true"></canvas>' +
-        '<div class="peak-copy">' + (F.site.name ? '<p class="eyebrow">' + esc(F.site.name) + '</p>' : '') + kin(h) +
+        '<div class="peak-copy">' + kin(h) +
         ((F.site.positioning || F.site.role) ? '<p class="hero-title">' + esc(F.site.positioning || F.site.role) + '</p>' : '') +
         (ps[0] ? '<p class="sub">' + esc(ps[0]) + '</p>' : '') +
         (hb ? '<div class="acts">' + hb + '</div>' : '') + '</div>' +
