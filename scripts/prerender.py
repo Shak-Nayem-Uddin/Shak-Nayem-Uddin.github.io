@@ -111,12 +111,13 @@ for p in pages:
                     out.append("<ul>" if bullet else "</ul>")
                     ul = bullet
                 k = re.match(r"([A-Z][A-Za-z&' ]{2,40}):\s*(.*)$", l)
-                if re.match(r"Project\s+\d+\s*\|", l):
-                    continue
+                no = re.match(r"(Project\s+\d+)\s*\|", l)
+                if no:
+                    case = no[1]
                 elif bullet:
                     out.append(f"<li>{e(l[2:])}</li>")
                 elif k and k[1] == "Title":
-                    out.append(f"<h3>{e(k[2])}</h3>")
+                    out.append(f"<h3>{e(case)} — {e(k[2])}</h3>")
                 elif k:
                     out.append(f"<p><strong>{e(k[1])}</strong>{': ' + e(k[2]) if k[2] else ''}</p>")
                 else:
