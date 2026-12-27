@@ -752,6 +752,10 @@ footer{font-family:var(--s)}
 html:not([data-theme=dark]) .type-hero{--strong:#fff;--soft:#D9C9D2;--fg:#F4ECF0}
 .meet-sig .cur-role{color:var(--soft)!important}
 .meet-text .acts{margin-top:22px}
+.meet-text .meet-rec{display:flex;flex-direction:column;gap:2px;width:fit-content;max-width:100%;margin:22px 0 0;padding:12px 18px 13px;border:1px solid var(--line2);border-radius:12px;background:var(--surface)}
+.meet-rec small{font-size:14px;color:var(--soft)}
+.meet-rec b{font-family:var(--d);font-size:18px;color:var(--acc)}
+.meet-rec span{font-size:15px;color:var(--soft)}
 
 /* ---------- photos stay still under the pointer: only a slow, slight zoom */
 .tilt{transform:none!important}
@@ -1619,9 +1623,14 @@ function inner(s){
       // photo on one side, a short personal introduction on the other
       var mp = String(b || '').split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);
       var mtag = (s.items || '').trim() || 'portrait';
+      // a paragraph "Recognition: award, who gave it" is not part of the letter: it stands on its own under the signature
+      var rec = mp.filter(function(x){ return /^recognition:/i.test(x); })[0];
+      mp = mp.filter(function(x){ return x !== rec; });
+      var rc = rec ? rec.replace(/^recognition:\s*/i, '').split(/\s*[,|]\s*/) : null;
       return (h ? '<h2 class="meet-h">' + md(h) + '</h2>' : '') + '<div class="meet"><div class="meet-pic"><div class="rotbox" data-tag="' + esc(mtag) + '"></div></div><div class="meet-text">' +
         mp.map(function(x, i){ return '<p' + (i === 0 && x.length < 40 ? ' class="hey"' : (mp.length > 1 && i === mp.length - 1 && x.length < 90 ? ' class="motto"' : '')) + '>' + md(x) + '</p>'; }).join('') +
         (F.site.name ? '<p class="meet-sig"><b>' + esc(F.site.name) + '</b>' + (F.site.degrees ? '<span>' + esc(F.site.degrees) + '</span>' : '') + (F.site.current ? '<span class="cur-role">' + esc(F.site.current) + '</span>' : '') + '</p>' : '') +
+        (rc ? '<p class="meet-rec"><small>Recognition</small><b>' + esc(rc[0]) + '</b>' + (rc[1] ? '<span>' + esc(rc.slice(1).join(', ')) + '</span>' : '') + '</p>' : '') +
         (F.site.cv_url ? '<div class="acts">' + cv('outline') + '</div>' : '') + '</div></div>';
     case 'years':
       return '<div class="years"><h2>' + md(h) + '</h2><p class="js-count"></p><figure class="chart3d js-bars"></figure></div>';
@@ -1696,7 +1705,7 @@ function inner(s){
         return '<article><h3>' + esc(c[0]) + '</h3><div class="tags">' + parts(c[1] || '').map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' + (c[2] ? '<p class="ev">' + esc(c[2]) + '</p>' : '') + '</article>';
       }).join('') + '</div>';
     case 'projects':
-      // Tag | Title | Challenge | My role | What I did | Result | skill, skill (optional) | photo tag (optional) | Overview (optional) | Evidence (optional) | Key result, one short line (optional)
+      // Tag | Title | Challenge | My role | What I did | Result | skill, skill (optional) | photo tag (optional) | Overview (optional) | Evidence (optional) | Key result, one short line (optional) | Home page text (optional; without it the home card shows the Result)
       // Photos: upload them in the photo library with the project's tag, e.g. "infrastructure" or "digital-systems".
       var pj = lines(s.items);
       if (!pj.length) return '';
@@ -1734,7 +1743,7 @@ function inner(s){
       return (h ? '<h2>' + md(h) + '</h2>' : '') + '<div class="pro2 feat2">' + fl.map(function(l, n){
         var c = cells(l), ptg = slug(c[7] || c[0]), pic = ptg && photos(ptg).length ? '<figure class="proj-pic"><div class="rotbox" data-tag="' + esc(ptg) + '"></div></figure>' : '';
         return '<article class="proj' + (pic ? ' has-pic' + (n % 2 ? ' flip' : '') : '') + '">' + pic + '<div class="proj-body">' + (c[0] ? '<span class="proj-tag">' + esc(c[0]) + '</span>' : '') + '<h3>' + esc(c[1] || '') + '</h3>' + (c[10] ? '<p class="key">' + esc(c[10]) + '</p>' : '') +
-          '<p>' + esc(c[5] || c[2] || '') + '</p><a class="lmore" href="#' + esc(fs.page) + '" data-go="' + esc(fs.page) + '" data-to="pj-' + esc(ptg) + '">Learn more</a></div></article>';
+          '<p>' + esc(c[11] || c[5] || c[2] || '') + '</p><a class="lmore" href="#' + esc(fs.page) + '" data-go="' + esc(fs.page) + '" data-to="pj-' + esc(ptg) + '">Learn more</a></div></article>';
       }).join('') + '</div>' + '<div class="feat-all"><a class="btn outline" href="#' + esc(fs.page) + '" data-go="' + esc(fs.page) + '">See all projects</a></div>';
     case 'message':
       // a short form that opens the visitor's email app with the message filled in
@@ -2148,8 +2157,8 @@ function drawLatest(){
     box.innerHTML = DATA.slice(0, +box.dataset.n || 3).map(function(d){
       var go = RECPAGE ? ' href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '"' : '';
       var org = /^personal development$/i.test(d.org || '') ? '' : d.org;
-      return '<a class="card"' + go + '><div class="meta"><b>' + esc(d.g) + '</b><span>' + (d.m ? MN[d.m] + ' ' : '') + (d.y || '') + '</span></div><h3>' + esc(d.ach) + '</h3>' +
-        (d.action ? '<p>' + esc(d.action.replace(/\s+/g, ' ')) + '</p>' : '') + (org ? '<div class="org">' + esc(org) + '</div>' : '') + '</a>';
+      return '<a class="card"' + go + '><div class="meta"><b>' + esc(d.g) + '</b><span>' + (d.m ? MN[d.m] + ' ' : '') + (d.y || '') + '</span></div><h3>' + esc(d.ach) + '</h3>' + // the result only; how it was done is on the journal page
+        (org ? '<div class="org">' + esc(org) + '</div>' : '') + '</a>';
     }).join('');
   });
 }
