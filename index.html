@@ -1393,7 +1393,7 @@ function loadSystem3d(){
   window._story = el;
   if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'story/story3d.js?v=3'; sc.id = 'st3d';
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=4'; sc.id = 'st3d';
   sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
@@ -1559,19 +1559,19 @@ function storyHTML(h){
     '<canvas class="story-gl" aria-hidden="true"></canvas><div class="story-scrim" aria-hidden="true"></div><div class="story-grain" aria-hidden="true"></div>' +
     '<button type="button" class="story-skip">Skip the story <span aria-hidden="true">\u2193</span></button><div class="story-copy">' + (h ? '<h2 class="story-h">' + esc(plain(h)) + '</h2>' : '') +
     '<ol class="story-rail" aria-label="Steps"><li class="on"><b>01</b><span>Information</span></li><li><b>02</b><span>Intelligence</span></li><li><b>03</b><span>People</span></li><li><b>04</b><span>Execution</span></li><li><b>05</b><span>Impact</span></li></ol><div class="story-steps">' +
-    step('01', 'Information', 'Every institution runs on information: registers, receipts, files.',
-      'They hold what an institution knows, but only one person at a time can read them, and nothing connects one record to the next.',
+    step('01', 'Information', 'Every institution generates information through its daily activities: records, transactions, documents and decisions.',
+      'When information remains scattered, visibility is limited, knowledge becomes fragmented and decisions become harder to coordinate.',
       hint('Point at the archive. Click a stack to lift its pages.', 'Tap a stack to lift its pages.'), 'A small city of paper stacks, ledgers and a receipt box on a dark stone floor') +
     step('02', 'Intelligence', 'Scattered records become connected systems.',
-      'I built the Trust\'s first digital systems for income, expenses, KPIs and inventory, with attendance and a live task dashboard alongside. Manual errors fell and monthly reporting got faster.',
+      'I transformed fragmented operational records into integrated digital management systems—bringing greater visibility, coordination and efficiency to institutional processes while reducing repetitive manual work.',
       'Six systems, built in Google Sheets. ' + hint('Point at a ring to see which.', 'Tap a ring to see which.'), 'Six lines of light carry the records into six rings inside a fluted glass column') +
     step('03', 'People', 'Systems only work when people run them together.',
-      'I lead a team of 8 to 10 staff and report to the Management Committee, coordinating programme managers, scholars, accounts, media and volunteers inside the Trust, and contractors, suppliers, partner institutions and donors outside it.',
+      'I lead a team of 8–10 staff and coordinate across management, programme teams, scholars, accounts, media, volunteers, contractors, suppliers and partner institutions.',
       'One role at the centre, ten connections. ' + hint('Point at a hub to see who it links.', 'Tap a hub to see who it links.'), 'A plaza of slender bronze and glass columns, with hubs of light joined by bridges of light') +
-    step('04', 'Execution', 'Decisions turn into work that moves, step by step.',
-      'I wrote the Trust\'s procurement SOP, from RFQ and comparative statement to purchase order and delivery. I coordinate the operations side of a six-storey mosque and a ten-storey academic building, and managed sales for its 90-unit residential project.',
+    step('04', 'Execution', 'Strategy creates value only when decisions translate into coordinated action.',
+      'I developed the Trust\'s procurement SOP, coordinate infrastructure projects from the operations side, and manage sales for its 90-unit residential development.',
       'Four streams of work. ' + hint('Point at a lane to see what moves on it.', 'Tap a lane to see what moves on it.'), 'Four raised lanes carry small blocks of light past gates, floor plates and rows of lit units') +
-    step('05', 'Impact', 'Together they keep an institution serving its community.',
+    step('05', 'Impact', 'Connected information, capable people and disciplined execution help institutions deliver lasting value to their communities.',
       'Since November 2023 Imam Bukhari Trust has held <span data-prog="count">' + n('count', '150+') + '</span> programmes and sessions, with <span data-prog="attendance">' + n('attendance', 'thousands of') + '</span> recorded attendances, including <span data-prog="inperson">' + n('inperson', 'many') + '</span> in person and <span data-prog="online">' + n('online', 'more') + '</span> online. I coordinate them within my operations role.',
       'The Trust\'s programme records, Nov 2023 to <span data-prog="through">' + thru + '</span>. One lantern for each programme. ' + hint('Point at the pavilion for the totals.', 'Tap the pavilion for the totals.'), 'Stepped terraces and slender columns around an open pavilion in a pool, with a line of light rising into the night') +
     '</div></div><div class="story-tip" role="status"><b>Data core</b><span>Income, expenses, KPIs, inventory, attendance and tasks in one connected system.</span></div></div></div>';
