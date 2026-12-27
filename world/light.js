@@ -720,7 +720,7 @@ void main(){
     vec4 b = uBox[i]; vec2 o = max(max(b.xy - sp, sp - b.zw), 0.);
     cover = max(cover, 1. - smoothstep(6., 40., length(o)));
   }
-  a *= 1. - cover * max(smoothstep(0., .15, m), fly) * (uLight > .5 ? .88 : .76);
+  a *= 1. - cover * max(smoothstep(0., .06, m), fly) * (uLight > .5 ? .94 : .78);
   vA = a; vCol = mix(kC(aKf), kC(aKt), k) * (.8 + vZ * .35);
 }`;
 const FS = `

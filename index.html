@@ -1098,7 +1098,7 @@ html:not([data-theme=dark]){--head-bg:#FAF6F8}
   .type-title .lead{margin-bottom:24px}
   .areas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
-.js-latest .card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.js-latest .card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
 
 /* design system, iteration 8 (with the creative director's review): one content width and side margin,
    more air between sections, one heading scale, brighter body text and no description smaller than 15 px */
@@ -1449,7 +1449,7 @@ function loadLight(v){
   if (window.LIGHT) return window.LIGHT.mount(v);
   if (document.getElementById('lit')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'world/light.js?v=11'; sc.id = 'lit';
+  sc.type = 'module'; sc.src = 'world/light.js?v=12'; sc.id = 'lit';
   document.body.appendChild(sc);
 }
 // phones: the menu button opens the page list; choosing a page, Escape or a tap outside closes it
