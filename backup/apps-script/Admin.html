@@ -66,6 +66,40 @@ textarea.big{min-height:170px}
 .plist .pr{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}
 .empty{color:var(--mute);padding:14px 0}
 a.link{color:var(--navy2)}
+.sid{font-size:12px;color:var(--mute);margin-left:4px}
+.note{background:#FBF5E8;border-left:3px solid var(--gold);padding:8px 12px;margin:12px 0 0;font-size:14px;max-width:62em}
+textarea.huge{min-height:420px}
+.g2 .wide{grid-column:1/-1}
+.tagsbox{padding:12px 16px}.tagsbox summary{cursor:pointer;font-weight:600}
+.tagsbox dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 18px;margin:12px 0 0}.tagsbox dt{font-weight:600}.tagsbox dd{margin:0;color:var(--mute)}
+/* visitors */
+.vhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.vhead h2{margin:0}
+.now{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;background:#fff;border:1px solid var(--rule);border-radius:99px;padding:5px 13px}
+.now i{width:8px;height:8px;border-radius:50%;background:#AEB8C8}.now.on i{background:var(--green)}
+.seg{display:flex;gap:6px;margin-left:auto}
+.seg button{border:1px solid var(--rule);background:#fff;border-radius:99px;padding:5px 13px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:13px 15px}
+.tile span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.tile b{display:block;font-size:28px;line-height:1.25;font-weight:650}
+.tile small{color:var(--mute);font-size:13px}
+.panel h3{margin:0;font-size:16px}.panel .sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.panels .card{margin:0}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--mute)}
+.chart .gl{stroke:#E4E8EF;stroke-width:1}.chart .bl{stroke:#AEB8C8;stroke-width:1}
+.chart .bar{fill:#2F6DB5}.chart .hit{fill:transparent}.chart g:hover .bar{fill:#173F73}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:6px;padding:7px 11px;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:3}
+.tip b{display:block;font-size:14px}
+.bars{display:grid;gap:9px}
+.bars .bl1{display:flex;justify-content:space-between;gap:12px;font-size:14px}.bars .bl1 span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .bl1 em{font-style:normal;color:var(--mute)}
+.bars .tr{height:6px;border-radius:0 4px 4px 0;background:#EDF1F6;margin-top:3px}.bars .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:#2F6DB5;min-width:2px}
+.vt{border-collapse:collapse;font-size:14px;margin-top:10px}.vt td,.vt th{padding:4px 18px 4px 0;text-align:left;border-bottom:1px solid var(--rule)}.vt td+td,.vt th+th{text-align:right;font-variant-numeric:tabular-nums}
+details.tb{margin-top:10px;font-size:14px}details.tb summary{cursor:pointer;color:var(--mute)}
 @media(max-width:700px){.g2,.g4{grid-template-columns:1fr}.sec{grid-template-columns:1fr}.sec .n{display:none}.acts{justify-content:flex-start}.plist .pr{grid-template-columns:1fr}}
 </style>
 </head>
@@ -73,7 +107,8 @@ a.link{color:var(--navy2)}
 <div class="bar"><div class="in"><b>Portfolio admin</b><a id="view" href="#">View the site</a><a id="sheet" href="#">Open the content sheet</a></div></div>
 <div class="busy" id="busy"></div>
 <div class="tabs" role="tablist">
-  <button role="tab" data-tab="sections" aria-selected="true">Pages and sections</button>
+  <button role="tab" data-tab="visitors" aria-selected="true">Visitors</button>
+  <button role="tab" data-tab="sections" aria-selected="false">Pages and sections</button>
   <button role="tab" data-tab="photos" aria-selected="false">Photo library</button>
   <button role="tab" data-tab="site" aria-selected="false">Site details</button>
   <button role="tab" data-tab="journal" aria-selected="false">Journal</button>
@@ -82,23 +117,47 @@ a.link{color:var(--navy2)}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+var BOLD = ' Put *stars* around words to make them bold.';
+var BTN = 'Buttons, one per line: Label | #page-id or https://link';
+var LIVE = ' Live values: {prog:count|155} programmes, {prog:attendance|16,055} attendances, {prog:inperson|5,600+}, {prog:online|9,500+}, {prog:through|December 2026}, {entries} journal entries. The text after | shows if the figure cannot be read.';
+// One entry for each section type index.html can draw. A field that is missing here is not used by that type.
+// note = something to know before changing a section of this type.
 var TYPES = {
-  hero:    {name: 'Opening with rotating portrait', heading: 'Headline', body: 'Short introduction', items: 'Buttons, one per line: Label | #page-id or https://link'},
-  title:   {name: 'Page title', heading: 'Title', body: 'Lead paragraph (optional)'},
-  text:    {name: 'Text', heading: 'Heading (optional)', body: 'Paragraphs. Leave an empty line between paragraphs.'},
-  columns: {name: 'Columns', heading: 'Heading', items: 'One per line: Title | Text'},
-  list:    {name: 'List', heading: 'Heading', items: 'One per line: Title | Second line (optional)'},
-  roles:   {name: 'Roles or timeline', heading: 'Heading (optional)', items: 'One per line: When | Title | Organisation | Summary | point; point; point'},
-  gallery: {name: 'Photo gallery (photos tagged gallery)', heading: 'Heading', body: 'Intro line (optional)'},
-  photo:   {name: 'Single photo (rotates if several share the tag)', heading: 'Caption (optional)', body: 'Photo tag to show, for example profile'},
-  contact: {name: 'Contact block (uses Site details)', heading: 'Heading', body: 'Intro line'},
-  years:   {name: 'Journal: entries per year chart', heading: 'Heading'},
-  latest:  {name: 'Journal: latest entries', heading: 'Heading', body: 'How many entries to show, for example 4'},
-  record:  {name: 'Journal: full searchable record'},
-  stats:   {name: 'Journal: work areas, skills and tools'}
+  hero:     {group: 'Openings', name: 'Opening scene (home page)', heading: 'Headline.' + BOLD, body: 'First paragraph = under the headline. Empty line, then a last paragraph under 90 letters = the motto after scrolling.', items: BTN, note: 'The Download CV button, the title line and the status line come from Site details.'},
+  system:   {group: 'Openings', name: 'Operations story (3D, five stages)', heading: 'Name of the section.' + BOLD, body: 'Not drawn on the page. Kept as a note', items: 'Text copy for search engines only, one line per stage: Stage | Text', note: 'The words and the 3D of the five stages are part of the site itself, not of this form. Ask Claude to change them.'},
+  meet:     {group: 'Openings', name: 'Meet the person (photo beside a letter)', heading: 'Heading.' + BOLD, body: 'Paragraphs with an empty line between them. A short first line is the greeting, a short last line is the motto. A paragraph that starts with "Recognition:" stands on its own under the signature.', items: 'Photo tag, one word. All photos with this tag take turns (default: portrait)'},
+  intro:    {group: 'Openings', name: 'Profile header (photo and key facts)', heading: 'Name (empty = the name in Site details)', body: 'First paragraph = statement, the rest = introduction. Empty line between paragraphs.', items: 'Key facts, one per line: Label | Value', note: 'Shows the photos tagged profile.'},
+  title:    {group: 'Openings', name: 'Page title', heading: 'Title.' + BOLD, body: 'Lead text. With several paragraphs the first one is the statement.'},
+  text:     {group: 'Text', name: 'Text', heading: 'Heading (optional)', body: 'Paragraphs with an empty line between them. A paragraph written *between stars* is drawn as the line to remember.'},
+  columns:  {group: 'Text', name: 'Columns', heading: 'Heading.' + BOLD, items: 'One per line: Title | Text'},
+  list:     {group: 'Text', name: 'Simple list', heading: 'Heading', items: 'One per line: Title | Second line (optional)'},
+  cta:      {group: 'Text', name: 'Closing band with buttons', heading: 'Headline.' + BOLD, body: 'Paragraphs with an empty line between them', items: BTN},
+  work:     {group: 'Cards and lists', name: 'Cards', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'Plain card, one per line: Title | Text. Card that opens a part of the site: Number | Title | Category | Text | #page/part, for example #projects/pj-procurement'},
+  groups:   {group: 'Cards and lists', name: 'Groups of points (capabilities, certifications)', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'A line "--- | 01 | Title" starts a group (the number is optional). The lines under it are its points. Lines with no group above them are one open list.'},
+  entries:  {group: 'Cards and lists', name: 'Entries (education)', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'One per line: Title | Organisation | When | Text | More text (optional)'},
+  rows:     {group: 'Cards and lists', name: 'Rows (research, affiliations)', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'One per line: Title | Second line | When (optional) | Status (optional). A line "--- | Title" is a sub-heading.'},
+  badges:   {group: 'Cards and lists', name: 'Small cards (awards, scope, training)', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'One per line: Title | Issuer or detail | Year (optional). A line "--- | Title | Note" starts a folded part that opens on a click.'},
+  numbers:  {group: 'Cards and lists', name: 'Key numbers', heading: 'Heading (optional).' + BOLD, body: 'Intro line (optional)', items: 'One per line: Number | Title | Short note (optional).' + LIVE},
+  expertise:{group: 'Cards and lists', name: 'Skill cards', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'One per line: Area | skill, skill, skill | Where it shows (optional)'},
+  ticker:   {group: 'Cards and lists', name: 'Moving skills strip', heading: 'Label for screen readers', items: 'Words, one per line or separated by commas. Empty = the most used skills in the journal'},
+  career:   {group: 'Work', name: 'Career at a glance (bar and total years)', heading: 'Heading.' + BOLD, body: 'Short summary', items: 'One role per line: Title | Organisation | When | months. For the current role write {since:2023-11} in place of the months and it counts by itself.'},
+  roles:    {group: 'Work', name: 'Roles or timeline', heading: 'Heading (optional)', items: 'One per line: When | Title | Organisation | Summary | point; point; point. A point "Area: text" gets a bold area. A line "--- | Title" is a heading between roles.'},
+  projects: {group: 'Work', name: 'Case studies', heading: 'Heading (optional).' + BOLD, body: 'Intro line (optional)', items: 'Each project starts with a line "Project 01 | photo tag". Under it, one "Label: text" per line: Title, Category, Project (optional), Overview, The Challenge, My Role, Key Contributions, Outcome, Evidence, Skills Applied. Lines that start with "- " are points of the label above. Put " · " between skills.' + LIVE, note: 'The photo tag is also the address of the project: #projects/pj-tag. Cards on other pages use it, so change it in both places.'},
+  featured: {group: 'Work', name: 'Featured projects (home page)', heading: 'Heading.' + BOLD, body: 'How many to show, for example 3', items: 'One per line: Category | Title | photo tag | Key line | Text'},
+  preview:  {group: 'Work', name: 'Preview of sections from other pages', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'Line 1: the IDs of the sections to show, separated by commas (the ID is on each section in this panel, for example exp-career). Line 2: Button label | #page-id', note: 'Long lists are cut to their first four lines.'},
+  gallery:  {group: 'Photos', name: 'Photo gallery', heading: 'Heading.' + BOLD, body: 'Intro line (optional)', items: 'Slideshow: slides | tag. Grid of large photos: grid | tag, tag | tag to leave out (optional). Empty = slideshow of photos tagged gallery'},
+  photo:    {group: 'Photos', name: 'Single photo (takes turns if several share the tag)', heading: 'Caption (optional)', body: 'Photo tag to show, for example profile'},
+  latest:   {group: 'Journal', name: 'Latest entries', heading: 'Heading.' + BOLD, body: 'How many to show, for example 3'},
+  record:   {group: 'Journal', name: 'Full record with search', note: 'Reads the journal by itself. The major achievements at its top are chosen in Site details.'},
+  years:    {group: 'Journal', name: 'Entries per year (chart)', heading: 'Heading.' + BOLD},
+  stats:    {group: 'Journal', name: 'Work areas, skills and tools', heading: 'Heading (optional).' + BOLD, body: 'Which parts to show: areas, skills, tools'},
+  contact:  {group: 'Contact', name: 'Ways to reach me', heading: 'Heading.' + BOLD, body: 'Intro line', note: 'Email, phone and LinkedIn come from Site details.'},
+  message:  {group: 'Contact', name: 'Message form (opens the visitor\'s email app)', heading: 'Heading.' + BOLD, body: 'Intro line'},
+  card:     {group: 'Contact', name: 'Visiting card, CV and save contact', heading: 'Heading.' + BOLD, body: 'Intro line', note: 'The card is filled from Site details.'}
 };
-var TAGS = 'portrait = rotates in the home page arch · gallery = On the ground gallery · big = wide in the gallery · profile, contact = shown on those blocks. Any other tag can be used with a Single photo section.';
-var S = {cms: null, meta: null, tab: 'sections', page: null, edit: null};
+var TAGS = [['portrait', 'the photo under "Meet the person", one after another'], ['profile', 'the header of the Profile page'], ['home', '"On the ground" on the home page'], ['gallery', '"More photos" on Impact and Journal (photos also tagged home are left out there)'],
+  ['procurement, infrastructure, digital-systems, programmes, institutional-development', 'the project with that tag'], ['projects, leadership, training, stakeholders, team', 'the small label above a slideshow photo']];
+var S = {cms: null, meta: null, tab: 'visitors', page: null, edit: null, range: '28', stats: {}, live: null, saving: false};
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -109,6 +168,7 @@ function call(fn, args, msg){
     busy(true);
     var r = google.script.run.withSuccessHandler(function(out){
       busy(false);
+      if (S.saving){ S.saving = false; S.edit = null; }
       if (out && out.cms){ S.cms = out.cms; S.meta = out; }
       if (msg) toast(msg);
       draw(); res(out);
@@ -128,8 +188,104 @@ function draw(){
   if (!S.cms) return;
   $('view').href = S.meta.siteUrl; $('sheet').href = S.meta.sheetUrl;
   if (!S.page || !S.cms.pages.some(function(p){ return p.id === S.page; })) S.page = (S.cms.pages[0] || {}).id;
-  ({sections: drawSections, photos: drawPhotos, site: drawSite, journal: drawJournal})[S.tab]();
+  ({visitors: drawVisitors, sections: drawSections, photos: drawPhotos, site: drawSite, journal: drawJournal})[S.tab]();
 }
+
+// ------------------------------------------------ visitors
+// The figures come from Google Analytics through this script. They are read when the tab opens and again every
+// five minutes while it stays open; the "on the site now" count every minute.
+var RANGE = [['7', '7 days'], ['28', '28 days'], ['90', '90 days'], ['365', '12 months']];
+function quiet(fn, args, ok, bad){ var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad || function(){}); r[fn].apply(r, args || []); }
+function loadStats(){
+  var k = S.range; busy(true);
+  quiet('adminStats', [k], function(d){ busy(false); S.stats[k] = d; S.err = ''; if (S.tab === 'visitors') draw(); }, function(e){ busy(false); S.err = (e && e.message) || String(e); if (S.tab === 'visitors') draw(); });
+}
+function loadLive(){ quiet('adminLive', [], function(d){ S.live = d && d.ready ? d.now : null; var n = $('now'); if (n) n.outerHTML = nowPill(); }); }
+setInterval(function(){ if (!document.hidden && S.tab === 'visitors' && S.cms) loadStats(); }, 300000);
+setInterval(function(){ if (!document.hidden && S.tab === 'visitors' && S.cms) loadLive(); }, 60000);
+function fmt(n){ return Math.round(n || 0).toLocaleString('en-US'); }
+function dur(s){ s = Math.round(s || 0); var m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
+function change(a, b){ if (!b) return a ? 'none in the period before' : ''; var p = Math.round((a - b) / b * 100); return p ? (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% on the period before' : 'same as the period before'; }
+function tile(name, val, small){ return '<div class="tile"><span>' + esc(name) + '</span><b>' + esc(val) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; }
+function nowPill(){ return '<span class="now' + (S.live ? ' on' : '') + '" id="now" title="People on the site in the last 30 minutes"><i></i>' + (S.live == null ? 'Live count…' : fmt(S.live) + ' in the last 30 minutes') + '</span>'; }
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// every day (or month) of the period, also those with no visit
+function series(d){
+  var got = {}, out = [], y = +d.today.slice(0, 4), m = +d.today.slice(4, 6), dd = +d.today.slice(6, 8), i, t, k;
+  d.series.forEach(function(r){ got[r.d[0]] = r.m; });
+  if (d.days > 90) for (i = 11; i >= 0; i--){ t = new Date(Date.UTC(y, m - 1 - i, 1)); k = t.toISOString().slice(0, 7).replace('-', ''); out.push({l: MONTHS[t.getUTCMonth()], f: MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear(), v: (got[k] || [0])[0], s: (got[k] || [0, 0])[1]}); }
+  else for (i = d.days - 1; i >= 0; i--){ t = new Date(Date.UTC(y, m - 1, dd - i)); k = t.toISOString().slice(0, 10).replace(/-/g, ''); out.push({l: t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()], f: t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear(), v: (got[k] || [0])[0], s: (got[k] || [0, 0])[1]}); }
+  return out;
+}
+function chart(pts){
+  var W = Math.max(300, Math.min(1036, $('app').clientWidth - 74)), H = 220, L = 34, B = 26, T = 10, n = pts.length;
+  var max = Math.max.apply(null, pts.map(function(p){ return p.v; })), step = Math.max(1, max / 4), pw = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+  step = [1, 2, 5, 10].map(function(x){ return x * pw; }).filter(function(x){ return x >= step; })[0]; var top = Math.max(step * Math.ceil(max / step), step);
+  var x = function(i){ return L + (W - L) * i / n; }, slot = (W - L) / n, bw = Math.max(1.5, Math.min(34, slot > 8 ? slot * .68 : slot - 1.5)), y = function(v){ return T + (H - T - B) * (1 - v / top); };
+  var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visitors over the period; the same figures are in the table below">';
+  for (var g = 0; g <= top + 1e-9; g += step) h += '<line class="' + (g ? 'gl' : 'bl') + '" x1="' + L + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + fmt(g) + '</text>';
+  var every = Math.ceil(n / Math.max(3, Math.floor(W / 95)));
+  pts.forEach(function(p, i){
+    var bx = x(i) + (slot - bw) / 2, by = y(p.v), bh = H - B - by, r = Math.min(4, bw / 2, bh);
+    h += '<g data-i="' + i + '"><rect class="hit" x="' + x(i) + '" y="' + T + '" width="' + slot + '" height="' + (H - T - B) + '"/>' + (p.v ? '<path class="bar" d="M' + bx + ' ' + (H - B) + 'V' + (by + r) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (H - B) + 'z"/>' : '') + '</g>';
+    if ((n - 1 - i) % every === 0) h += '<text x="' + Math.min(W - 18, x(i) + slot / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + p.l + '</text>';
+  });
+  return '<div class="chart" id="chart">' + h + '</svg><div class="tip" id="tip"></div></div>';
+}
+function bars(rows, unit){
+  if (!rows.length) return '<p class="empty" style="padding:0">Nothing yet.</p>';
+  var max = Math.max.apply(null, rows.map(function(r){ return r.v; })) || 1;
+  return '<div class="bars">' + rows.map(function(r){ return '<div title="' + esc(r.n + ': ' + fmt(r.v) + ' ' + unit) + '"><div class="bl1"><span>' + esc(r.n) + '</span><span>' + fmt(r.v) + (r.x ? ' <em>· ' + esc(r.x) + '</em>' : '') + '</span></div><div class="tr"><i style="width:' + (r.v / max * 100).toFixed(1) + '%"></i></div></div>'; }).join('') + '</div>';
+}
+function panel(title, sub, body){ return '<div class="card panel"><h3>' + esc(title) + '</h3><p class="sub">' + esc(sub) + '</p>' + body + '</div>'; }
+// the many names one place can have in Analytics, under one name people know
+function sourceName(s, m){
+  s = String(s).toLowerCase(); m = String(m).toLowerCase();
+  if (s === '(direct)' || s === '(not set)' || s === '') return 'Direct (link typed, saved, or from an app or a CV)';
+  if (/linkedin|lnkd/.test(s)) return 'LinkedIn';
+  if (/facebook|^fb|\.fb\./.test(s)) return 'Facebook';
+  if (/whatsapp|wa\.me/.test(s)) return 'WhatsApp';
+  if (/instagram/.test(s)) return 'Instagram';
+  if (/^google$|google\./.test(s)) return /mail\./.test(s) ? 'Gmail' : 'Google search';
+  if (/bing|duckduckgo|yahoo|yandex/.test(s) && m === 'organic') return 'Other search engines';
+  if (/chatgpt|openai|perplexity|claude\.ai|gemini|copilot/.test(s)) return 'AI assistants';
+  return s.replace(/^www\./, '');
+}
+function group(rows, name, val){ var o = {}; rows.forEach(function(r){ var n = name(r); o[n] = (o[n] || 0) + val(r); }); return Object.keys(o).map(function(n){ return {n: n, v: o[n]}; }).sort(function(a, b){ return b.v - a.v; }); }
+function drawVisitors(){
+  var d = S.stats[S.range], h = '<div class="vhead"><h2>Visitors</h2>' + nowPill() + '<div class="seg" role="group" aria-label="Period">' + RANGE.map(function(r){ return '<button data-range="' + r[0] + '" aria-pressed="' + (r[0] === S.range) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
+  if (!d && !S.err){ $('app').innerHTML = h + '<p class="empty">Reading the figures…</p>'; loadStats(); loadLive(); return; }
+  if (S.err) h += '<div class="card"><b>The figures could not be read just now.</b><p class="sub" style="margin-bottom:12px">' + esc(S.err) + '</p><button class="btn" id="retry">Try again</button></div>';
+  if (d && !d.ready) h += '<div class="card"><b>Visits are not being counted yet.</b><p style="margin-bottom:0">Google Analytics is not connected to this panel.</p></div>';
+  if (d && d.ready){
+    var a = d.totals.now, b = d.totals.before, ev = {}; d.events.forEach(function(r){ ev[r.d[0]] = r.m; });
+    var pts = series(d), labels = {}; S.cms.pages.forEach(function(p, i){ labels[i ? '/' + p.id : '/'] = p.label; });
+    if (!a[2]) h += '<div class="card"><b>No visit in this period yet.</b><p style="margin-bottom:0">A visit shows in the live count within a minute. Google adds it to the figures below a few hours later, at most two days.</p></div>';
+    h += '<div class="tiles">' + tile('Visitors', fmt(a[0]), change(a[0], b[0])) + tile('Visits', fmt(a[2]), change(a[2], b[2])) + tile('Time per visit', dur(a[2] ? a[4] / a[2] : 0), 'with the site in front') + tile('Pages per visit', (a[2] ? a[3] / a[2] : 0).toFixed(1), fmt(a[3]) + ' page views') + tile('First-time visitors', fmt(a[1]), a[0] ? Math.round(Math.min(1, a[1] / a[0]) * 100) + '% of visitors' : '') +
+      tile('Opened the CV', fmt((ev.cv_open || [0, 0])[1]), 'visitors') + tile('Used a contact link', fmt((ev.contact_click || [0, 0])[1]), 'email, phone or LinkedIn') + '</div>';
+    h += '<div class="card panel"><h3>Visitors per ' + (d.days > 90 ? 'month' : 'day') + '</h3><p class="sub">' + esc(pts[0].f + ' to ' + pts[pts.length - 1].f) + '</p>' + chart(pts) +
+      '<details class="tb"><summary>Show as a table</summary><table class="vt"><tr><th>' + (d.days > 90 ? 'Month' : 'Day') + '</th><th>Visitors</th><th>Visits</th></tr>' + pts.slice().reverse().map(function(p){ return '<tr><td>' + p.f + '</td><td>' + fmt(p.v) + '</td><td>' + fmt(p.s) + '</td></tr>'; }).join('') + '</table></details></div>';
+    var dev = {desktop: 'Computer', mobile: 'Phone', tablet: 'Tablet', 'smart tv': 'TV'}, none = function(x){ return x === '(not set)' || !x ? 'Not known' : x; };
+    h += '<div class="panels">' +
+      panel('Pages', 'Views, and the time each visitor spent there', bars(d.pages.map(function(r){ return {n: labels[r.d[0]] || r.d[0], v: r.m[0], x: dur(r.m[1] ? r.m[2] / r.m[1] : 0)}; }), 'views')) +
+      panel('Where they came from', 'Visits', bars(group(d.sources, function(r){ return sourceName(r.d[0], r.d[1]); }, function(r){ return r.m[0]; }).slice(0, 10), 'visits')) +
+      panel('Countries', 'Visitors', bars(d.countries.slice(0, 10).map(function(r){ return {n: none(r.d[0]), v: r.m[0]}; }), 'visitors')) +
+      panel('Cities', 'Visitors. Worked out from the network, so it can be a nearby city', bars(d.cities.slice(0, 10).map(function(r){ return {n: r.d[0] === '(not set)' ? 'Not known, ' + none(r.d[1]) : r.d[0] + ', ' + r.d[1], v: r.m[0]}; }), 'visitors')) +
+      panel('Devices', 'Visitors', bars(d.devices.map(function(r){ return {n: dev[r.d[0]] || r.d[0], v: r.m[0]}; }), 'visitors')) +
+      panel('Your own visits', 'Open this once in each browser you use, so your own visits are left out', '<div class="row"><a class="btn" href="' + esc(S.meta.siteUrl) + '?count=off">Leave out this browser</a><a class="btn alt" href="' + esc(S.meta.siteUrl) + '?count=on">Count it again</a></div>') + '</div>' +
+      '<p class="hint" style="margin-top:14px">Read at ' + new Date(d.at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '. Updates by itself while this tab is open. Names are never shown, and people who block tracking are not counted.</p>';
+  }
+  $('app').innerHTML = h;
+}
+document.addEventListener('mousemove', function(e){
+  var tip = $('tip'); if (!tip) return;
+  var g = e.target.closest && e.target.closest('#chart g[data-i]');
+  if (!g){ tip.style.display = 'none'; return; }
+  var p = series(S.stats[S.range])[+g.dataset.i], c = $('chart').getBoundingClientRect(), r = g.getBoundingClientRect(), half = 70;
+  tip.innerHTML = '<b>' + fmt(p.v) + (p.v === 1 ? ' visitor' : ' visitors') + '</b>' + p.f + ' · ' + fmt(p.s) + (p.s === 1 ? ' visit' : ' visits');
+  tip.style.left = Math.max(half, Math.min(c.width - half, r.left + r.width / 2 - c.left)) + 'px'; tip.style.top = Math.max(46, e.clientY - c.top - 14) + 'px'; tip.style.display = 'block';
+});
+var rs; window.addEventListener('resize', function(){ clearTimeout(rs); rs = setTimeout(function(){ if (S.tab === 'visitors') draw(); }, 200); });
 
 // ------------------------------------------------ pages and sections
 function drawSections(){
@@ -143,10 +299,10 @@ function drawSections(){
   if (S.edit && S.edit.kind === 'section' && S.edit.isNew) h += sectionForm(S.edit.rec);
   if (!list.length) h += '<p class="empty">This page has no sections yet.</p>';
   list.forEach(function(s, i){
-    var t = TYPES[s.type] || {name: s.type};
-    h += '<div class="sec' + (s.show ? '' : ' off') + '"><div class="n">' + (i + 1) + '</div><div class="t"><b>' + esc(s.heading || t.name) + '</b>' +
+    var t = typeOf(s.type);
+    h += '<div class="sec' + (s.show ? '' : ' off') + '"><div class="n">' + (i + 1) + '</div><div class="t"><b>' + esc(String(s.heading || t.name).replace(/\*/g, '')) + '</b>' +
       '<span class="tag">' + esc(t.name) + '</span><span class="tag ' + (s.tone === 'dark' ? 'd' : s.tone === 'white' ? 'w' : '') + '">' + esc(s.tone) + '</span>' +
-      (s.column !== 'full' ? '<span class="tag">' + esc(s.column) + ' column</span>' : '') + (s.show ? '' : '<span class="tag">hidden</span>') + '</div>' +
+      (s.column !== 'full' ? '<span class="tag">' + esc(s.column) + ' column</span>' : '') + (s.show ? '' : '<span class="tag">hidden</span>') + '<span class="sid">' + esc(s.id) + '</span></div>' +
       '<div class="acts"><button class="btn alt sm" data-up="' + esc(s.id) + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">↑</button><button class="btn alt sm" data-down="' + esc(s.id) + '"' + (i < list.length - 1 ? '' : ' disabled') + ' aria-label="Move down">↓</button>' +
       '<button class="btn alt sm" data-edit="' + esc(s.id) + '">Edit</button><button class="btn danger sm" data-del="' + esc(s.id) + '">Delete</button></div></div>';
     if (S.edit && S.edit.kind === 'section' && S.edit.rec.ID === s.id) h += sectionForm(S.edit.rec);
@@ -154,24 +310,33 @@ function drawSections(){
   $('app').innerHTML = h;
   if (S.edit && S.edit.kind === 'section') typeHints();
 }
+function typeOf(k){ return TYPES[k] || {name: k + ' (not known to this panel)', heading: 'Heading', body: 'Body', items: 'Items', note: 'This panel has no description of this type. Its text is kept exactly as it is.'}; }
 function secRec(s){ return {ID: s.id, Page: s.page, Order: s.order, Type: s.type, Tone: s.tone, Column: s.column, Heading: s.heading, Body: s.body, Items: s.items, Show: s.show ? 'Yes' : 'No'}; }
 function sectionForm(r){
   var opt = function(vals, cur, labels){ return vals.map(function(v, i){ return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(labels ? labels[i] : v) + '</option>'; }).join(''); };
-  var keys = Object.keys(TYPES);
+  // the types in groups; a type this panel does not know stays in the list, so saving never turns it into another one
+  var keys = Object.keys(TYPES), groups = [];
+  keys.forEach(function(k){ if (groups.indexOf(TYPES[k].group) < 0) groups.push(TYPES[k].group); });
+  var typeOpts = (r.Type && !TYPES[r.Type] ? opt([r.Type], r.Type) : '') + groups.map(function(g){
+    var ks = keys.filter(function(k){ return TYPES[k].group === g; });
+    return '<optgroup label="' + esc(g) + '">' + opt(ks, r.Type, ks.map(function(k){ return TYPES[k].name; })) + '</optgroup>';
+  }).join('');
+  var pageIds = S.cms.pages.map(function(p){ return p.id; }), pageOpts = (pageIds.indexOf(r.Page) < 0 ? opt([r.Page], r.Page, ['Not on any page (' + r.Page + ')']) : '') + opt(pageIds, r.Page, S.cms.pages.map(function(p){ return p.label; }));
   return '<form class="form" id="sec-form"><h3>' + (S.edit.isNew ? 'New section' : 'Edit section') + '</h3>' +
-    '<div class="g4"><div><label>Page</label><select name="Page">' + opt(S.cms.pages.map(function(p){ return p.id; }), r.Page, S.cms.pages.map(function(p){ return p.label; })) + '</select></div>' +
-    '<div><label>Type</label><select name="Type" id="f-type">' + opt(keys, r.Type, keys.map(function(k){ return TYPES[k].name; })) + '</select></div>' +
-    '<div><label>Background</label><select name="Tone">' + opt(['dark', 'light', 'white'], r.Tone, ['Dark navy', 'Light grey', 'White']) + '</select></div>' +
+    '<div class="g4"><div><label>Page</label><select name="Page">' + pageOpts + '</select></div>' +
+    '<div><label>Type</label><select name="Type" id="f-type">' + typeOpts + '</select></div>' +
+    '<div><label>Background</label><select name="Tone">' + opt(['dark', 'light', 'white'], r.Tone, ['Dark', 'Light', 'White']) + '</select></div>' +
     '<div><label>Width <small>left and right sit side by side</small></label><select name="Column">' + opt(['full', 'left', 'right'], r.Column, ['Full width', 'Left column', 'Right column']) + '</select></div></div>' +
-    '<label id="l-heading">Heading</label><input type="text" name="Heading" value="' + esc(r.Heading) + '">' +
+    '<p class="note" id="f-note"></p><label id="l-heading">Heading</label><input type="text" name="Heading" value="' + esc(r.Heading) + '">' +
     '<label id="l-body">Body</label><textarea name="Body">' + esc(r.Body) + '</textarea>' +
-    '<label id="l-items">Items</label><textarea class="big" name="Items">' + esc(r.Items) + '</textarea>' +
+    '<label id="l-items">Items</label><textarea class="big' + (String(r.Items || '').length > 1500 ? ' huge' : '') + '" name="Items">' + esc(r.Items) + '</textarea>' +
     '<label><input type="checkbox" name="Show"' + (r.Show !== 'No' ? ' checked' : '') + '> Show this section on the site</label>' +
     '<div class="row" style="margin-top:14px"><button class="btn" type="submit">Save section</button><button class="btn alt" type="button" id="cancel">Cancel</button></div></form>';
 }
 function typeHints(){
   var f = $('sec-form'); if (!f) return;
-  var t = TYPES[f.Type.value] || {};
+  var t = typeOf(f.Type.value);
+  $('f-note').textContent = t.note || ''; $('f-note').hidden = !t.note;
   [['heading', 'Heading'], ['body', 'Body'], ['items', 'Items']].forEach(function(x){
     var on = !!t[x[0]], lab = $('l-' + x[0]), el = f[x[1]];
     lab.textContent = on ? t[x[0]] : x[1] + ' (not used by this type)';
@@ -181,7 +346,7 @@ function typeHints(){
 
 // ------------------------------------------------ photos
 function drawPhotos(){
-  var h = '<h2>Photo library</h2><p class="hint">Upload photos, then tag them to decide where they appear. ' + esc(TAGS) + ' Photos with the same tag rotate one after another.</p>';
+  var h = '<h2>Photo library</h2><p class="hint">Upload photos, then tag them to decide where they appear. Photos that share a tag take turns.</p><details class="card tagsbox"><summary>Which tag shows a photo where</summary><dl>' + TAGS.map(function(t){ return '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>'; }).join('') + '</dl></details>';
   h += '<div class="drop"><div class="g2"><div><label>Choose photos <small>JPG or PNG, several at once is fine</small></label><input type="file" id="files" accept="image/*" multiple></div>' +
        '<div><label>Tags for these photos</label><input type="text" id="up-tags" value="gallery"></div></div>' +
        '<label>Caption <small>optional, used for all chosen photos</small></label><input type="text" id="up-cap">' +
@@ -238,11 +403,23 @@ function photoRec(id){
 }
 
 // ------------------------------------------------ site details
-var FIELDS = [['name', 'Your name (with title, e.g. Engr.)'], ['degrees', 'Degrees line'], ['role', 'Role line'], ['location', 'Location'], ['email', 'Personal email', 'email'], ['phone', 'Personal phone', 'tel'], ['work_email', 'Work email', 'email'], ['work_phone', 'Work phones (separate with commas)'], ['office_address', 'Office address'], ['office_website', 'Organisation website', 'url'], ['linkedin', 'LinkedIn link', 'url'], ['rotate_seconds', 'Seconds each portrait stays', 'number']];
+// key, label, kind (text by default; area = several lines), small help text
+var FIELDS = [
+  ['name', 'Your name (with title, e.g. Engr.)'], ['positioning', 'Title line under the home headline', 'text', 'also in the browser tab'], ['role', 'Job title', 'text', 'on the visiting card'], ['current', 'Current post, in one line', 'text', 'home page and signature'],
+  ['degrees', 'Degrees line'], ['location', 'Location'], ['email', 'Personal email', 'email'], ['phone', 'Personal phone', 'tel'], ['linkedin', 'LinkedIn link', 'url'], ['cv_url', 'CV link (PDF)', 'url', 'fills every Download CV button'],
+  ['work_email', 'Work email', 'email'], ['work_phone', 'Work phones', 'text', 'separate with commas'], ['office_address', 'Office address'], ['office_website', 'Organisation website', 'url'], ['rotate_seconds', 'Seconds each photo stays', 'number'],
+  ['highlights', 'Major achievements', 'area', 'one per line: the first words of the journal entry, exactly as written there. They open the Impact and Journal page.'],
+  ['org_links', 'Links on organisation names', 'area', 'one per line: Name exactly as on the site | https://link'],
+  ['hide_tags', 'Skills and tools to leave out of the lists', 'area', 'separate with commas']
+];
 function drawSite(){
   var s = S.cms.site;
-  var h = '<h2>Site details</h2><p class="hint">Used across the site: the header, footer, contact block and page titles. Leave any contact field empty to hide it. Personal email and phone also appear in the footer.</p><form class="card" id="site-form"><div class="g2">' +
-    FIELDS.map(function(f){ return '<div><label>' + esc(f[1]) + '</label><input type="' + (f[2] || 'text') + '" name="' + f[0] + '" value="' + esc(s[f[0]]) + '"></div>'; }).join('') +
+  var h = '<h2>Site details</h2><p class="hint">Used across the site: the header, footer, contact block and page titles. Leave a contact field empty to hide it. Personal email and phone also appear in the footer.</p><form class="card" id="site-form"><div class="g2">' +
+    FIELDS.map(function(f){
+      var lab = '<label>' + esc(f[1]) + (f[3] ? ' <small>' + esc(f[3]) + '</small>' : '') + '</label>';
+      if (f[2] === 'area') return '<div class="wide">' + lab + '<textarea class="big" name="' + f[0] + '">' + esc(s[f[0]]) + '</textarea></div>';
+      return '<div>' + lab + '<input type="' + (f[2] || 'text') + '" name="' + f[0] + '" value="' + esc(s[f[0]]) + '"></div>';
+    }).join('') +
     '</div><div class="row" style="margin-top:14px"><button class="btn" type="submit">Save details</button></div></form>';
   h += '<h2 style="margin-top:28px">Pages in the menu</h2><p class="hint">The first page is the home page. The page id appears in links, for example /#contact. Use lower-case letters, numbers and hyphens.</p><div class="card plist" id="plist">' +
     S.cms.pages.map(function(p, i){ return pageRow(p, i); }).join('') +
@@ -256,7 +433,7 @@ function pageRow(p, i){
 
 // ------------------------------------------------ journal
 function drawJournal(){
-  $('app').innerHTML = '<h2>Achievement journal</h2><p class="hint">The Journal sections (year chart, latest entries, full record, work areas) read your Achievement Journal sheet live. Add a row there and it appears on the site the next time someone opens it.</p>' +
+  $('app').innerHTML = '<h2>Achievement journal</h2><p class="hint">The journal sections read your Achievement Journal sheet live. Add a row there, set Show on Portfolio to Yes, and it appears the next time someone opens the site. The major achievements are chosen in Site details.</p>' +
     '<div class="card"><p style="margin-top:0"><b>' + S.meta.journalCount + '</b> entries are public right now.</p>' +
     '<p>An entry appears on the site only when its <b>Show on Portfolio</b> column says <b>Yes</b>. Blank or anything else stays private. Only these columns are published: year, date, category, achievement, how it was done, skills, tools and organisation.</p>' +
     '<a class="btn" href="' + esc(S.meta.sheetUrl) + '">Open the journal sheet</a></div>';
@@ -266,6 +443,8 @@ function drawJournal(){
 document.addEventListener('click', function(e){
   var t = e.target, d = t.dataset || {};
   if (t.closest && t.closest('[data-page]') && S.tab === 'sections'){ S.page = t.closest('[data-page]').dataset.page; S.edit = null; draw(); return; }
+  if (d.range){ S.range = d.range; S.err = ''; draw(); return; }
+  if (t.id === 'retry'){ S.err = ''; delete S.stats[S.range]; draw(); return; }
   if (t.id === 'add-sec'){ S.edit = {kind: 'section', isNew: true, rec: {ID: '', Page: S.page === '__none' ? (S.cms.pages[0] || {}).id : S.page, Order: 999, Type: 'text', Tone: 'light', Column: 'full', Heading: '', Body: '', Items: '', Show: 'Yes'}}; draw(); return; }
   if (t.id === 'cancel'){ S.edit = null; draw(); return; }
   if (d.edit){ var s = S.cms.sections.filter(function(x){ return x.id === d.edit; })[0]; S.edit = {kind: 'section', isNew: false, rec: secRec(s)}; draw(); return; }
@@ -301,9 +480,9 @@ document.addEventListener('submit', function(e){
     var r = S.edit.rec;
     ['Page', 'Type', 'Tone', 'Column', 'Heading', 'Body', 'Items'].forEach(function(k){ r[k] = f[k].value; });
     r.Show = f.Show.checked ? 'Yes' : 'No';
-    if (S.edit.isNew){ r.Order = 10 * (S.cms.sections.filter(function(s){ return s.page === r.Page; }).length + 1); S.page = r.Page; }
-    S.edit = null;
-    call('adminSaveSection', [r], 'Section saved. It is live on the site now.');
+    if (S.edit.isNew){ r.Order = 10 + S.cms.sections.filter(function(s){ return s.page === r.Page; }).reduce(function(m, s){ return Math.max(m, s.order); }, 0); S.page = r.Page; }
+    var btn = f.querySelector('[type=submit]'); btn.disabled = true; S.saving = true;
+    call('adminSaveSection', [r], 'Section saved. It is live on the site now.').catch(function(){ S.saving = false; btn.disabled = false; });
   }
   if (f.id === 'site-form'){
     var o = {}; FIELDS.forEach(function(x){ o[x[0]] = f[x[0]].value.trim(); });

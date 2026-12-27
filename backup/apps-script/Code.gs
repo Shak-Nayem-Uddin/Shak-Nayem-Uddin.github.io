@@ -4,6 +4,9 @@
  * Public site:  https://shak-nayem-uddin.github.io  (GitHub Pages) reads  ?format=json
  * Admin panel:  this web app's URL with  ?admin=1  (owner only)
  *
+ * The panel's Visitors tab reads Google Analytics (see "visitor figures" at the end of this file).
+ * Those figures are for the owner only and never become part of the public feed.
+ *
  * Content lives in three tabs of this spreadsheet:
  *   Web Settings  name, contact details, menu pages
  *   Web Sections  every block on every page, in order
@@ -18,6 +21,13 @@ const SECTIONS_SHEET = 'Web Sections';
 const PHOTOS_SHEET = 'Web Photos';
 const PHOTO_FOLDER_ID = 'PASTE_PHOTO_FOLDER_ID'; // ID of the Drive folder that holds the site photos (full value in the private Drive backup)
 const SHOW_METRICS = false; // true = also publish the "Metric / Result" column
+
+const GA_PROPERTY = ''; // number of the Google Analytics property that counts the site's visits
+
+// Every section type index.html can draw. The Admin.html TYPES list describes each one.
+const SECTION_TYPES = ['hero', 'system', 'meet', 'intro', 'preview', 'title', 'text', 'work', 'groups', 'entries', 'rows', 'numbers', 'career',
+  'roles', 'featured', 'projects', 'badges', 'columns', 'expertise', 'list', 'ticker', 'gallery', 'photo', 'years', 'latest', 'record', 'stats',
+  'contact', 'message', 'card', 'cta'];
 
 const SETTINGS_COLS = ['Key', 'Value', 'Note'];
 const SECTION_COLS = ['ID', 'Page', 'Order', 'Type', 'Tone', 'Column', 'Heading', 'Body', 'Items', 'Show'];
@@ -534,7 +544,12 @@ function move_(name, cols, list, id, dir) {
   });
 }
 
-function adminSaveSection(rec) { guard_(); upsert_(SECTIONS_SHEET, SECTION_COLS, rec); return adminLoad(); }
+function adminSaveSection(rec) {
+  guard_();
+  if (SECTION_TYPES.indexOf(rec.Type) < 0) throw new Error('The site has no section type called "' + rec.Type + '". Nothing was changed.');
+  upsert_(SECTIONS_SHEET, SECTION_COLS, rec);
+  return adminLoad();
+}
 function adminDeleteSection(id) { guard_(); remove_(SECTIONS_SHEET, id); return adminLoad(); }
 function adminMoveSection(id, dir) {
   guard_();
@@ -581,7 +596,7 @@ function setupCms() {
   });
   const sec = ss.getSheetByName(SECTIONS_SHEET), ph = ss.getSheetByName(PHOTOS_SHEET), st = ss.getSheetByName(SETTINGS_SHEET);
   const list = function (vals) { return SpreadsheetApp.newDataValidation().requireValueInList(vals, true).setAllowInvalid(false).build(); };
-  sec.getRange('D2:D500').setDataValidation(list(['hero', 'years', 'latest', 'record', 'stats', 'title', 'text', 'columns', 'list', 'roles', 'gallery', 'photo', 'contact']));
+  sec.getRange('D2:D').setDataValidation(list(SECTION_TYPES));
   sec.getRange('E2:E500').setDataValidation(list(['dark', 'light', 'white']));
   sec.getRange('F2:F500').setDataValidation(list(['full', 'left', 'right']));
   sec.getRange('J2:J500').setDataValidation(list(['Yes', 'No']));
@@ -641,4 +656,77 @@ function programTotals_() {
 function testProgramTotals() {
   CacheService.getScriptCache().remove('programTotals');
   Logger.log(JSON.stringify(programTotals_()));
+}
+
+// ---------------------------------------------------------------- visitor figures (owner only)
+// Read from Google Analytics through the "AnalyticsData" advanced service, with read-only access.
+// The site sends its visits from index.html ("visits" block). Nothing here is part of buildFeed_().
+const RANGES = { '7': 7, '28': 28, '90': 90, '365': 365 };
+
+function gaRows_(rep) {
+  return ((rep && rep.rows) || []).map(function (r) {
+    return { d: (r.dimensionValues || []).map(function (x) { return x.value; }), m: (r.metricValues || []).map(function (x) { return Number(x.value) || 0; }) };
+  });
+}
+function gaReq_(days, dims, mets, extra) {
+  const o = {
+    dateRanges: [{ startDate: (days - 1) + 'daysAgo', endDate: 'today' }],
+    dimensions: dims.map(function (n) { return { name: n }; }),
+    metrics: mets.map(function (n) { return { name: n }; })
+  };
+  Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+  return o;
+}
+function gaTop_(metric, n) { return { orderBys: [{ metric: { metricName: metric }, desc: true }], limit: n }; }
+
+/** Everything the Visitors tab shows for a period of 7, 28, 90 or 365 days. Kept for five minutes. */
+function adminStats(range) {
+  guard_();
+  const days = RANGES[String(range)] || 28;
+  if (!GA_PROPERTY) return { ready: false };
+  const cache = CacheService.getScriptCache(), key = 'ga' + days, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  const prop = 'properties/' + GA_PROPERTY;
+  const tot = ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'userEngagementDuration'];
+  const totals = gaReq_(days, [], tot);
+  totals.dateRanges = [
+    { startDate: (days - 1) + 'daysAgo', endDate: 'today', name: 'now' },
+    { startDate: (2 * days - 1) + 'daysAgo', endDate: days + 'daysAgo', name: 'before' }
+  ];
+  const a = AnalyticsData.Properties.batchRunReports({ requests: [
+    totals,
+    gaReq_(days, [days > 90 ? 'yearMonth' : 'date'], ['activeUsers', 'sessions'], { limit: 400 }),
+    gaReq_(days, ['pagePath'], ['screenPageViews', 'activeUsers', 'userEngagementDuration'], gaTop_('screenPageViews', 25)),
+    gaReq_(days, ['sessionSource', 'sessionMedium'], ['sessions'], gaTop_('sessions', 50)),
+    gaReq_(days, ['country'], ['activeUsers'], gaTop_('activeUsers', 25))
+  ] }, prop).reports;
+  const b = AnalyticsData.Properties.batchRunReports({ requests: [
+    gaReq_(days, ['city', 'country'], ['activeUsers'], gaTop_('activeUsers', 25)),
+    gaReq_(days, ['deviceCategory'], ['activeUsers'], gaTop_('activeUsers', 5)),
+    gaReq_(days, ['eventName'], ['eventCount', 'totalUsers'], {
+      dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: ['cv_open', 'contact_click'] } } } })
+  ] }, prop).reports;
+  const sum = { now: [0, 0, 0, 0, 0], before: [0, 0, 0, 0, 0] };
+  gaRows_(a[0]).forEach(function (r) { const w = r.d[r.d.length - 1]; if (sum[w]) sum[w] = r.m; });
+  const out = {
+    ready: true, days: days, at: new Date().toISOString(),
+    today: Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyyMMdd'),
+    totals: sum, series: gaRows_(a[1]), pages: gaRows_(a[2]), sources: gaRows_(a[3]), countries: gaRows_(a[4]),
+    cities: gaRows_(b[0]), devices: gaRows_(b[1]), events: gaRows_(b[2])
+  };
+  cache.put(key, JSON.stringify(out), 300);
+  return out;
+}
+
+/** People on the site in the last 30 minutes. */
+function adminLive() {
+  guard_();
+  if (!GA_PROPERTY) return { ready: false };
+  const r = gaRows_(AnalyticsData.Properties.runRealtimeReport({ metrics: [{ name: 'activeUsers' }] }, 'properties/' + GA_PROPERTY));
+  return { ready: true, now: r.length ? r[0].m[0] : 0 };
+}
+
+// Run once from the editor so Google asks for read access to Analytics. It changes nothing.
+function connectAnalytics() {
+  Logger.log(GA_PROPERTY ? JSON.stringify(adminLive()) : 'Access is in place. The property number is still to be filled in.');
 }
