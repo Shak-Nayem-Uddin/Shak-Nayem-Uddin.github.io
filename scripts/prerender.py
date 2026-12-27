@@ -187,7 +187,11 @@ for sid, title in (("exp-career", "Career"), ("pro-edu", "Education"), ("pro-cer
     s = next((x for x in secs if x["id"] == sid), None)
     if s:
         L.append(f"## {title}")
-        L += ["- " + " — ".join(clean(c) for c in cells(l) if c and not re.fullmatch(r"\d+|\{since:[^}]*\}", c)) for l in lines(s.get("items")) if not l.startswith("---")]
+        for l in lines(s.get("items")):
+            if l.startswith("---"):  # a part's title, so that courses in progress are not read as completed
+                L.append(" — ".join(clean(c) for c in cells(l)[1:] if c) + ":")
+                continue
+            L.append("- " + " — ".join(clean(c) for c in cells(l) if c and not re.fullmatch(r"\d+|\{since:[^}]*\}", c)))
         L.append("")
 L += ["## Links", f"- Website: {SITE}", f"- LinkedIn: {S.get('linkedin', '')}", f"- CV: {S.get('cv_url', '')}", f"- Email: {S.get('email', '')}", ""]
 txt = "\n".join(L)
