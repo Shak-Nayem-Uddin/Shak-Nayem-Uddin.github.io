@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T01:31:21.579Z",
+ "updated": "2026-12-27T01:35:46.053Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -153,7 +153,7 @@
    "tone": "dark",
    "column": "full",
    "heading": "On the *ground*",
-   "body": "Most of this work happens in rooms and on sites, not on a screen.",
+   "body": "Beyond dashboards and systems, meaningful operations happen through people, conversations and work on the ground.",
    "items": "",
    "show": true
   },
@@ -164,9 +164,9 @@
    "type": "cta",
    "tone": "dark",
    "column": "full",
-   "heading": "Have something that needs to run well?",
-   "body": "I am open to conversations about operations and supply chain leadership, and to working with trusts, NGOs, education institutions and growing companies whose operations need structure.",
-   "items": "Get in touch | #contact\nDownload CV | https://shak-nayem-uddin.github.io/cv/Sk-Nayem-Uddin-CV.pdf\nLinkedIn profile | https://www.linkedin.com/in/sk-nayem",
+   "heading": "Let's build something that works better.",
+   "body": "I welcome conversations about operations and supply chain leadership, institutional development and strategic management. I am particularly interested in working with organisations that value structured systems, capable teams and purposeful execution.",
+   "items": "Get in touch | #contact\nDownload CV | https://shak-nayem-uddin.github.io/cv/Sk-Nayem-Uddin-CV.pdf\nLinkedIn | https://www.linkedin.com/in/sk-nayem",
    "show": true
   },
   {
@@ -262,7 +262,7 @@
    "column": "full",
    "heading": "",
    "body": "",
-   "items": "Procurement | Procurement and supply chain system | Purchases and service contracts needed a written, repeatable procedure that the Management Committee could review and trust. | I wrote the procurement SOP and coordinate the purchasing cycle up to the committee's decision. | Set out the steps for RFQs, vendor evaluation, comparative statements, purchase orders, approvals and delivery follow-up, and introduced total-cost-of-ownership analysis for high-value purchases, including a three-firm comparison to select the external auditor. | Replaced ad-hoc purchasing practices with a documented procurement procedure. In 2026, the framework was applied to the selection of the Trust's external auditor through a comparative evaluation of three firms. | Procurement management, Vendor evaluation, Total cost of ownership, Policy development, Financial compliance |  | Developed a structured procurement system at Imam Bukhari Trust, introducing documented procedures for vendor evaluation, comparative statements and informed purchasing decisions. | The image is an illustration of the comparative statement format. The SOP and real statements stay internal. | Establishing a structured procurement process that supports transparent evaluation and informed purchasing decisions.\nInfrastructure | Imam Bukhari Jame Masjid Complex and academic building | Two large buildings are going up at the same time, with several contractors, engineers and suppliers involved, and the Management Committee needs one reliable picture of progress and spending. | I coordinate the project on the operations side and report to the Management Committee. The engineers and contractors run the construction itself, and the budget is approved by the committee. | Coordinate contractors, engineers and suppliers, follow up site work and material supply, track the timeline and costs, prepare progress updates for management, and arrange site services such as separate three-phase power connections for each building. | As of November 2026, the mosque's second floor is complete and work on the academic building's first floor is under way. Since piling began in 2024, management has had one consistent view of progress and spending. | Project coordination, Contractor management, Cost tracking, Stakeholder management, Risk management |  | The Trust is building the Imam Bukhari Jame Masjid Complex, a six-storey mosque, alongside a ten-storey academic building. | Site photos on this page. Progress reports and cost records are internal to the Trust. | Coordinating the operational requirements of two major institutional developments. | I coordinate the operational side of the Trust's six-storey mosque and ten-storey academic building, supporting management visibility across project progress, coordination and expenditure.\nDigital systems | Digital operations and management systems | Income, expenses, KPIs, stock, attendance and staff tasks sat in separate files and paper registers, and monthly reports were put together by hand. | I designed and built the systems, wrote the user guides, and lead the planning for an ERP. | Built the Trust's first digital income, expense, KPI and inventory systems; merged income and expense into one entry sheet with automatic monthly Receipts and Payments reports; added an attendance and leave system that follows the HR policy, a live task dashboard, a participant directory and a login-based data app for the programme team; and began planning an ERP covering finance, HR, procurement, inventory and donors. | Monthly Receipts and Payments reports are now produced automatically, each area is tracked in one place, and less data has to be entered twice. | Process design, Google Sheets and Apps Script, Dashboards, ERP planning, Change management |  | A set of Google Sheets and Apps Script systems that replaced separate files and paper registers. | The image is an illustration of the dashboard style. The live systems hold donor and staff data, so they are not shown. | Transforming fragmented operational records into six connected digital management systems. | Built using Google Sheets and Apps Script, these systems support financial reporting, KPI tracking, inventory, attendance and task management, reducing repetitive data entry and improving reporting workflows.\nProgrammes | Programmes, training and events | Courses, workshops, special programmes and a weekly halaqa bring thousands of people together each year, in person and online, and every one needs a plan that staff and volunteers can follow. | I coordinate the operations behind them with programme managers, scholars, staff and volunteers, and design and deliver staff training. | Built plans and volunteer maps, assigned roles across the Trust's staff, partner institutions and volunteers, managed logistics on the day, and designed and delivered staff training on professional ethics, team building, and task, time and SMART planning. | These are the Trust's own figures, from November 2023 to {prog:through|December 2026}. My part is the planning, coordination and logistics behind them, including family get-togethers of 432 (2025) and 605 (2026), a day-long dawah skills training, and an online training for female da'is joined by about 1,300 women in December 2026. | Programme management, Event operations, Volunteer management, Training design and delivery |  | The Trust's courses, workshops, special programmes and weekly halaqa, run with staff, scholars, partner institutions and volunteers. | Programme photos on this page. Attendance figures come from the Trust's programme records. | {prog:count|151} programmes and sessions, {prog:attendance|15,259} recorded attendances.\nInstitutional development | Fundraising and institutional development | The Trust needed steady donor income, clear governance and strong links with partner institutions. | I supervise fundraising and support the Management Committee on governance and planning. | Supervised fundraising campaigns and donor follow-up, recorded and acknowledged donations across mobile and bank channels, prepared committee reports, and supported policy reform and governance documents. | Fundraising now follows structured plans with regular donor follow-up, and committee decisions are backed by regular reports. | Fundraising, Donor relations, Governance and reporting, Policy development, Stakeholder engagement |  | Coordinated fundraising initiatives at Imam Bukhari Trust, supporting campaign planning, donor engagement and follow-up to advance the institution's development priorities. | Photos of partner visits and an MoU signing on this page. | 32 fundraising campaigns, and 70+ of 90 residential units sold.",
+   "items": "Procurement | Procurement and supply chain system | Purchases and service contracts needed a written, repeatable procedure that the Management Committee could review and trust. | I wrote the procurement SOP and coordinate the purchasing cycle up to the committee's decision. | Set out the steps for RFQs, vendor evaluation, comparative statements, purchase orders, approvals and delivery follow-up, and introduced total-cost-of-ownership analysis for high-value purchases, including a three-firm comparison to select the external auditor. | Replaced ad-hoc purchasing practices with a documented procurement procedure. In 2026, the framework was applied to the selection of the Trust's external auditor through a comparative evaluation of three firms. | Procurement management, Vendor evaluation, Total cost of ownership, Policy development, Financial compliance |  | Developed a structured procurement system at Imam Bukhari Trust, introducing documented procedures for vendor evaluation, comparative statements and informed purchasing decisions. | The image is an illustration of the comparative statement format. The SOP and real statements stay internal. | Establishing a structured procurement process that supports transparent evaluation and informed purchasing decisions.\nInfrastructure | Imam Bukhari Jame Masjid Complex and academic building | Two large buildings are going up at the same time, with several contractors, engineers and suppliers involved, and the Management Committee needs one reliable picture of progress and spending. | I coordinate the project on the operations side and report to the Management Committee. The engineers and contractors run the construction itself, and the budget is approved by the committee. | Coordinate contractors, engineers and suppliers, follow up site work and material supply, track the timeline and costs, prepare progress updates for management, and arrange site services such as separate three-phase power connections for each building. | As of November 2026, the mosque's second floor is complete and work on the academic building's first floor is under way. Since piling began in 2024, management has had one consistent view of progress and spending. | Project coordination, Contractor management, Cost tracking, Stakeholder management, Risk management |  | The Trust is building the Imam Bukhari Jame Masjid Complex, a six-storey mosque, alongside a ten-storey academic building. | Site photos on this page. Progress reports and cost records are internal to the Trust. | Coordinating the operational requirements of two major institutional developments. | I coordinate the operational side of the Trust's six-storey mosque and ten-storey academic building, supporting management visibility across project progress, coordination and expenditure.\nDigital systems | Digital operations and management systems | Income, expenses, KPIs, stock, attendance and staff tasks sat in separate files and paper registers, and monthly reports were put together by hand. | I designed and built the systems, wrote the user guides, and lead the planning for an ERP. | Built the Trust's first digital income, expense, KPI and inventory systems; merged income and expense into one entry sheet with automatic monthly Receipts and Payments reports; added an attendance and leave system that follows the HR policy, a live task dashboard, a participant directory and a login-based data app for the programme team; and began planning an ERP covering finance, HR, procurement, inventory and donors. | Monthly Receipts and Payments reports are now produced automatically, each area is tracked in one place, and less data has to be entered twice. | Process design, Google Sheets and Apps Script, Dashboards, ERP planning, Change management |  | A set of Google Sheets and Apps Script systems that replaced separate files and paper registers. | The image is an illustration of the dashboard style. The live systems hold donor and staff data, so they are not shown. | Transforming fragmented operational records into six connected digital management systems. | Built using Google Sheets and Apps Script, these systems support financial reporting, KPI tracking, inventory, attendance and task management, reducing repetitive data entry and improving reporting workflows.\nProgrammes | Programmes, training and events | Courses, workshops, special programmes and a weekly halaqa bring thousands of people together each year, in person and online, and every one needs a plan that staff and volunteers can follow. | I coordinate the operations behind them with programme managers, scholars, staff and volunteers, and design and deliver staff training. | Built plans and volunteer maps, assigned roles across the Trust's staff, partner institutions and volunteers, managed logistics on the day, and designed and delivered staff training on professional ethics, team building, and task, time and SMART planning. | These are the Trust's own figures, from January 2024 to {prog:through|December 2026}. My part is the planning, coordination and logistics behind them, including family get-togethers of 432 (2025) and 605 (2026), a day-long dawah skills training, and an online training for female da'is joined by about 1,300 women in December 2026. | Programme management, Event operations, Volunteer management, Training design and delivery |  | The Trust's courses, workshops, special programmes and weekly halaqa, run with staff, scholars, partner institutions and volunteers. | Programme photos on this page. Attendance figures come from the Trust's programme records. | {prog:count|151} programmes and sessions, {prog:attendance|15,259} recorded attendances.\nInstitutional development | Fundraising and institutional development | The Trust needed steady donor income, clear governance and strong links with partner institutions. | I supervise fundraising and support the Management Committee on governance and planning. | Supervised fundraising campaigns and donor follow-up, recorded and acknowledged donations across mobile and bank channels, prepared committee reports, and supported policy reform and governance documents. | Fundraising now follows structured plans with regular donor follow-up, and committee decisions are backed by regular reports. | Fundraising, Donor relations, Governance and reporting, Policy development, Stakeholder engagement |  | Coordinated fundraising initiatives at Imam Bukhari Trust, supporting campaign planning, donor engagement and follow-up to advance the institution's development priorities. | Photos of partner visits and an MoU signing on this page. | 32 fundraising campaigns, and 70+ of 90 residential units sold.",
    "show": true
   },
   {
@@ -273,8 +273,8 @@
    "tone": "dark",
    "column": "full",
    "heading": "Programmes in numbers",
-   "body": "From the Trust's programme records, November 2023 to {prog:through|December 2026}.",
-   "items": "{prog:count|151} | Programmes and Sessions | held by Imam Bukhari Trust since Nov 2023\n{prog:attendance|15,259} | Recorded Attendances | across courses, workshops, special programmes and the weekly halaqa\n{prog:inperson|5,600+} | In Person | attendances at the Trust and partner venues\n{prog:online|9,500+} | Online | attendances through live streams and online sessions",
+   "body": "From the Trust's programme records, January 2024 to {prog:through|December 2026}. Attendance was not recorded at about 30 of the programmes, most of them in 2024, so the total is a minimum. One workshop of 55 people has no split between in person and online.",
+   "items": "{prog:count|151} | Programmes and Sessions | held by Imam Bukhari Trust since January 2024\n{prog:attendance|15,259} | Recorded Attendances | across courses, workshops, special programmes and the weekly halaqa\n{prog:inperson|5,600+} | In Person | attendances at the Trust and partner venues\n{prog:online|9,500+} | Online | attendances through live streams and online sessions",
    "show": true
   },
   {
@@ -512,7 +512,7 @@
   {
    "id": "ph-dawah-poll",
    "url": "img/dawah-training-poll.jpg",
-   "caption": "Running a live poll on the challenges of dawah work during a training session at Imam Bukhari Trust, December 2026",
+   "caption": "Running a live poll at a dawah training session, December 2026",
    "tags": [
     "gallery",
     "big",
@@ -524,7 +524,7 @@
   {
    "id": "ph-dawah-speaking",
    "url": "img/dawah-training-speaking.jpg",
-   "caption": "Speaking at a dawah training session in the IBT board room, December 2026",
+   "caption": "Speaking at a dawah training session, December 2026",
    "tags": [
     "gallery",
     "training",
@@ -535,7 +535,7 @@
   {
    "id": "ph-cert",
    "url": "img/certificate.jpg",
-   "caption": "Receiving the Certificate of Paper Presentation from Prof. Madya Dr. Mohd Rushdan Mohd Jailani, Dean, Faculty of Leadership and Management, Universiti Sains Islam Malaysia (USIM), at an International Academic Conference, October 2026.",
+   "caption": "Receiving the Certificate of Paper Presentation from Prof. Madya Dr. Mohd Rushdan Mohd Jailani, USIM, October 2026",
    "tags": [
     "gallery",
     "big",
@@ -546,7 +546,7 @@
   {
    "id": "ph-tb-present",
    "url": "img/teambuilding-present.jpg",
-   "caption": "Presenting our group's work on team building in the light of Islam, at IBT's staff training",
+   "caption": "Presenting our group's work at Imam Bukhari Trust's team-building training",
    "tags": [
     "gallery",
     "training",
@@ -557,7 +557,7 @@
   {
    "id": "ph-tb-room",
    "url": "img/teambuilding-room.jpg",
-   "caption": "Our group's session at IBT's training on communication, coordination and team building",
+   "caption": "Staff training on communication, coordination and team building",
    "tags": [
     "gallery",
     "training",
@@ -568,7 +568,7 @@
   {
    "id": "ph-podcast",
    "url": "img/podcast-education.jpg",
-   "caption": "On a podcast about the education system and parenting, with the principal of Kulliyatul Quran Model Madrasha",
+   "caption": "Podcast on education and parenting, with the principal of Kulliyatul Quran Model Madrasha",
    "tags": [
     "gallery",
     "stakeholders"
@@ -590,7 +590,7 @@
   {
    "id": "ph-site-chairman",
    "url": "img/site-visit-chairman.jpg",
-   "caption": "At IBT's construction site with the Chairman, talking through progress with the site engineer",
+   "caption": "Reviewing construction progress with the Chairman and the site engineer",
    "tags": [
     "gallery",
     "projects",
@@ -623,7 +623,7 @@
   {
    "id": "ph-mou",
    "url": "img/mou.jpg",
-   "caption": "At an MoU signing between partner institutions",
+   "caption": "MoU signing between partner institutions",
    "tags": [
     "gallery",
     "stakeholders",
@@ -634,7 +634,7 @@
   {
    "id": "ph-expo-2024",
    "url": "img/muslim-expo-2024.jpg",
-   "caption": "With Dr. Abdul Bashir Madani at the joint stall of IBT, Taibah Academy and Kulliyatul Quran, Muslim Expo 2024",
+   "caption": "With Dr. Abdul Bashir Madani at our joint stall, Muslim Expo 2024",
    "tags": [
     "gallery",
     "stakeholders",
@@ -645,7 +645,7 @@
   {
    "id": "ph-football",
    "url": "img/football-match.jpg",
-   "caption": "After a friendly football match with friends and colleagues, where I played in defence",
+   "caption": "After a friendly football match with friends and colleagues",
    "tags": [
     "gallery",
     "team"
@@ -655,7 +655,7 @@
   {
    "id": "ph-walton",
    "url": "img/walton.jpg",
-   "caption": "With my supervisor and the Walton team during an invited tour of their factory and offices",
+   "caption": "Touring Walton's factory and offices with my supervisor and the Walton team",
    "tags": [
     "gallery",
     "stakeholders",
@@ -684,7 +684,7 @@
   {
    "id": "c4fc1c7d",
    "url": "https://lh3.googleusercontent.com/d/1bCsTiZuOTiFGnql6B2_t35umvCiwQHL2=w1400",
-   "caption": "Running a live poll in my participatory session for 37 teachers, Teacher Training Workshop, 14 November 2026",
+   "caption": "Running a live poll with 37 teachers, Teacher Training Workshop, November 2026",
    "tags": [
     "gallery",
     "training",
@@ -695,7 +695,7 @@
   {
    "id": "e7a4d3d9",
    "url": "https://lh3.googleusercontent.com/d/1niRiwORAnPOIKkCLXevMzqhWVJQojgY2=w1400",
-   "caption": "Teacher Training Workshop, 14 November 2026: a participatory session for 37 teachers",
+   "caption": "Participatory session at the Teacher Training Workshop, November 2026",
    "tags": [
     "gallery",
     "training",
@@ -706,7 +706,7 @@
   {
    "id": "81989de4",
    "url": "https://lh3.googleusercontent.com/d/1XaHD2Mv37aQ-5HOK7-z23mSr5ks4irJb=w1400",
-   "caption": "A knowledge-sharing session on how AI can support institutional operations and management",
+   "caption": "Knowledge-sharing session on AI in institutional operations",
    "tags": [
     "gallery",
     "training"
@@ -716,7 +716,7 @@
   {
    "id": "7e38b105",
    "url": "https://lh3.googleusercontent.com/d/161VvsHeEo12bfQnkgyK-XQsPuTGzHbio=w1400",
-   "caption": "Imam Bukhari Trust – Upcoming Institutional Building | 3D Architectural Visualization & Infrastructure",
+   "caption": "Architectural visualisation of Imam Bukhari Trust's upcoming building",
    "tags": [
     "projects",
     "infrastructure"
