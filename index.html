@@ -1496,7 +1496,7 @@ function loadSystem3d(){
   window._story = el;
   if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'story/story3d.js?v=6'; sc.id = 'st3d';
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=7'; sc.id = 'st3d';
   sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
@@ -1669,7 +1669,7 @@ function storyHTML(h){
       hint('Point at the archive. Click a stack to lift its pages.', 'Tap a stack to lift its pages.'), 'A small city of paper stacks, ledgers and a receipt box on a dark stone floor') +
     step('02', 'Intelligence', 'Scattered records become connected systems.',
       'I transformed fragmented operational records into integrated digital management systems—bringing greater visibility, coordination and efficiency to institutional processes while reducing repetitive manual work.',
-      'Six systems, built in Google Sheets. ' + hint('Point at a ring to see which.', 'Tap a ring to see which.'), 'Six lines of light carry the records into six rings inside a fluted glass column') +
+      'Digital systems, built in Google Sheets. ' + hint('Point at a ring to see which.', 'Tap a ring to see which.'), 'Lines of light carry the records into rings of light inside a fluted glass column') +
     step('03', 'People', 'Systems only work when people run them together.',
       'I lead a team of 8–10 staff and coordinate across management, programme teams, scholars, accounts, media, volunteers, contractors, suppliers and partner institutions.',
       'One role at the centre, ten connections. ' + hint('Point at a hub to see who it links.', 'Tap a hub to see who it links.'), 'A plaza of slender bronze and glass columns, with hubs of light joined by bridges of light') +

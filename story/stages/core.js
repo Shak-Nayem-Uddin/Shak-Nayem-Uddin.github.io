@@ -193,7 +193,7 @@ export const core = {
   // the label beside the core: a ring's system when one is pointed at, the whole core otherwise
   tip(E){
     const t = E.tier;
-    E.wantTip(t >= 0 ? SYSTEMS[t] : 'Data core', t >= 0 ? 'One of the six connected systems, built in Google Sheets.' : 'Income, expenses, KPIs, inventory, attendance and tasks in one connected system.',
+    E.wantTip(t >= 0 ? SYSTEMS[t] : 'Data core', t >= 0 ? 'One of the connected systems, built in Google Sheets.' : 'Income, expenses, KPIs, inventory, attendance and tasks in one connected system.',
       (E.tipAt || (E.tipAt = new THREE.Vector3())).set(E.coreC.x - E.coreR * 1.25, t >= 0 ? E.ringYs[t] : E.coreC.y + .2, 0));
   },
   // lab: put the clock-driven parts at an exact time

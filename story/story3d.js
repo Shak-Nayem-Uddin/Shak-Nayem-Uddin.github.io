@@ -18,7 +18,7 @@ import { materialStep, MATERIAL_STEPS } from './engine/textures.js';
 import { world } from './stages/world.js';
 import { archive } from './stages/archive.js';
 import { flow } from './stages/flow.js';
-import { core } from './stages/core.js';
+import { core } from './stages/core.js?v=2';
 import { people } from './stages/people.js';
 import { execution } from './stages/execution.js';
 import { impact } from './stages/impact.js?v=2';
