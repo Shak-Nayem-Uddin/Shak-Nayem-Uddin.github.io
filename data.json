@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T01:43:48.789Z",
+ "updated": "2026-12-27T01:51:53.037Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -129,7 +129,7 @@
    "tone": "white",
    "column": "full",
    "heading": "Professional *experience*",
-   "body": "",
+   "body": "Over three years of institutional operations and administration leadership at Imam Bukhari Trust, complemented by earlier experience in industrial automation, IT support and management information systems.",
    "items": "exp-career\nView full experience | #experience",
    "show": true
   },
@@ -189,7 +189,7 @@
    "tone": "white",
    "column": "full",
    "heading": "Career *at a glance*",
-   "body": "Over three years of institutional operations and administration leadership at Imam Bukhari Trust, complemented by earlier experience in industrial automation, IT support and management information systems.",
+   "body": "Over four years of combined professional experience across institutional operations, administration, project coordination, industrial automation and information systems. Since November 2023, I have been leading administrative and operational functions at Imam Bukhari Trust.",
    "items": "Manager, Administration and Operations | Imam Bukhari Trust | Nov 2023 to present | {since:2023-11}\nAssistant Manager, Sales and Service | TecTesla Technologies Ltd | Jul to Nov 2023 | 4\nIT Executive | YouthBees | Feb to Jun 2023 | 5\nMIS Executive (contract) | Sajeeb Group | Feb to Apr 2018 | 3\nPoint of Sale Executive (contract) | Dot BD Solutions Ltd | Feb to Apr 2017 | 3",
    "show": true
   },
@@ -214,7 +214,7 @@
    "column": "full",
    "heading": "",
    "body": "",
-   "items": "Nov 2023 to present | Manager, Administration and Operations | Imam Bukhari Trust, Dhaka | I manage administration and operations for a multi-programme educational and social-welfare trust. I report to the Management Committee and work with scholars, contractors, suppliers, partner institutions and donors. | Operations: run day-to-day administration, set up procedures and reporting, turn committee priorities into assigned and tracked work, support budgeting and expense monitoring, and coordinate fundraising across 32 campaigns; Procurement: wrote the procurement SOP and coordinate the full cycle of RFQs, vendor evaluation, comparative statements, purchase orders, approvals and delivery follow-up, with total-cost-of-ownership analysis for high-value purchases; Projects: coordinate the operations side of a six-storey mosque and a ten-storey academic building (the engineers and contractors manage the construction, and the Management Committee approves budgets), manage sales for the Trust's 90-unit residential project, and coordinate its programmes, training and events; People: supervise the staff team, allocate and follow up tasks, monitor attendance and performance, support onboarding, and design and deliver staff training; Systems: built the Trust's digital systems for income, expenses, KPIs, inventory, attendance, tasks and reporting in Google Sheets and Apps Script, and lead the planning for an ERP\nJul to Nov 2023 | Assistant Manager, Sales and Service | TecTesla Technologies Ltd, Chattogram | Industrial automation sales and service. | Managed industrial-automation projects from scoping through handover, coordinating engineers, suppliers and customers; Supported sales and service operations, translating client requirements into technical solutions\nFeb to Jun 2023 | IT Executive | YouthBees (remote, part-time) | IT support and planning. | Provided IT support and system monitoring; Contributed to technology strategy and market research for IT initiatives\n2017 to 2018 | Early career: MIS and point of sale | Sajeeb Group and Dot BD Solutions Ltd | Two short contracts that grounded my later work in operations data. | MIS Executive, Sajeeb Group (2018): maintained MIS and inventory data supporting operational and supply-chain decisions; Point of Sale Executive, Dot BD Solutions (2017): ran POS and cash handling at a major international trade fair with fully accurate daily reconciliation",
+   "items": "--- | Current position\nNov 2023 to present | Manager, Administration and Operations | Imam Bukhari Trust · Dhaka, Bangladesh | I oversee administration and operations at Imam Bukhari Trust, working closely with the Management Committee to translate institutional priorities into structured plans, coordinated teams and measurable execution. My responsibilities span operational management, procurement, infrastructure coordination, financial monitoring, people management, digital systems and institutional programmes. | Operations & Administration: Lead day-to-day administrative and operational activities, establish management procedures, coordinate institutional priorities, monitor budgets and expenditure, and oversee operational reporting.; Procurement & Supply Chain: Developed the Trust's procurement SOP and coordinate the procurement cycle, including RFQs, vendor evaluation, comparative statements, purchase orders, approvals and delivery follow-up. Apply total-cost-of-ownership analysis to high-value purchasing decisions.; Projects & Institutional Development: Coordinate the operational aspects of a six-storey mosque and ten-storey academic building, working with engineers, contractors and management. Also oversee sales activities for the Trust's 90-unit residential development and coordinate institutional programmes and events.; People & Performance: Supervise an 8–10-member team, delegate responsibilities, monitor task progress and attendance, support staff development, and design and deliver internal training.; Digital Systems & Process Improvement: Designed and developed digital management systems using Google Sheets and Apps Script to strengthen financial reporting, performance monitoring, inventory control, attendance management and task coordination. Also lead the planning process for an institutional ERP.\n--- | Previous experience\nJul to Nov 2023 | Assistant Manager, Sales and Service | TecTesla Technologies Ltd · Chattogram | Managed industrial automation sales and service activities, coordinating technical requirements, engineering teams, suppliers and clients. | Coordinated industrial automation projects from initial scoping through implementation and handover.; Translated client requirements into practical technical solutions in collaboration with engineering and service teams.; Supported customer relationship management and sales operations.\nFeb to Jun 2023 | IT Executive | YouthBees · Remote, part-time | Supported IT operations, system monitoring and technology planning in a remote, part-time capacity. | Provided technical support and monitored IT systems.; Contributed to technology strategy, market research and planning for IT initiatives.\n2017 to 2018 | Early career: MIS and point of sale | Sajeeb Group and Dot BD Solutions Ltd | Early professional experience in management information systems, inventory data and point-of-sale operations. | MIS Executive, Sajeeb Group (2018): Maintained MIS and inventory records to support operational reporting and supply-chain decisions.; Point of Sale Executive, Dot BD Solutions Ltd (2017): Managed POS transactions and cash handling during a major international trade fair, maintaining accurate daily reconciliation.",
    "show": true
   },
   {
@@ -226,7 +226,7 @@
    "column": "full",
    "heading": "Management *scope*",
    "body": "",
-   "items": "Team I lead | 8 to 10 staff |\nCommittee level | Report to the Management Committee and prepare its reports |\nCross-functional coordination | Programme managers, scholars, accounts, media and volunteers |\nExternal stakeholders | Contractors, engineers, suppliers, partner institutions and donors |\nFunctions covered | Administration, procurement, finance coordination, HR, projects and programmes |\nCurrent initiatives | Mosque and academic building construction, ERP planning, programmes and fundraising |",
+   "items": "Team Leadership | Supervising and coordinating an 8–10-member team.\nGovernance & Reporting | Reporting to the Management Committee and preparing management reports.\nInternal Stakeholder Coordination | Working with programme managers, scholars, accounts, media teams and volunteers.\nExternal Stakeholder Management | Coordinating with contractors, engineers, suppliers, partner institutions and donors.\nFunctional Oversight | Administration, procurement, financial coordination, HR, projects and institutional programmes.\nStrategic & Operational Initiatives | Mosque and academic building development, ERP planning, fundraising and institutional programmes.",
    "show": true
   },
   {
@@ -236,9 +236,9 @@
    "type": "roles",
    "tone": "light",
    "column": "full",
-   "heading": "Affiliations and additional responsibilities",
+   "heading": "Affiliations and institutional responsibilities",
    "body": "",
-   "items": "Since Dec 2025 | Strategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | Appointed by the Imam Bukhari Trust Management Committee for strategic planning and R&D across curriculum, academic planning, policy and long-term development.\nSince Oct 2026 | Treasurer | AYAH Research & Training Center | Built the finance system, finance SOPs, procurement policy and organisational policy manual for an education-focused research and training body.\nSince Jan 2025 | Founding Member | Forum for Strategic Dialogue | A policy and research forum on national and global issues from an Islamic perspective.",
+   "items": "Since Dec 2025 | Strategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | Appointed by the Imam Bukhari Trust Management Committee to contribute to strategic planning and research and development across curriculum, academic planning, institutional policies and long-term development.\nSince Oct 2026 | Treasurer | AYAH Research & Training Center | Developed the organisation's financial management system, finance SOPs, procurement policy and organisational policy manual, supporting stronger financial governance and institutional accountability.\nSince Jan 2025 | Founding Member | Forum for Strategic Dialogue | Contribute to a policy and research forum exploring national and global issues from an Islamic perspective.",
    "show": true
   },
   {
