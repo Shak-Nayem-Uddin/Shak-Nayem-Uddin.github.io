@@ -683,6 +683,13 @@ html:not([data-theme=dark]) .glass i{background:linear-gradient(135deg,rgba(255,
 .cta{text-align:left}
 .reach{font-family:var(--s)}
 .vc-front{background:linear-gradient(135deg,#1E1218,#0E0B0D);box-shadow:inset 0 0 0 1px rgba(214,169,192,.35),0 34px 60px -26px rgba(0,0,0,.7)}
+.vc-back{background:linear-gradient(225deg,#1E1218,#0E0B0D);color:#F4F6FA;font-size:15px;gap:16px 22px;box-shadow:inset 0 0 0 1px rgba(214,169,192,.35),0 34px 60px -26px rgba(0,0,0,.7)}
+.vc-back b{color:#D6A9C0;margin-bottom:2px}
+/* three ways or fewer: one column, larger, the label beside its value */
+.vc-back.few{grid-template-columns:1fr;gap:18px;padding:6% 8%;font-size:clamp(13.5px,4.4vw,18px)}
+.vc-back.few>div{display:grid;grid-template-columns:4.4em 1fr;align-items:baseline}
+.vc-back.few b{font-size:.8em;margin:0}
+@media (max-width:350px){.vc-back.few{padding:6%}}
 .vc-rule{background:#D6A9C0}
 .role.current>div::before,.role.current::before{background:var(--acc);box-shadow:0 0 0 5px rgba(214,169,192,.18)}
 .role>div::after,.role::after{background:var(--acc)}
@@ -1157,7 +1164,7 @@ html[data-theme=dark] .pro2 .proj-pic img,html[data-theme=dark] .pgrid figure im
 .acts .btn{margin:0;width:100%;justify-content:center;text-align:center;padding-left:10px;padding-right:10px}
 .acts .btn:first-child:nth-last-child(odd){grid-column:1/-1}
 .acts .btn{display:flex;align-items:center}
-.vc-back{grid-template-columns:auto auto;justify-content:space-between;padding:6% 5%;gap:8px 12px;font-size:12px}
+.vc-back:not(.few){grid-template-columns:auto auto;justify-content:space-between;padding:6% 6%;gap:12px;font-size:13px}
 .sec.type-ticker+.sec{padding-top:40px}.feat-all,.type-preview .feat-all{margin-top:22px}.lead2{margin-bottom:20px}.type-title{padding-top:40px}}
 
 /* ---------- one typeface for headings (Newsreader, as in the opening), one for reading (Nunito); rose gold for figures */
@@ -1817,7 +1824,7 @@ function card3d(){
   return '<div class="vcbox"><div class="depth js-tilt"><div class="tilt"><div class="vc" role="button" tabindex="0" aria-pressed="false" aria-label="Visiting card. Select it to turn it over.">' +
     '<div class="vc-face vc-front">' + (org ? '<span class="vc-org">' + esc(org.trim()) + '</span>' : '') + '<span class="vc-name">' + esc(s.name) + '</span>' +
     (s.degrees ? '<span class="vc-deg">' + esc(s.degrees) + '</span>' : '') + '<span class="vc-rule"></span>' + (s.role ? '<span class="vc-role">' + esc(s.role) + '</span>' : '') + '</div>' +
-    '<div class="vc-face vc-back">' + rows.map(function(r){ return '<div' + (r[2] ? ' class="wide"' : '') + '><b>' + esc(r[0]) + '</b>' + [].concat(r[1]).map(esc).join('<br>') + '</div>'; }).join('') + '</div>' +
+    '<div class="vc-face vc-back' + (rows.length < 4 ? ' few' : '') + '">' + rows.map(function(r){ return '<div' + (r[2] ? ' class="wide"' : '') + '><b>' + esc(r[0]) + '</b>' + [].concat(r[1]).map(esc).join('<br>') + '</div>'; }).join('') + '</div>' +
     '</div></div></div><p class="vc-hint">Select the card to turn it over</p></div>';
 }
 function tilts(){
