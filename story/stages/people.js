@@ -145,7 +145,7 @@ export const people = {
       const a = new THREE.Vector3(cc.x + R * .95, y0, z0), bb = new THREE.Vector3(C0.x - .05, C0.y - .25 + (i - 2.5) * .04, C0.z + (i - 2.5) * .03);
       curves.push({ curve: new THREE.CubicBezierCurve3(a, new THREE.Vector3(cc.x + 4, y0 + .4, z0 * 4), new THREE.Vector3(C0.x - 5, C0.y + 1.4, z0 * 3), bb), k: 16 + i, r: .009 });
     }
-    const th = makeThread(E, curves, { radius: .014, base: .085, width: .045, color: 0xf2bcd6, segments: 80 });
+    const th = makeThread(E, curves, { radius: .014, base: .3, width: .045, color: 0xf2bcd6, segments: 80 });
     E.bridgeU = th.U;
     E.bridges = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.bridges.renderOrder = 6; S.add(E.bridges);
     E.ev = { n: -1 };

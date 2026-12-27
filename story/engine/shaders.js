@@ -149,6 +149,6 @@ void main(){
   float f = fract(x * 6. - uTime * .55 + vOff);
   float pulse = smoothstep(0., .015, f) * (1. - smoothstep(.015, .07, f)) * smoothstep(.04, .2, x);
   float hi = step(abs(vK - uHi), .1);
-  float b = (.2 + hi * .3 * uOn + pulse * .95 * uOn * (1. + hi * 1.5) + head * 1.6) * (1. - uHalo * .85);
-  gl_FragColor = vec4(vec3(.86, .56, .72) * b * uBoost, (uHalo > .5 ? .16 : 1.) * smoothstep(0., .02, x));
+  float b = (.34 + hi * .3 * uOn + pulse * .95 * uOn * (1. + hi * 1.5) + head * 1.6) * (1. - uHalo * .85);
+  gl_FragColor = vec4(vec3(.86, .56, .72) * b * uBoost, (uHalo > .5 ? .5 : 1.) * smoothstep(0., .02, x));
 }`;

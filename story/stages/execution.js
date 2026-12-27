@@ -133,12 +133,12 @@ export const execution = {
     // from each deck's end to the terraces belong to stage 05 (they stay on screen after these decks are gone)
     const curves = [];
     LANES.forEach((l, li) => {
-      curves.push({ k: li, curve: new THREE.LineCurve3(new THREE.Vector3(X0 + .05, l.y + .036, l.z), new THREE.Vector3(l.end + .25, l.y + .036, l.z)), r: .012 });
+      curves.push({ k: li, curve: new THREE.LineCurve3(new THREE.Vector3(X0 + .05, l.y + .036, l.z), new THREE.Vector3(l.end + .25, l.y + .036, l.z)), r: .02 });
       curves.push({ k: 4 + li, curve: new THREE.CatmullRomCurve3([
         new THREE.Vector3(PC.x + .7, .014, (li - 1.5) * .07), new THREE.Vector3(PC.x + 3.4, .014, (li - 1.5) * .12), new THREE.Vector3(PC.x + 6.0, .014, l.z * .45),
         new THREE.Vector3(X0 - 1.4, .014, l.z * .95), new THREE.Vector3(X0 - .35, l.y * .6, l.z), new THREE.Vector3(X0 + .05, l.y + .036, l.z)], false, 'centripetal') });
     });
-    const th = makeThread(E, curves, { radius: .016, base: .11, width: .04, color: 0xf2bcd6, segments: 160 });
+    const th = makeThread(E, curves, { radius: .022, base: .62, width: .04, color: 0xf2bcd6, segments: 160 });
     E.netU = th.U;
     E.net = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.net.renderOrder = 6; S.add(E.net);
     E.laneHi = -1; E.hov4 = [0, 0, 0, 0];

@@ -898,10 +898,8 @@ html:not([data-theme=dark]) .hcv:hover{background:#7E3A5E}
 .lite-on .role.has-fig>.lite.side,.lite-on .role.has-fig:last-child>.lite.side{border:0;padding:0}
 .lite-on .role.has-fig>.lite.side::before,.lite-on .role.has-fig>.lite.side::after{display:none}
 .lite-on .role.has-fig>.lite.side{grid-column:3;grid-row:1 / span 3;align-self:start;width:100%;height:230px;margin:4px 0 0}
-/* contact: the beacon above the card, in the card's column */
-.lite-on .vcbox>.lite.over-card{width:min(100%,440px);height:230px;margin:0 auto 32px}
 @media (max-width:820px){.lite-on .role.has-fig{display:flex;flex-direction:column}.lite-on .role.has-fig>time{order:0}.lite-on .role.has-fig>.lite.side{order:1;height:190px;margin:6px 0 4px}.lite-on .role.has-fig>div{order:2}}
-@media (max-width:700px){.lite-on .lite{height:180px;margin-bottom:24px}.lite-on .type-title .lite{height:165px;margin-top:20px;margin-bottom:0}.lite-on .vcbox>.lite.over-card{height:180px;margin-bottom:24px}.lite-on .role.has-fig>.lite.side{height:180px;margin:8px 0 24px}}
+@media (max-width:700px){.lite-on .lite{height:180px;margin-bottom:24px}.lite-on .type-title .lite{height:165px;margin-top:20px;margin-bottom:0}.lite-on .role.has-fig>.lite.side{height:180px;margin:8px 0 24px}}
 
 
 
@@ -1150,7 +1148,7 @@ html[data-theme=dark] .pro2 .proj-pic img,html[data-theme=dark] .pgrid figure im
 .cols:has(>div:empty) .plain{border:0;padding:0;max-width:none}
 @media (min-width:821px){.cols:has(>div:empty) .prose{columns:2;column-gap:56px}.cols:has(>div:empty) .prose p{break-inside:avoid}.cols:has(>div:empty) .plain ul{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}}
 @media (max-width:700px){
-.lite-on .lite{height:160px;margin-bottom:18px}.lite-on .type-title .lite{height:150px}.lite-on .vcbox>.lite.over-card{height:160px;margin-bottom:18px}.lite-on .role.has-fig>.lite.side{height:150px;margin:4px 0 14px}
+.lite-on .lite{height:160px;margin-bottom:18px}.lite-on .type-title .lite{height:150px}.lite-on .role.has-fig>.lite.side{height:150px;margin:4px 0 14px}
 .pro2 .proj,.feat2 .proj{margin-bottom:46px}
 .three div{padding:16px 0}
 .three{row-gap:0}
@@ -1388,14 +1386,14 @@ function loadSystem3d(){
   window._story = el;
   if (document.getElementById('st3d')) return;
   var sc = document.createElement('script');
-  sc.type = 'module'; sc.src = 'story/story3d.js?v=2'; sc.id = 'st3d';
+  sc.type = 'module'; sc.src = 'story/story3d.js?v=3'; sc.id = 'st3d';
   sc.onerror = function(){ var x = document.querySelector('.story'); if (x) x.classList.add('still'); };
   document.body.appendChild(sc);
 }
 
 // light that builds (world/light.js): bands where the stream of light points gathers into a figure of what
 // the section is about. Each band says which figure, and the word it writes comes from the page's own data.
-var LIGHT_PAGES = ['experience', 'home', 'projects', 'record', 'profile', 'contact'];
+var LIGHT_PAGES = ['experience', 'home', 'projects', 'record', 'profile'];
 function liteBands(){
   if (!GL) return;
   // every figure belongs to the text it illustrates: centred above a centred heading, or in its own column
@@ -1424,9 +1422,6 @@ function liteBands(){
   after('proj-title', 'workbench', String(items('exp-projects').length));
   after('rec-title', 'archive');
   at('pro-expertise', 'folio', 'Expertise|Education|Research|Training', 'none');
-  // contact: the beacon stands in the card's column, above the card
-  var vc = document.querySelector('#s-con-main .vcbox');
-  if (vc && !vc.querySelector('.lite')){ var ways = [].map.call(document.querySelectorAll('#s-con-main .ways dt'), function(d){ return d.textContent.trim(); }).filter(function(w){ return /^(email|phone|linkedin)$/i.test(w); }); vc.insertBefore(mk('beacon', ways.join('|'), 'over-card', 'none'), vc.firstChild); }
   // experience
   after('exp-title', 'bridge', '', 'none');
   [].forEach.call(document.querySelectorAll('#s-exp-jobs .role'), function(r){
@@ -1817,6 +1812,7 @@ function card3d(){
   if (s.work_email) rows.push(['Work email', s.work_email]);
   if (parts(s.work_phone).length) rows.push(['Work phone', parts(s.work_phone)]);
   if (s.office_website) rows.push(['Web', s.office_website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')]);
+  if (s.linkedin) rows.push(['LinkedIn', s.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), 1]);
   if (s.office_address) rows.push(['Office', s.office_address, 1]);
   return '<div class="vcbox"><div class="depth js-tilt"><div class="tilt"><div class="vc" role="button" tabindex="0" aria-pressed="false" aria-label="Visiting card. Select it to turn it over.">' +
     '<div class="vc-face vc-front">' + (org ? '<span class="vc-org">' + esc(org.trim()) + '</span>' : '') + '<span class="vc-name">' + esc(s.name) + '</span>' +

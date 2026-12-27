@@ -166,11 +166,11 @@ export const impact = {
     // the channels arriving from the four decks of stage 04 (slots 4-7): deck i's end to the start of terrace 3 - i
     [[2.5, .42], [.85, .95], [-.85, 1.48], [-2.5, 2.0]].forEach(([z, y], li) => {
       const ts = terraceStart(3 - li), X1 = 36.4;
-      chans.push({ k: 4 + li, r: .016, curve: new THREE.CatmullRomCurve3([
+      chans.push({ k: 4 + li, r: .022, curve: new THREE.CatmullRomCurve3([
         new THREE.Vector3(X1 + .02, y - .06, z), new THREE.Vector3(X1 + .55, y * .3, z), new THREE.Vector3(X1 + 1.3, .014, z * .85 + ts.z * .15),
         new THREE.Vector3(ts.x - 1.6, .014, ts.z + .2), new THREE.Vector3(ts.x - .45, ts.y * .7, ts.z + .05), ts], false, 'centripetal') });
     });
-    const th = makeThread(E, chans, { radius: .014, base: .16, width: .03, color: 0xffcbb4, segments: 200 });
+    const th = makeThread(E, chans, { radius: .022, base: .62, width: .04, color: 0xffcbb4, segments: 200 });
     E.chanU = th.U;
     E.chan = new THREE.Mesh(mergeGeometries(th.geos), th.mat); E.chan.renderOrder = 6; S.add(E.chan);
 
