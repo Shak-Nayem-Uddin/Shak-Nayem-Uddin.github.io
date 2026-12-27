@@ -22,7 +22,7 @@ const PHOTOS_SHEET = 'Web Photos';
 const PHOTO_FOLDER_ID = 'PASTE_PHOTO_FOLDER_ID'; // ID of the Drive folder that holds the site photos (full value in the private Drive backup)
 const SHOW_METRICS = false; // true = also publish the "Metric / Result" column
 
-const GA_PROPERTY = ''; // number of the Google Analytics property that counts the site's visits
+const GA_PROPERTY = '571767081'; // number of the Google Analytics property that counts the site's visits
 
 // Every section type index.html can draw. The Admin.html TYPES list describes each one.
 const SECTION_TYPES = ['hero', 'system', 'meet', 'intro', 'preview', 'title', 'text', 'work', 'groups', 'entries', 'rows', 'numbers', 'career',
