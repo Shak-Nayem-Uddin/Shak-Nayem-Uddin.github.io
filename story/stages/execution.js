@@ -3,7 +3,7 @@
 // procurement deck each one stops at the four checkpoints of the SOP (RFQ, comparative statement, purchase
 // order, delivery) and the gate lifts to let it through. Each deck ends in its result: delivered goods, the
 // structural floors of the six- and ten-storey buildings, the residential blocks (90 units, 70 lit as
-// sold), and the 32 campaign markers. Every arrival sends a pulse on along that deck's channel to the terraces
+// sold), and the markers of the 32 planned initiatives. Every arrival sends a pulse on along that deck's channel to the terraces
 // (05). The numbers come from the experience page (data.json); nothing here is invented.
 import { THREE, ss, clamp } from '../engine/util.js';
 import { setSeed } from '../engine/util.js';
@@ -20,7 +20,7 @@ const LANES = [
   { name: 'Procurement', text: 'RFQ, comparative statement, purchase order and delivery, written down in one SOP. Each package stops at the four checkpoints.', z: 2.5, y: .42, end: X1 - 1.25, cyc: 6.2, n: 2 },
   { name: 'Building works', text: 'The operations side of a six-storey mosque and a ten-storey academic building. Engineers and contractors lead the technical work.', z: .85, y: .95, end: X1 - 3.1, cyc: 7.0, n: 3 },
   { name: 'Residential project', text: 'Sales managed for the Trust\'s 90-unit residential project: 70+ units sold.', z: -.85, y: 1.48, end: X1 - 2.45, cyc: 6.4, n: 2 },
-  { name: 'Fundraising', text: 'Fundraising coordinated across 32 campaigns, one marker for each.', z: -2.5, y: 2.0, end: X1 - .45, cyc: 5.6, n: 3 }
+  { name: 'Fundraising', text: 'A 32-initiative annual fundraising plan, one marker for each initiative.', z: -2.5, y: 2.0, end: X1 - .45, cyc: 5.6, n: 3 }
 ];
 const GATES = [.2, .42, .64, .86];   // RFQ, comparative statement, purchase order, delivery (share of the deck)
 const gateX = (g) => X0 + L * g;
@@ -190,7 +190,7 @@ export const execution = {
     E.gates.instanceMatrix.needsUpdate = true;
     E.workEdge.material.color.setHex(0xffc8b0).multiplyScalar(.25 + edgeFlash * B * 1.2);
     E.units.material.emissiveIntensity = ss(.66, .74, S) * (1 + unitsFlash * .35 + E.hov4[2] * .3);
-    // campaign markers light with the scroll, and glint as fundraising work passes them
+    // initiative markers light with the scroll, and glint as fundraising work passes them
     const lit = ss(.66, .76, S);
     E.mkX.forEach(([x], i) => {
       let near = 0; E.pk.forEach((p, j) => { if (p.li === 3){ E.pkBody.getMatrixAt(j, m4); const px = m4.elements[12]; near = Math.max(near, Math.exp(-Math.pow((px - x) / .35, 2))); } });

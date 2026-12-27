@@ -102,12 +102,36 @@ for p in pages:
         if s.get("type") in SKIP_ITEMS or s.get("type") == "hero":
             continue
         li = []
+        if s.get("type") == "projects" and re.search(r"(?m)^Project\s+\d+\s*\|", s.get("items") or ""):
+            # case studies in blocks: "Project 01 | photo tag", then "Label: text" and "- bullet" lines
+            ul = False
+            for l in lines(s["items"]):
+                bullet = l.startswith("- ")
+                if ul != bullet:
+                    out.append("<ul>" if bullet else "</ul>")
+                    ul = bullet
+                k = re.match(r"([A-Z][A-Za-z&' ]{2,40}):\s*(.*)$", l)
+                if re.match(r"Project\s+\d+\s*\|", l):
+                    continue
+                elif bullet:
+                    out.append(f"<li>{e(l[2:])}</li>")
+                elif k and k[1] == "Title":
+                    out.append(f"<h3>{e(k[2])}</h3>")
+                elif k:
+                    out.append(f"<p><strong>{e(k[1])}</strong>{': ' + e(k[2]) if k[2] else ''}</p>")
+                else:
+                    out.append(f"<p>{e(l)}</p>")
+            if ul:
+                out.append("</ul>")
+            continue
         for l in lines(s.get("items")):
             if l.startswith("---"):
                 c = cells(l)
                 li.append("<li><strong>" + " — ".join(e(x) for x in c[1:] if x) + "</strong></li>")
                 continue
             c = [x for x in cells(l) if x and not x.startswith("#") and not x.startswith("http")]
+            if s.get("type") == "work" and len(c) > 3:  # Number | Title | Category | Text
+                c = c[1:]
             if s.get("type") == "system":
                 c = c[:2]
             if s.get("type") == "career":  # the last cell is a bare number of months

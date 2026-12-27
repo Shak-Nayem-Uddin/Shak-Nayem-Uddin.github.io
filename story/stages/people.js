@@ -25,7 +25,7 @@ const HUBS = [
   { name: 'Contractors and engineers', text: 'The operations side of the mosque and academic building works.', r: 5.6, a: -135, h: 1.45 },
   { name: 'Suppliers', text: 'RFQs, comparative statements, purchase orders and delivery follow-up.', r: 5.6, a: -45, h: 1.45 },
   { name: 'Partner institutions', text: 'Programmes and training coordinated with partner institutions.', r: 5.6, a: 45, h: 1.45 },
-  { name: 'Donors', text: 'Fundraising coordinated across 32 campaigns.', r: 5.6, a: 135, h: 1.45 }
+  { name: 'Donors', text: 'Fundraising coordinated through a 32-initiative annual plan.', r: 5.6, a: 135, h: 1.45 }
 ];
 // the order the centre reaches out in: inner teams and outside partners, interleaved
 const ORDER = [4, 8, 2, 10, 6, 1, 9, 3, 7, 5];
