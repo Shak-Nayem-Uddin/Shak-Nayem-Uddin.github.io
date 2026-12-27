@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T02:10:01.734Z",
+ "updated": "2026-12-27T02:34:26.887Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -8,7 +8,7 @@
   "email": "shak.nayem.97@gmail.com",
   "phone": "+880 1882 020679",
   "linkedin": "https://www.linkedin.com/in/sk-nayem",
-  "pages": "home=Home; experience=Experience; projects=Projects; record=Achievements; profile=Profile; contact=Contact",
+  "pages": "home=Home; experience=Experience; projects=Projects; record=Impact & Journal; profile=Profile; contact=Contact",
   "rotate_seconds": "5",
   "degrees": "B.Sc. Engg. (ETE) · MBA (Supply Chain Management)",
   "work_email": "",
@@ -37,7 +37,7 @@
   },
   {
    "id": "record",
-   "label": "Achievements"
+   "label": "Impact & Journal"
   },
   {
    "id": "profile",
@@ -70,7 +70,7 @@
    "column": "full",
    "heading": "Management *at a glance*",
    "body": "",
-   "items": "4+ | Years of Professional Experience | Across operations, administration, technology and project coordination.\n8–10 | Team Members | Leading and coordinating day-to-day team operations.\n{prog:count|155} | Programmes & Sessions | Coordinated through my operations role at Imam Bukhari Trust.\n70+ | Residential Units Sold | Sales managed for the Trust's residential development.",
+   "items": "4+ | Years of Professional Experience | Across operations, administration, technology and project coordination.\n8–10 | Team Members | Leading and coordinating day-to-day team operations.\n{prog:count|155} | Programmes & Sessions | January 2024 to {prog:through|December 2026}, coordinated through my operations role at Imam Bukhari Trust.\n70+ | Residential Units Sold | Sales managed for the Trust's 90-unit residential development.",
    "show": true
   },
   {
@@ -94,19 +94,7 @@
    "column": "full",
    "heading": "Meet the *person* behind the *systems*",
    "body": "Assalamu alaikum,\n\nI am an engineer and operations professional with an MBA in Supply Chain Management. My work focuses on strengthening institutional operations, developing practical management systems and bringing people, processes and projects together.\n\nSince November 2023, I have been serving as Manager, Administration and Operations at Imam Bukhari Trust in Dhaka, working across institutional administration, procurement, infrastructure coordination, digital systems and programme management.\n\nI believe strong institutions are built through capable people, well-defined processes and consistent execution.\n\nRecognition: Best Employee of 2025, Imam Bukhari Trust",
-   "items": "portrait",
-   "show": true
-  },
-  {
-   "id": "home-asked",
-   "page": "home",
-   "order": 30,
-   "type": "columns",
-   "tone": "light",
-   "column": "full",
-   "heading": "Core *capabilities*",
-   "body": "",
-   "items": "Strategic Operations & Institutional Management | Translating organisational priorities into structured workflows, accountable teams, management procedures and performance frameworks.\nProcurement & Supply Chain Management | Developing procurement procedures, vendor evaluation frameworks, comparative statements and cost-conscious purchasing processes.\nDigital Transformation & Process Improvement | Building practical digital systems, management dashboards and automated reporting workflows that improve visibility and operational efficiency.\nProject Coordination & People Leadership | Coordinating teams, stakeholders, institutional programmes and infrastructure projects from planning through execution.",
+   "items": "meet",
    "show": true
   },
   {
@@ -154,7 +142,7 @@
    "column": "full",
    "heading": "On the *ground*",
    "body": "Beyond dashboards and systems, meaningful operations happen through people, conversations and work on the ground.",
-   "items": "",
+   "items": "slides | home",
    "show": true
   },
   {
@@ -201,8 +189,8 @@
    "tone": "dark",
    "column": "full",
    "heading": "Results *so far*",
-   "body": "From my work at Imam Bukhari Trust.",
-   "items": "2 | Buildings Under Construction | a six-storey mosque and a ten-storey academic building, coordinated on the operations side\n90 | Residential Units | sales managed for the Trust's housing project; 70+ sold\n32 | Fundraising Initiatives | set out in the annual fundraising plan I coordinate with the Trust's team\n6 | Digital Systems | for income, expenses, KPIs, inventory, attendance and tasks",
+   "body": "These are Imam Bukhari Trust's institutional results. Each one states my part in it.",
+   "items": "2 | Buildings Under Construction | a six-storey mosque and a ten-storey academic building; I coordinate the operations side\n90 | Residential Units | the Trust's housing project; I manage its sales, with 70+ sold so far\n32 | Fundraising Initiatives Planned | set out in the Trust's annual fundraising plan, which I coordinate with the team\n6 | Digital Systems | for income, expenses, KPIs, inventory, attendance and tasks; I designed and built them",
    "show": true
   },
   {
@@ -226,7 +214,7 @@
    "column": "full",
    "heading": "Management *scope*",
    "body": "",
-   "items": "Team Leadership | Supervising and coordinating an 8–10-member team.\nGovernance & Reporting | Reporting to the Management Committee and preparing management reports.\nInternal Stakeholder Coordination | Working with programme managers, scholars, accounts, media teams and volunteers.\nExternal Stakeholder Management | Coordinating with contractors, engineers, suppliers, partner institutions and donors.\nFunctional Oversight | Administration, procurement, financial coordination, HR, projects and institutional programmes.\nStrategic & Operational Initiatives | Mosque and academic building development, ERP planning, fundraising and institutional programmes.",
+   "items": "Team Leadership | 8–10 team members\nGovernance & Reporting | Management Committee\nInternal Stakeholder Coordination | Programme managers, scholars, accounts, media teams and volunteers\nExternal Stakeholder Management | Contractors, engineers, suppliers, partner institutions and donors\nFunctional Oversight | Administration, procurement, financial coordination and HR\nStrategic & Operational Initiatives | Construction, ERP planning, fundraising and institutional programmes",
    "show": true
   },
   {
@@ -238,7 +226,7 @@
    "column": "full",
    "heading": "Affiliations and institutional responsibilities",
    "body": "",
-   "items": "Since Dec 2025 | Strategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | Appointed by the Imam Bukhari Trust Management Committee to contribute to strategic planning and research and development across curriculum, academic planning, institutional policies and long-term development.\nSince Oct 2026 | Treasurer | AYAH Research & Training Center | Developed the organisation's financial management system, finance SOPs, procurement policy and organisational policy manual, supporting stronger financial governance and institutional accountability.\nSince Jan 2025 | Founding Member | Forum for Strategic Dialogue | Contribute to a policy and research forum exploring national and global issues from an Islamic perspective.",
+   "items": "Since Dec 2025 | Strategic Planning and R&D Committee Member | Kulliyatul Quran Model Madrasha | Contribute to curriculum, academic planning and institutional policy.\nSince Oct 2026 | Treasurer | AYAH Research & Training Center | Responsible for financial management, finance SOPs and procurement policy.\nSince Jan 2025 | Founding Member | Forum for Strategic Dialogue | Contribute to policy and research discussions on national and global issues.",
    "show": true
   },
   {
@@ -274,7 +262,7 @@
    "column": "full",
    "heading": "",
    "body": "",
-   "items": "Project 01 | procurement\nTitle: Procurement & Supply Chain System\nCategory: Procurement & Supply Chain Management\nOverview: Developing a structured procurement framework to strengthen purchasing discipline, vendor evaluation and institutional accountability at Imam Bukhari Trust.\nThe Challenge: Procurement activities required a documented and repeatable process to ensure consistent evaluation, transparent comparisons and informed purchasing decisions.\nMy Role: Developed the procurement SOP and coordinate the procurement cycle, supporting management decisions through structured documentation and comparative analysis.\nKey Contributions:\n- Developed a documented procurement SOP.\n- Structured the process for Request for Quotations (RFQs) and vendor evaluation.\n- Introduced comparative statements to support objective purchasing decisions.\n- Coordinated purchase orders, approvals and delivery follow-ups.\n- Applied total-cost-of-ownership analysis to high-value purchasing decisions.\n- Applied the evaluation framework in the 2026 selection of the Trust's external auditor, comparing three firms.\nOutcome: Established a more structured and documented procurement process, improving the consistency of vendor evaluation and management review.\nSkills Applied: Procurement Management · Vendor Evaluation · Supply Chain Coordination · Cost Analysis · SOP Development · Financial Accountability\n\nProject 02 | infrastructure\nTitle: Institutional Infrastructure Development\nCategory: Infrastructure & Project Coordination\nProject: Imam Bukhari Jame Masjid Complex and Academic Building\nOverview: Coordinating the operational requirements of two major institutional infrastructure developments: a six-storey mosque complex and a ten-storey academic building.\nThe Challenge: Simultaneous infrastructure developments require consistent coordination among engineers, contractors, suppliers and institutional management, alongside regular visibility into progress, expenditure and resource requirements.\nMy Role: Coordinate the operational side of both developments and provide progress and expenditure updates to the Management Committee.\nKey Contributions:\n- Coordinate communication and follow-ups with engineers, contractors and suppliers.\n- Monitor construction progress and operational requirements.\n- Follow up on material supply and project-related services.\n- Track project timelines and expenditure for management reporting.\n- Coordinate site requirements, including separate three-phase electricity connections for the buildings.\n- Prepare updates to support management oversight and decision-making.\nOutcome: Supported more coordinated project operations and management visibility across two concurrent institutional developments.\nProject Evidence: Construction site photographs, project coordination activities and architectural visualisations.\nSkills Applied: Project Coordination · Contractor Management · Cost Monitoring · Stakeholder Management · Operational Planning · Risk Follow-up\n\nProject 03 | digital-systems\nTitle: Digital Operations & Management Systems\nCategory: Digital Transformation & Process Improvement\nOverview: Designed and developed an integrated set of digital management systems for Imam Bukhari Trust, transforming fragmented records and manual workflows into connected operational tools.\nThe Challenge: Financial records, inventory, performance indicators, attendance and staff tasks were maintained across separate files and paper-based registers. This limited management visibility and required repetitive manual reporting.\nMy Role: Personally designed and developed the digital systems using Google Sheets and Google Apps Script, prepared user guidance and initiated planning for a broader institutional ERP.\nKey Contributions:\n- Developed digital income and expense management systems.\n- Integrated financial entries to generate automated monthly Receipts and Payments reports.\n- Built KPI monitoring and management reporting tools.\n- Developed inventory management and tracking systems.\n- Introduced attendance and leave management aligned with institutional HR policies.\n- Created task monitoring dashboards and a participant directory.\n- Developed a login-based data application for the programme team.\n- Initiated ERP planning across finance, HR, procurement, inventory and donor management.\nOutcome: Established six connected digital management systems that improved reporting workflows, reduced repetitive data entry and strengthened institutional visibility across key operational functions.\nTechnology: Google Sheets · Google Apps Script · Workflow Automation · Digital Dashboards · ERP Planning\nEvidence & Data Privacy: The displayed dashboard visual is illustrative. Actual operational systems contain confidential institutional, donor and staff information and are therefore not publicly displayed.\n\nProject 04 | programmes\nTitle: Programmes, Training & Events\nCategory: Programme Management & Event Operations\nOverview: Coordinating educational programmes, training initiatives, conferences and institutional events at Imam Bukhari Trust, working with scholars, programme teams, staff, volunteers and partner organisations.\nThe Challenge: Delivering institutional programmes requires structured planning, role allocation, resource coordination, participant management and reliable event-day execution across multiple stakeholders.\nMy Role: Coordinate programme operations and logistics, support programme planning and design and deliver internal staff training.\nKey Contributions:\n- Prepare programme execution plans and operational arrangements.\n- Coordinate staff, volunteers and partner institutions.\n- Develop role allocation and volunteer coordination plans.\n- Manage event logistics and on-site operational follow-up.\n- Support participant registration and programme communication.\n- Design and deliver staff training on professional ethics, teamwork, communication and task management.\n- Facilitate interactive learning sessions using digital engagement tools.\nSelected Programme Highlights:\n- Family Get-together — 2025 and 2026.\n- Online Training for Female Da'is — December 2026.\n- Dawah Skills Training Programme — 2026.\n- Teacher Training Workshops — 2026.\n- Hajj 360° — Special Hajj Training.\n- Weekly institutional learning sessions.\nOutcome: Contributed to the planning and coordination of {prog:count|155} institutional programmes and sessions, with {prog:attendance|16,055} recorded attendances as reported in the current programme summary. These are institutional figures, not individual participant counts attributable to me.\nSkills Applied: Programme Management · Event Operations · Volunteer Coordination · Training Design · Stakeholder Engagement · Digital Facilitation\n\nProject 05 | institutional-development\nTitle: Fundraising & Institutional Development\nCategory: Fundraising, Governance & Institutional Development\nOverview: Supporting Imam Bukhari Trust's institutional development through fundraising coordination, donor engagement, residential project sales and management reporting.\nThe Challenge: Long-term institutional initiatives require consistent fundraising coordination, donor communication, transparent records and structured reporting to support management decisions.\nMy Role: Coordinate fundraising operations, supervise campaign follow-ups and support the Management Committee through operational reporting and institutional development activities.\nKey Contributions:\n- Coordinate fundraising campaign planning and follow-up.\n- Support donor engagement and communication.\n- Monitor donation records across banking and mobile financial channels.\n- Prepare fundraising and operational reports for management.\n- Coordinate sales activities for the Trust's 90-unit residential development.\n- Support institutional governance, policy documentation and partner engagement.\nSelected Outcomes:\n- A 32-initiative annual fundraising plan coordinated through the Trust's operations.\n- More than 70 residential units sold from the Trust's 90-unit development, based on institutional records.\n- Improved structure for campaign follow-up, donation recording and management reporting.\nSkills Applied: Fundraising Coordination · Donor Relations · Institutional Reporting · Residential Project Sales · Governance Support · Stakeholder Management",
+   "items": "Project 01 | procurement\nTitle: Procurement & Supply Chain System\nCategory: Procurement & Supply Chain Management\nOverview: Developing a structured procurement framework to strengthen purchasing discipline, vendor evaluation and institutional accountability at Imam Bukhari Trust.\nThe Challenge: Procurement activities required a documented and repeatable process to ensure consistent evaluation, transparent comparisons and informed purchasing decisions.\nMy Role: Developed the procurement SOP and coordinate the procurement cycle, supporting management decisions through structured documentation and comparative analysis. The Management Committee makes the final decision.\nKey Contributions:\n- Developed a documented procurement SOP.\n- Structured the process for Request for Quotations (RFQs) and vendor evaluation.\n- Introduced comparative statements to support objective purchasing decisions.\n- Coordinated purchase orders, approvals and delivery follow-ups.\n- Applied total-cost-of-ownership analysis to high-value purchasing decisions.\n- Applied the evaluation framework in the 2026 selection of the Trust's external auditor, comparing three firms.\nOutcome: Established a more structured and documented procurement process, improving the consistency of vendor evaluation and management review.\nEvidence: The written procurement SOP and the 2026 comparative statement of three audit firms with cost analysis, both kept in the Trust's records.\nSkills Applied: Procurement Management · Vendor Evaluation · Supply Chain Coordination · Cost Analysis · SOP Development · Financial Accountability\n\nProject 02 | infrastructure\nTitle: Institutional Infrastructure Development\nCategory: Infrastructure & Project Coordination\nProject: Imam Bukhari Jame Masjid Complex and Academic Building\nOverview: Coordinating the operational requirements of two major institutional infrastructure developments: a six-storey mosque complex and a ten-storey academic building.\nThe Challenge: Simultaneous infrastructure developments require consistent coordination among engineers, contractors, suppliers and institutional management, alongside regular visibility into progress, expenditure and resource requirements.\nMy Role: Coordinate the operational side of both developments and provide progress and expenditure updates to the Management Committee. Design and engineering remain with the project's engineers and contractors.\nKey Contributions:\n- Coordinate communication and follow-ups with engineers, contractors and suppliers.\n- Monitor construction progress and operational requirements.\n- Follow up on material supply and project-related services.\n- Track project timelines and expenditure for management reporting.\n- Coordinate site requirements, including separate three-phase electricity connections for the buildings.\n- Prepare updates to support management oversight and decision-making.\nOutcome: Supported more coordinated project operations and management visibility across two concurrent institutional developments. Both buildings are still under construction.\nProject Evidence: Construction site photographs, project coordination activities and architectural visualisations.\nSkills Applied: Project Coordination · Contractor Management · Cost Monitoring · Stakeholder Management · Operational Planning · Risk Follow-up\n\nProject 03 | digital-systems\nTitle: Digital Operations & Management Systems\nCategory: Digital Transformation & Process Improvement\nOverview: Designed and developed an integrated set of digital management systems for Imam Bukhari Trust, transforming fragmented records and manual workflows into connected operational tools.\nThe Challenge: Financial records, inventory, performance indicators, attendance and staff tasks were maintained across separate files and paper-based registers. This limited management visibility and required repetitive manual reporting.\nMy Role: Personally designed and developed the digital systems using Google Sheets and Google Apps Script, prepared user guidance and initiated planning for a broader institutional ERP.\nKey Contributions:\n- Developed digital income and expense management systems.\n- Integrated financial entries to generate automated monthly Receipts and Payments reports.\n- Built KPI monitoring and management reporting tools.\n- Developed inventory management and tracking systems.\n- Introduced attendance and leave management aligned with institutional HR policies.\n- Created task monitoring dashboards and a participant directory.\n- Developed a login-based data application for the programme team.\n- Initiated ERP planning across finance, HR, procurement, inventory and donor management.\nOutcome: Established six connected digital management systems that improved reporting workflows, reduced repetitive data entry and strengthened institutional visibility across key operational functions.\nTechnology: Google Sheets · Google Apps Script · Workflow Automation · Digital Dashboards · ERP Planning\nEvidence & Data Privacy: The displayed dashboard visual is illustrative. Actual operational systems contain confidential institutional, donor and staff information and are therefore not publicly displayed.\n\nProject 04 | programmes\nTitle: Programmes, Training & Events\nCategory: Programme Management & Event Operations\nOverview: Coordinating educational programmes, training initiatives, conferences and institutional events at Imam Bukhari Trust, working with scholars, programme teams, staff, volunteers and partner organisations.\nThe Challenge: Delivering institutional programmes requires structured planning, role allocation, resource coordination, participant management and reliable event-day execution across multiple stakeholders.\nMy Role: Coordinate programme operations and logistics, support programme planning and design and deliver internal staff training.\nKey Contributions:\n- Prepare programme execution plans and operational arrangements.\n- Coordinate staff, volunteers and partner institutions.\n- Develop role allocation and volunteer coordination plans.\n- Manage event logistics and on-site operational follow-up.\n- Support participant registration and programme communication.\n- Design and deliver staff training on professional ethics, teamwork, communication and task management.\n- Facilitate interactive learning sessions using digital engagement tools.\nSelected Programme Highlights:\n- Family Get-together — 2024, 2025 and 2026.\n- Online Training for Female Da'is — December 2026.\n- Dawah Skills Training Programme — 2026.\n- Teacher Training Workshops — 2026.\n- Hajj 360° — Special Hajj Training.\n- Weekly institutional learning sessions.\nOutcome: Contributed to the planning and coordination of {prog:count|155} institutional programmes and sessions between January 2024 and {prog:through|December 2026}, with {prog:attendance|16,055} recorded attendances. These are institutional figures, not individual participant counts attributable to me; a person who came more than once is counted each time.\nEvidence: The Trust's programme list with dates and attendance, training and event photographs, and the related entries in my work journal.\nSkills Applied: Programme Management · Event Operations · Volunteer Coordination · Training Design · Stakeholder Engagement · Digital Facilitation\n\nProject 05 | institutional-development\nTitle: Fundraising & Institutional Development\nCategory: Fundraising, Governance & Institutional Development\nOverview: Supporting Imam Bukhari Trust's institutional development through fundraising coordination, donor engagement, residential project sales and management reporting.\nThe Challenge: Long-term institutional initiatives require consistent fundraising coordination, donor communication, transparent records and structured reporting to support management decisions.\nMy Role: Coordinate fundraising operations, supervise campaign follow-ups and support the Management Committee through operational reporting and institutional development activities.\nKey Contributions:\n- Coordinate fundraising campaign planning and follow-up.\n- Support donor engagement and communication.\n- Monitor donation records across banking and mobile financial channels.\n- Prepare fundraising and operational reports for management.\n- Coordinate sales activities for the Trust's 90-unit residential development.\n- Support institutional governance, policy documentation and partner engagement.\nSelected Outcomes:\n- A written annual fundraising plan of 32 initiatives, which I coordinate. This is the number planned, not the number completed.\n- More than 70 residential units sold from the Trust's 90-unit development under my sales coordination, based on institutional records.\n- Improved structure for campaign follow-up, donation recording and management reporting.\nEvidence: The written annual fundraising plan and the Trust's donation and residential sales records. These hold donor and buyer information, so they are not published.\nSkills Applied: Fundraising Coordination · Donor Relations · Institutional Reporting · Residential Project Sales · Governance Support · Stakeholder Management",
    "show": true
   },
   {
@@ -308,9 +296,21 @@
    "type": "title",
    "tone": "light",
    "column": "full",
-   "heading": "Achievements",
-   "body": "Selected work first, then contributions by area, learning, and the full work journal. Choose an entry to see how it was done.",
+   "heading": "Impact & *Journal*",
+   "body": "What I have delivered, and the work journal behind it. Major achievements come first, then professional contributions, learning and the full journal.",
    "items": "",
+   "show": true
+  },
+  {
+   "id": "rec-contrib",
+   "page": "record",
+   "order": 15,
+   "type": "work",
+   "tone": "white",
+   "column": "full",
+   "heading": "Selected *Contributions*",
+   "body": "Six pieces of work, each with its result.",
+   "items": "Dawah Skills Training | Managed the full-day event end to end: 20 sessions, 4 mock runs and 103 participants (November 2026).\nProcurement SOP | Wrote the Trust's procurement procedure, from quotation request and vendor evaluation to purchase order and delivery.\nExternal Audit Evaluation | Compared three audit firms by total cost of ownership and gave the Management Committee a decision-ready statement (2026).\nAutomated Financial Reporting | Replaced separate income and expense records with one entry sheet and an automatic monthly Receipts and Payments report.\nMBA Research | Surveyed how procurement efficiency affects infrastructure projects: 177 responses, 167 analysed in SPSS.\nTeacher and Da'i Training | Led a participatory session for 37 teachers (November 2026) and an interactive training session for female da'is (December 2026).",
    "show": true
   },
   {
@@ -323,6 +323,18 @@
    "heading": "",
    "body": "",
    "items": "",
+   "show": true
+  },
+  {
+   "id": "rec-photos",
+   "page": "record",
+   "order": 30,
+   "type": "gallery",
+   "tone": "white",
+   "column": "full",
+   "heading": "More *photos*",
+   "body": "Training rooms, partner visits and time with colleagues.",
+   "items": "grid | gallery | home",
    "show": true
   },
   {
@@ -480,6 +492,18 @@
    "body": "Tell me a little about the role or project. The button opens your email app with the message ready for you to send.",
    "items": "",
    "show": true
+  },
+  {
+   "id": "con-card",
+   "page": "contact",
+   "order": 30,
+   "type": "card",
+   "tone": "light",
+   "column": "full",
+   "heading": "Keep my *details*",
+   "body": "Download my CV, or save my contact to your phone in one step.",
+   "items": "",
+   "show": true
   }
  ],
  "photos": [
@@ -517,7 +541,8 @@
    "url": "img/profile.jpg",
    "caption": "Portrait in a suit",
    "tags": [
-    "portrait"
+    "portrait",
+    "meet"
    ],
    "position": "50% 20%"
   },
@@ -529,7 +554,8 @@
     "gallery",
     "big",
     "training",
-    "programmes"
+    "programmes",
+    "home"
    ],
    "position": ""
   },
@@ -551,7 +577,8 @@
    "tags": [
     "gallery",
     "big",
-    "training"
+    "training",
+    "home"
    ],
    "position": "15% 30%"
   },
@@ -562,7 +589,8 @@
    "tags": [
     "gallery",
     "training",
-    "programmes"
+    "programmes",
+    "home"
    ],
    "position": "30% 35%"
   },
@@ -595,7 +623,8 @@
     "gallery",
     "big",
     "training",
-    "programmes"
+    "programmes",
+    "home"
    ],
    "position": "30% 25%"
   },
@@ -606,7 +635,8 @@
    "tags": [
     "gallery",
     "projects",
-    "infrastructure"
+    "infrastructure",
+    "home"
    ],
    "position": "50% 30%"
   },
@@ -617,7 +647,8 @@
    "tags": [
     "gallery",
     "projects",
-    "infrastructure"
+    "infrastructure",
+    "home"
    ],
    "position": "50% 50%"
   },
@@ -639,7 +670,8 @@
    "tags": [
     "gallery",
     "stakeholders",
-    "institutional-development"
+    "institutional-development",
+    "home"
    ],
    "position": "50% 50%"
   },
@@ -671,7 +703,8 @@
    "tags": [
     "gallery",
     "stakeholders",
-    "institutional-development"
+    "institutional-development",
+    "home"
    ],
    "position": "50% 40%"
   },
@@ -1435,7 +1468,7 @@
   "count": 155,
   "attendance": 16055,
   "inperson": 5837,
-  "online": 10163,
+  "online": 10218,
   "through": "2026-12"
  }
 }
