@@ -24,6 +24,7 @@ h2{font-size:22px;margin:6px 0 4px}
 .card{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:16px;margin-bottom:12px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .btn{border:0;border-radius:6px;padding:8px 14px;background:var(--navy);color:#fff;font-weight:600}
+.btn{text-decoration:none}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
 .btn.gold{background:var(--gold);color:var(--navy)}
 .btn.danger{background:none;color:var(--red);box-shadow:inset 0 0 0 1px #E6B8B4}
@@ -205,7 +206,7 @@ setInterval(function(){ if (!document.hidden && S.tab === 'visitors' && S.cms) l
 setInterval(function(){ if (!document.hidden && S.tab === 'visitors' && S.cms) loadLive(); }, 60000);
 function fmt(n){ return Math.round(n || 0).toLocaleString('en-US'); }
 function dur(s){ s = Math.round(s || 0); var m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
-function change(a, b){ if (!b) return a ? 'none in the period before' : ''; var p = Math.round((a - b) / b * 100); return p ? (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% on the period before' : 'same as the period before'; }
+function change(a, b){ if (!b) return ''; var p = Math.round((a - b) / b * 100); return p ? (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% against the time before' : 'same as the time before'; }
 function tile(name, val, small){ return '<div class="tile"><span>' + esc(name) + '</span><b>' + esc(val) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; }
 function nowPill(){ return '<span class="now' + (S.live ? ' on' : '') + '" id="now" title="People on the site in the last 30 minutes"><i></i>' + (S.live == null ? 'Live count…' : fmt(S.live) + ' in the last 30 minutes') + '</span>'; }
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -261,8 +262,8 @@ function drawVisitors(){
     var a = d.totals.now, b = d.totals.before, ev = {}; d.events.forEach(function(r){ ev[r.d[0]] = r.m; });
     var pts = series(d), labels = {}; S.cms.pages.forEach(function(p, i){ labels[i ? '/' + p.id : '/'] = p.label; });
     if (!a[2]) h += '<div class="card"><b>No visit in this period yet.</b><p style="margin-bottom:0">A visit shows in the live count within a minute. Google adds it to the figures below a few hours later, at most two days.</p></div>';
-    h += '<div class="tiles">' + tile('Visitors', fmt(a[0]), change(a[0], b[0])) + tile('Visits', fmt(a[2]), change(a[2], b[2])) + tile('Time per visit', dur(a[2] ? a[4] / a[2] : 0), 'with the site in front') + tile('Pages per visit', (a[2] ? a[3] / a[2] : 0).toFixed(1), fmt(a[3]) + ' page views') + tile('First-time visitors', fmt(a[1]), a[0] ? Math.round(Math.min(1, a[1] / a[0]) * 100) + '% of visitors' : '') +
-      tile('Opened the CV', fmt((ev.cv_open || [0, 0])[1]), 'visitors') + tile('Used a contact link', fmt((ev.contact_click || [0, 0])[1]), 'email, phone or LinkedIn') + '</div>';
+    h += '<div class="tiles">' + tile('Visitors', fmt(a[0]), change(a[0], b[0])) + tile('Visits', fmt(a[2]), (a[2] ? (a[3] / a[2]).toFixed(1) : 0) + ' pages each') + tile('Time per visit', dur(a[2] ? a[4] / a[2] : 0), 'with the site in front') + 
+      tile('First time here', fmt(a[1]), 'of ' + fmt(a[0]) + ' visitors') + tile('Opened the CV', fmt((ev.cv_open || [0, 0])[1]), 'visitors') + tile('Used a contact link', fmt((ev.contact_click || [0, 0])[1]), 'email, phone or LinkedIn') + '</div>';
     h += '<div class="card panel"><h3>Visitors per ' + (d.days > 90 ? 'month' : 'day') + '</h3><p class="sub">' + esc(pts[0].f + ' to ' + pts[pts.length - 1].f) + '</p>' + chart(pts) +
       '<details class="tb"><summary>Show as a table</summary><table class="vt"><tr><th>' + (d.days > 90 ? 'Month' : 'Day') + '</th><th>Visitors</th><th>Visits</th></tr>' + pts.slice().reverse().map(function(p){ return '<tr><td>' + p.f + '</td><td>' + fmt(p.v) + '</td><td>' + fmt(p.s) + '</td></tr>'; }).join('') + '</table></details></div>';
     var dev = {desktop: 'Computer', mobile: 'Phone', tablet: 'Tablet', 'smart tv': 'TV'}, none = function(x){ return x === '(not set)' || !x ? 'Not known' : x; };
