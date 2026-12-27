@@ -309,7 +309,8 @@ h1{font-family:var(--d);font-weight:700;font-size:clamp(40px,5.4vw,76px);line-he
 .vcbox .depth{width:min(100%,440px);margin:0 auto}
 .keep .vcbox .depth{width:min(100%,360px)}
 .reachgrid .ways{margin:0}
-.ways .copy{margin-left:14px;padding:4px 12px;min-height:32px;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--soft);font:600 14px var(--d);cursor:pointer}
+.ways dd:has(.copy){display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ways .copy{padding:4px 12px;min-height:32px;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--soft);font:600 14px var(--d);cursor:pointer}
 .ways .copy:hover{color:var(--strong);border-color:currentColor}
 .vc{display:block;width:100%;aspect-ratio:7/4;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1);cursor:pointer;border-radius:14px}
 .vc[aria-pressed=true]{transform:rotateY(180deg)}
