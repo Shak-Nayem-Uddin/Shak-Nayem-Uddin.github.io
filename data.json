@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T08:19:25.274Z",
+ "updated": "2026-12-29T18:53:40.984Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -1462,6 +1462,17 @@
    "skills": "Event Management, Programme Coordination, Facilitation, Public Speaking",
    "tools": "Zoom, Mentimeter",
    "org": "Imam Bukhari Trust"
+  },
+  {
+   "year": "2026",
+   "date": "Dec 2026",
+   "cat": "Professional Development",
+   "ach": "Delivered one of the best-received sessions of the workshop and was awarded a Certificate of Appreciation as Resource Person.",
+   "action": "Prepared and conducted the Academic Administration and Management session for participating teachers.",
+   "metric": "",
+   "skills": "Academic Management, Teacher Training, Facilitation, Public Speaking, Training Delivery",
+   "tools": "",
+   "org": "Kulliyatul Quran Model Madrasha"
   }
  ],
  "programmes": {
