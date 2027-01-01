@@ -1294,6 +1294,17 @@ a.wcard:hover,a.wcard:focus-visible{transform:translateY(-4px);box-shadow:inset 
 .rw span{display:block;margin-top:6px;font-size:16px;line-height:1.55;color:var(--soft)}
 @media (max-width:900px){.wk.two .wcard{grid-column:auto}}
 @media (max-width:820px){.sec.type-text>.w,.pts ul,.rw.when{grid-template-columns:minmax(0,1fr)}.sec.type-text>.w{gap:16px}.sec.type-text .prose p{font-size:17px}.rw b{font-size:19px}}
+/* the visiting card is dark in both themes, so its degrees line keeps the light rose in light mode too */
+.vc .vc-deg{color:#D6A9C0}
+/* a page tilts in when it opens: clip its edges for that moment, so no sideways scroll bar flashes */
+#app:has(>.view.enter){overflow-x:clip}
+/* contact page, side by side: the words line up with the buttons under them */
+@media (min-width:821px){.msg>div>h2,.msg>div>.lead2,.keep>div>h2,.keep>div>.lead2{text-align:left!important;margin-left:0!important;margin-right:0!important}}
+.mform-err{margin:0;font-size:15px;color:var(--acc)}
+.rec-hint{margin:22px 0 0;font-size:15px;color:var(--soft)}
+main:focus{outline:none}
+/* without WebGL the story shows still pictures, so it does not ask to point at them */
+.story.still .hint-mouse,.story.still .hint-touch,.story.still .proof.hint-only{display:none}
 </style>
 </head>
 <body>
@@ -1315,11 +1326,12 @@ a.wcard:hover,a.wcard:focus-visible{transform:translateY(-4px);box-shadow:inset 
 var FEED = 'https://script.google.com/macros/s/AKfycbzWSjYxyV9uwzzUYLCOJSlAuK-STLZxU6yNzZ8cM9NR39qGfdW8mHBgnnc5yWqAKKHT/exec?format=json';
 var MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 var MN = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var F = null, DATA = [], cats = ['Highlights'], st = {cat: 'Highlights', year: 0, q: ''};
+var F = null, DATA = [], cats = ['Highlights'], st = {cat: 'Highlights', year: 0, q: '', back: '', open: -1};
 // the achievement record is sorted into eight areas; the journal's own category is only a hint
 var GROUPS = ['Operations', 'Administration', 'Procurement', 'Project management', 'Digital transformation', 'Leadership', 'Technical development', 'Professional development'];
 function grp(d){
   var a = String(d.ach || '').toLowerCase(), c = String(d.cat || '').toLowerCase().trim();
+  if (/^(earned|completed) (an? |the |my )?(mba|b\.?sc|master|bachelor|degree)\b/.test(a)) return GROUPS[7];
   if (/appointed|founding member|helped build|transform|fundrais|donation|best employee/.test(a)) return GROUPS[5];
   if (/^(led|delivered|organised|designed and facilitated) .*\b(session|training)\b|^developed .*\btraining package\b/.test(a)) return GROUPS[5];
   if (/construction|mosque/.test(a)) return GROUPS[3];
@@ -1334,7 +1346,7 @@ function grp(d){
   if (c === 'leadership' || c === 'entrepreneurship') return GROUPS[5];
   return GROUPS[0];
 }
-var HL = false, PAGES = [], HOME = 'home', RECPAGE = null, animated = false, live = false, rotTimer = null, showTimer = null, counted = false, SIG = '';
+var HL = false, PAGES = [], HOME = 'home', RECPAGE = null, RECSEC = '', animated = false, live = false, rotTimer = null, showTimer = null, counted = false, SIG = '';
 var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 function $(id){ return document.getElementById(id); }
@@ -1408,7 +1420,7 @@ document.addEventListener('error', function(e){
   if (t && t.tagName === 'IMG' && (m = t.getAttribute('src') || '').indexOf('.webp#') > 0) t.src = m.replace(/\.webp#(\w+)$/, '.$1');
 }, true);
 
-function render(feed){
+function render(feed, again){
   F = feed; F.site = F.site || {}; F.sections = F.sections || []; F.photos = F.photos || [];
   F.photos.forEach(function(p){ if (p.url) p.url = imgUrl(p.url); });
   progTokens();
@@ -1423,7 +1435,8 @@ function render(feed){
   if (!PAGES.length){ F = null; return failed(); }
   HOME = PAGES[0].id;
   var rec = F.sections.filter(function(s){ return s.type === 'record'; })[0];
-  RECPAGE = rec ? rec.page : null;
+  RECPAGE = rec ? rec.page : null; RECSEC = rec ? 's-' + rec.id : '';
+  DATA.forEach(function(d, i){ d.k = i; });
   chrome();
   // the story's element is kept across redraws, also while its engine is still loading: a second copy would leave an empty floor
   var keepStory = document.querySelector('#app .story');
@@ -1441,6 +1454,7 @@ function render(feed){
   if (!QUIET) setTimeout(function(){ document.body.classList.add('settled'); }, 1600);
   liteBands();
   show(current(), true);
+  if (!again) land();
   loadSystem3d(); loadPeak();
 }
 // Web Settings "org_links": one line per organisation, "Name on the site | https://link".
@@ -1563,6 +1577,7 @@ function loadLight(v){
   document.getElementById('nav').addEventListener('click', function(e){ if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && top.classList.contains('open')){ set(false); btn.focus(); } });
   document.addEventListener('click', function(e){ if (top.classList.contains('open') && !top.contains(e.target)) set(false); });
+  window.addEventListener('hashchange', function(){ set(false); });
 })();
 function chrome(){
   var s = F.site, name = s.name || 'Sk Nayem Uddin';
@@ -1603,8 +1618,10 @@ function take(j){
   var x = sig(j); if (x === SIG) return;
   var again = !!SIG, y = window.scrollY;
   SIG = x;
+  var typed = again ? all('.js-mform [name]').map(function(x){ return [x.name, x.value, x === document.activeElement]; }) : [];
   if (again){ QUIET = true; document.body.classList.add('settled', 'q'); }
-  render(j);
+  render(j, again);
+  typed.forEach(function(v){ var x = document.querySelector('.js-mform [name="' + v[0] + '"]'); if (x){ x.value = v[1]; if (v[2]) x.focus({preventScroll: true}); } });
   if (again){ window.scrollTo(0, y); QUIET = false; }
 }
 function cached(){ try { return safe(JSON.parse(localStorage.getItem('feed') || 'null')); } catch (e) { return null; } }
@@ -1660,7 +1677,7 @@ function storyHTML(h){
   var th = String(P.through || '').match(/^(\d{4})-(\d{1,2})/), thru = th ? MON[+th[2] - 1] + ' ' + th[1] : 'today';
   function step(no, name, say, body, proof, alt){
     return '<article class="story-step"><div><h3 class="h2"><b>' + no + '</b>' + name + '</h3><p class="say">' + say + '</p><p>' + body + '</p>' +
-      (proof ? '<p class="proof">' + proof + '</p>' : '') + '</div><img class="still-img" src="story/still-' + no + '.webp" alt="' + alt + '" loading="lazy" width="1600" height="900"></article>';
+      (proof ? '<p class="proof' + (proof.indexOf('<span class="hint') === 0 ? ' hint-only' : '') + '">' + proof + '</p>' : '') + '</div><img class="still-img" src="story/still-' + no + '.webp" alt="' + alt + '" loading="lazy" width="1600" height="900"></article>';
   }
   function hint(m, t){ return '<span class="hint-mouse">' + m + '</span><span class="hint-touch">' + t + '</span>'; }
   return '<div class="story" id="story" aria-label="How an institution runs" data-src="data.json"><div class="story-pin">' +
@@ -1740,9 +1757,9 @@ function inner(s){
       return '<div class="years"><h2>' + md(h) + '</h2><p class="js-count"></p><figure class="chart3d js-bars"></figure></div>';
     case 'latest':
       return (h ? '<h2>' + md(h) + '</h2>' : '') + '<div class="cards js-latest" data-n="' + (parseInt(b, 10) || 3) + '"></div>' +
-        (RECPAGE ? '<a class="btn deep" href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '">See every entry</a>' : '');
+        (RECPAGE ? '<a class="btn deep" href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '" data-all="1">See every entry</a>' : '');
     case 'record':
-      return '<div class="tools"><input id="q" type="search" placeholder="Search entries, skills or tools" aria-label="Search the record"><span id="yearnote"></span></div><div class="chips" id="chips"></div><div id="list"></div>';
+      return '<div class="tools"><input id="q" type="search" placeholder="Search entries, skills or tools" aria-label="Search the record"><span id="yearnote"></span></div><div class="chips" id="chips"></div><p class="rec-hint">Select an entry to see how it was done.</p><div id="list"></div>';
     case 'stats':
       var want = (b || 'areas, skills, tools').toLowerCase(), n = DATA.length;
       return (h ? '<h2>' + md(h) + '</h2>' : '') +
@@ -1751,7 +1768,7 @@ function inner(s){
         '<div class="jfoot">' +
         (want.indexOf('skills') > -1 ? '<div><h3>Skills used most often</h3><div class="tags js-mskill"></div></div>' : '') +
         (want.indexOf('tools') > -1 ? '<div><h3>Tools I use most</h3><div class="tags js-mtool"></div></div>' : '') +
-        (RECPAGE ? '<p class="jfoot-act"><a class="btn deep" href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '">Read every entry</a></p>' : '') + '</div>';
+        (RECPAGE ? '<p class="jfoot-act"><a class="btn deep" href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '" data-all="1">Read every entry</a></p>' : '') + '</div>';
     case 'title':
       // several paragraphs: the first is the statement, the rest introduce the page
       var tp = blocks(b);
@@ -1765,7 +1782,7 @@ function inner(s){
         var c = cells(l);
         if (c.length < 4) return '<div class="wcard"><h3>' + esc(c[0]) + '</h3><p>' + esc(c[1] || '') + '</p></div>';
         var tg = String(c[4] || '').replace(/^#/, '').split('/');
-        return '<a class="wcard" href="#' + esc(tg[0]) + '" data-go="' + esc(tg[0]) + '" data-to="' + esc(tg[1] || '') + '"><span class="wno">' + esc(c[0]) + '</span><span class="proj-tag">' + esc(c[2]) + '</span><h3>' + esc(c[1]) + '</h3><p>' + esc(c[3]) + '</p></a>';
+        return '<a class="wcard" href="#' + esc(tg.join('/')) + '" data-go="' + esc(tg[0]) + '" data-to="' + esc(tg[1] || '') + '"><span class="wno">' + esc(c[0]) + '</span><span class="proj-tag">' + esc(c[2]) + '</span><h3>' + esc(c[1]) + '</h3><p>' + esc(c[3]) + '</p></a>';
       }).join('') + '</div>';
     case 'text':
       // a paragraph written *between stars* is the line to remember
@@ -1821,7 +1838,7 @@ function inner(s){
       var g = photos(/^slides$/i.test(gopt[0] || '') && photos(gopt[1] || '').length ? gopt[1] : 'gallery').map(function(p, i){ var c = pcat(p); return {p: p, c: c, i: i}; }).sort(function(a, b){ return a.c.k - b.c.k || a.i - b.i; }).map(function(x){ x.p._cat = x.c.label; return x.p; });
       if (!g.length) return '';
       return (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') +
-        '<div class="show" aria-roledescription="carousel" aria-label="' + esc(h || 'Photos') + '"><div class="stage">' + g.map(function(p, i){
+        '<div class="show" aria-roledescription="carousel" aria-label="' + esc(plain(h) || 'Photos') + '"><div class="stage">' + g.map(function(p, i){
           return '<figure' + (i ? '' : ' class="on"') + '><img src="' + esc(p.url) + '"' + (i > 1 ? ' loading="lazy"' : '') + ' alt="' + esc(p.caption || 'Photo') + '" style="object-position:' + esc(p.position || '50% 50%') + '">' +
             (p.caption || p._cat ? '<figcaption>' + (p._cat ? '<small>' + esc(p._cat) + '</small>' : '') + esc(p.caption || '') + '</figcaption>' : '') + '</figure>';
         }).join('') + '</div>' +
@@ -1905,7 +1922,7 @@ function inner(s){
       return (h ? '<h2>' + md(h) + '</h2>' : '') + '<div class="pro2 feat2">' + fl.map(function(l, n){
         var c = cells(l), ptg = slug(c[7] || c[0]), pic = ptg && photos(ptg).length ? '<figure class="proj-pic"><div class="rotbox" data-tag="' + esc(ptg) + '"></div></figure>' : '';
         return '<article class="proj' + (pic ? ' has-pic' + (n % 2 ? ' flip' : '') : '') + '">' + pic + '<div class="proj-body">' + (c[0] ? '<span class="proj-tag">' + esc(c[0]) + '</span>' : '') + '<h3>' + esc(c[1] || '') + '</h3>' + (c[10] ? '<p class="key">' + esc(c[10]) + '</p>' : '') +
-          '<p>' + esc(c[11] || c[5] || c[2] || '') + '</p><a class="lmore" href="#' + esc(fs.page) + '" data-go="' + esc(fs.page) + '" data-to="pj-' + esc(ptg) + '">Learn more</a></div></article>';
+          '<p>' + esc(c[11] || c[5] || c[2] || '') + '</p><a class="lmore" href="#' + esc(fs.page + '/pj-' + ptg) + '" data-go="' + esc(fs.page) + '" data-to="pj-' + esc(ptg) + '">Learn more</a></div></article>';
       }).join('') + '</div>' + '<div class="feat-all"><a class="btn outline" href="#' + esc(fs.page) + '" data-go="' + esc(fs.page) + '">See all projects</a></div>';
     case 'message':
       // a short form that opens the visitor's email app with the message filled in
@@ -1913,7 +1930,7 @@ function inner(s){
       return '<div class="msg"><div>' + (h ? '<h2>' + md(h) + '</h2>' : '') + (b ? '<p class="lead2">' + esc(b) + '</p>' : '') + '</div>' +
         '<form class="mform js-mform" novalidate><label>Your name<input name="n" autocomplete="name" required></label><label>Organisation<input name="o" autocomplete="organization"></label>' +
         '<label class="wide">What is it about?<select name="t"><option>A job opportunity</option><option>A project or consultancy</option><option>Collaboration or research</option><option>Something else</option></select></label>' +
-        '<label class="wide">Message<textarea name="m" rows="5" required></textarea></label><div class="wide mform-foot"><button class="btn" type="submit">Write the email</button><span class="mform-note">Opens your email app with this message ready to send to ' + esc(F.site.email) + '.</span></div></form></div>';
+        '<label class="wide">Message<textarea name="m" rows="5" required></textarea></label><p class="wide mform-err" role="alert" hidden></p><div class="wide mform-foot"><button class="btn" type="submit">Write the email</button><span class="mform-note">Opens your email app with this message ready to send to ' + esc(F.site.email) + '.</span></div></form></div>';
     case 'badges':
       var bs = lines(s.items);
       if (!bs.length) return '';
@@ -2048,7 +2065,10 @@ document.addEventListener('submit', function(e){
   e.preventDefault();
   var n = f.n.value.trim(), o = f.o.value.trim(), t = f.t.value, m = f.m.value.trim();
   f.n.classList.toggle('bad', !n); f.m.classList.toggle('bad', !m);
-  if (!n || !m) return;
+  var er = f.querySelector('.mform-err');
+  er.textContent = !n && !m ? 'Please write your name and a message.' : !n ? 'Please write your name.' : !m ? 'Please write a message.' : '';
+  er.hidden = !er.textContent;
+  if (!n || !m){ (n ? f.m : f.n).focus(); return; }
   var subj = t + ' from ' + n + (o ? ', ' + o : '');
   VISIT.did('contact_click', {method: 'message form'});
   location.href = 'mailto:' + F.site.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(m + '\n\n' + n + (o ? '\n' + o : ''));
@@ -2146,7 +2166,7 @@ function numbers(){
       io.disconnect();
       var t0 = performance.now(), to = +m[2];
       el.textContent = m[1] + '0' + m[3];
-      (function step(t){ var k = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - k, 3); el.textContent = m[1] + Math.round(to * e).toLocaleString('en-US') + m[3]; if (k < 1) requestAnimationFrame(step); })(t0);
+      (function step(t){ var k = Math.max(0, Math.min(1, (t - t0) / 1500)), e = 1 - Math.pow(1 - k, 3); el.textContent = m[1] + Math.round(to * e).toLocaleString('en-US') + m[3]; if (k < 1) requestAnimationFrame(step); })(t0);
     }, {threshold: 0, rootMargin: '0px 0px -10% 0px'});
     io.observe(el);
   });
@@ -2219,7 +2239,10 @@ function rotation(){
 function cap(box, p){ var f = box.nextElementSibling; if (f && f.classList.contains('js-cap')) f.textContent = (p && p.caption) || ''; }
 
 // ---------------------------------------------------------------- pages (shareable as #page-id)
-function current(){ var h = decodeURIComponent(location.hash.slice(1)); return PAGES.some(function(p){ return p.id === h; }) ? h : HOME; }
+function spot(){ var h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {} var i = h.indexOf('/'); return i < 0 ? [h, ''] : [h.slice(0, i), h.slice(i + 1)]; }
+function current(){ var h = spot()[0]; return PAGES.some(function(p){ return p.id === h; }) ? h : HOME; }
+// bring the part named in the address to the top of the screen
+function land(){ var s = spot(), el = s[1] && $(s[1]), v = $('v-' + s[0]); if (!el || !v || !v.contains(el)) return; var d = el.querySelector('details'); if (d) d.open = true; settle(function(){ return $(s[1]); }); }
 // ---------------------------------------------------------------- visits
 // Counted with Google Analytics; the figures show in the admin panel's Visitors tab. The pages of this site are parts of
 // one file (#projects and so on), so each one is reported here as a page of its own, with the time spent on it.
@@ -2283,13 +2306,15 @@ function show(v, keepScroll){
   loadLight(v);
   VISIT.page(v, v === HOME ? 'Home' : p.label);
 }
-function go(v){
+function go(v, part){
+  var to = v + (part ? '/' + part : '');
   if (v === HOME){ if (location.hash) history.pushState(null, '', location.pathname); show(v); }
-  else if (location.hash === '#' + v) show(v);
-  else location.hash = v;
+  else if (location.hash === '#' + to){ show(v); land(); }
+  else location.hash = to;
 }
-window.addEventListener('hashchange', function(){ if (F) show(current()); });
-window.addEventListener('popstate', function(){ if (F) show(current()); });
+function route(){ if (F){ show(current()); land(); } }
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
 
 document.addEventListener('click', function(e){
   var vc = e.target.closest('.vc');
@@ -2302,14 +2327,20 @@ document.addEventListener('click', function(e){
     if (sh && sh._set){ sh._set(sb.dataset.showTo != null ? +sb.dataset.showTo : sh._i + (+sb.dataset.show)); sh._hold = Date.now(); }
     return;
   }
+  var sk = e.target.closest('.skip');
+  if (sk){ e.preventDefault(); var mn = $('main'); mn.setAttribute('tabindex', '-1'); mn.focus(); return; }
   var g = e.target.closest('[data-go]');
   if (g && F){
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // the visitor wants it in a new tab or window
     e.preventDefault();
-    if (g.dataset.year){ st.year = +g.dataset.year; st.cat = 'Everything'; st.q = ''; if ($('q')) $('q').value = ''; }
-    go(g.dataset.go);
+    var ds = g.dataset, jr = ds.year || ds.all || ds.entry;
+    if (jr){ st.year = +ds.year || 0; st.cat = 'Everything'; st.q = ''; st.back = ''; st.open = ds.entry ? +ds.entry : -1; if ($('q')) $('q').value = ''; drawRecord(); }
     // "Learn more" on the home page opens that project on the projects page
-    var to = g.dataset.to && $(g.dataset.to);
-    if (to){ var d = to.querySelector('details'); if (d) d.open = true; settle(to); }
+    go(ds.go, ds.to);
+    if (jr && $(RECSEC)){
+      // a journal card opens its own entry; "every entry" opens the whole list
+      settle(function(){ return (ds.entry && document.querySelector('#list .entry[data-k="' + ds.entry + '"]')) || $(RECSEC); });
+    }
     return;
   }
   var mo = e.target.closest('.js-more');
@@ -2317,7 +2348,7 @@ document.addEventListener('click', function(e){
   var line = e.target.closest('#list .line');
   if (line){ var more = line.nextElementSibling, open = more.hidden; more.hidden = !open; line.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
   var chip = e.target.closest('#chips button');
-  if (chip){ st.cat = chip.dataset.c; drawRecord(); return; }
+  if (chip){ st.cat = chip.dataset.c; st.back = ''; st.open = -1; drawRecord(); return; }
   if (e.target.id === 'clr'){ st.year = 0; drawRecord(); return; }
   if (e.target.id === 'copy-email'){
     var b = e.target, email = F.site.email;
@@ -2326,14 +2357,22 @@ document.addEventListener('click', function(e){
   }
 });
 // Bring a part of the page to the top. The parts above it can still change height while they load,
-// so the position is checked again a few times, until the visitor scrolls.
-function settle(el){
+// so the position is checked again a few times, until the visitor scrolls. The part is looked up each time,
+// because the page may have been redrawn in between.
+function settle(find){
   var stop = false, end = function(){ stop = true; }, evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
   evs.forEach(function(n){ window.addEventListener(n, end, {once: true, passive: true}); });
-  [30, 250, 600, 1200, 2200, 3200].forEach(function(ms){ setTimeout(function(){ if (!stop && el.offsetParent) el.scrollIntoView({behavior: 'auto', block: 'start'}); }, ms); });
+  [30, 250, 600, 1200, 2200, 3200].forEach(function(ms){ setTimeout(function(){ var el = !stop && find(); if (el && el.offsetParent) el.scrollIntoView({behavior: 'auto', block: 'start'}); }, ms); });
   setTimeout(function(){ evs.forEach(function(n){ window.removeEventListener(n, end); }); }, 3300);
 }
-document.addEventListener('input', function(e){ if (e.target.id === 'q'){ st.q = e.target.value.trim().toLowerCase(); drawRecord(); } });
+// a search looks through every entry; when it is cleared, the category chosen before comes back
+document.addEventListener('input', function(e){
+  if (e.target.id !== 'q') return;
+  var q = e.target.value.trim().toLowerCase();
+  if (q && !st.q && st.cat !== 'Everything'){ st.back = st.cat; st.cat = 'Everything'; }
+  if (!q && st.back){ st.cat = st.back; st.back = ''; }
+  st.q = q; st.open = -1; drawRecord();
+});
 
 // ---------------------------------------------------------------- journal blocks
 var YRS = null;
@@ -2382,7 +2421,7 @@ window.addEventListener('resize', function(){ clearTimeout(rsz); rsz = setTimeou
 function drawLatest(){
   all('.js-latest').forEach(function(box){
     box.innerHTML = DATA.slice(0, +box.dataset.n || 3).map(function(d){
-      var go = RECPAGE ? ' href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '"' : '';
+      var go = RECPAGE ? ' href="#' + esc(RECPAGE) + '" data-go="' + esc(RECPAGE) + '" data-entry="' + d.k + '"' : '';
       var org = /^personal development$/i.test(d.org || '') ? '' : d.org;
       return '<a class="card"' + go + '><div class="meta"><b>' + esc(d.g) + '</b><span>' + (d.m ? MN[d.m] + ' ' : '') + (d.y || '') + '</span></div><h3>' + esc(d.ach) + '</h3>' + // the result only; how it was done is on the journal page
         (org ? '<div class="org">' + esc(org) + '</div>' : '') + '</a>';
@@ -2412,7 +2451,8 @@ function drawRecord(){
     if (d.skills) dl += '<dt>Skills</dt><dd>' + esc(parts(d.skills).join(', ')) + '</dd>';
     if (d.tools) dl += '<dt>Tools</dt><dd>' + esc(parts(d.tools).join(', ')) + '</dd>';
     if (d.org) dl += '<dt>For</dt><dd>' + esc(d.org) + '</dd>';
-    group.push('<li class="entry"><button class="line" aria-expanded="false"><span class="when">' + (d.m ? MN[d.m] : '') + '</span><span class="what">' + esc(d.ach) + '</span><span class="cat">' + esc(d.g) + '</span></button><div class="more" hidden>' +
+    var op = d.k === st.open;
+    group.push('<li class="entry" data-k="' + d.k + '"><button class="line" aria-expanded="' + op + '"><span class="when">' + (d.m ? MN[d.m] : '') + '</span><span class="what">' + esc(d.ach) + '</span><span class="cat">' + esc(d.g) + '</span></button><div class="more"' + (op ? '' : ' hidden') + '>' +
       paras(d.action) + paras(d.metric) + (dl ? '<dl>' + dl + '</dl>' : '') + '</div></li>');
   });
   flush();
