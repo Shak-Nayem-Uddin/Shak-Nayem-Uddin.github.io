@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T23:45:58.647Z",
+ "updated": "2027-01-02T14:35:56.474Z",
  "rule": "yes-only",
  "site": {
   "name": "Engr. Sk Nayem Uddin",
@@ -1476,10 +1476,10 @@
   }
  ],
  "programmes": {
-  "count": 156,
-  "attendance": 17358,
-  "inperson": 5837,
+  "count": 158,
+  "attendance": 17430,
+  "inperson": 5909,
   "online": 11521,
-  "through": "2026-12"
+  "through": "2027-01"
  }
 }
